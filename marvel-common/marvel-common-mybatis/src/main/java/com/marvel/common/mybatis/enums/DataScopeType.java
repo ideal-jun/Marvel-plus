@@ -4,7 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import com.marvel.common.core.utils.StringUtils;
 import com.marvel.common.mybatis.helper.DataPermissionHelper;
-import com.marvel.common.satoken.model.LoginUser;
+import com.marvel.common.security.model.LoginUser;
 
 /**
  * 数据权限类型枚举

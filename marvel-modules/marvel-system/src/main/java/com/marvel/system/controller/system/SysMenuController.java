@@ -11,7 +11,7 @@ import com.marvel.common.core.utils.StringUtils;
 import com.marvel.common.log.annotation.Log;
 import com.marvel.common.log.enums.BusinessType;
 import com.marvel.common.redis.annotation.RepeatSubmit;
-import com.marvel.common.satoken.utils.LoginHelper;
+import com.marvel.common.security.utils.LoginHelper;
 import com.marvel.common.web.core.BaseController;
 import com.marvel.system.domain.SysMenu;
 import com.marvel.system.domain.bo.SysMenuBo;

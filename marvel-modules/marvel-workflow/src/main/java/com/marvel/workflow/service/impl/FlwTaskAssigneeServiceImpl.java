@@ -10,7 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import com.marvel.common.core.utils.DateUtils;
 import com.marvel.common.core.utils.StreamUtils;
 import com.marvel.common.core.utils.StringUtils;
-import com.marvel.common.satoken.utils.LoginHelper;
+import com.marvel.common.security.utils.LoginHelper;
 import com.marvel.system.api.*;
 import com.marvel.system.api.domain.DeptDTO;
 import com.marvel.system.api.domain.TaskAssigneeDTO;

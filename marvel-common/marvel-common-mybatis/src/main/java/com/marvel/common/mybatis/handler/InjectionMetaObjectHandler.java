@@ -8,8 +8,8 @@ import org.apache.ibatis.reflection.MetaObject;
 import com.marvel.common.core.exception.ServiceException;
 import com.marvel.common.core.utils.ObjectUtils;
 import com.marvel.common.mybatis.core.domain.BaseEntity;
-import com.marvel.common.satoken.utils.LoginHelper;
-import com.marvel.common.satoken.model.LoginUser;
+import com.marvel.common.security.utils.LoginHelper;
+import com.marvel.common.security.model.LoginUser;
 
 import java.time.LocalDateTime;
 import java.util.Date;

@@ -6,7 +6,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import com.marvel.common.core.domain.R;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import com.marvel.common.satoken.utils.LoginHelper;
+import com.marvel.common.security.utils.LoginHelper;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;

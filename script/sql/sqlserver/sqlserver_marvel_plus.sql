@@ -92,7 +92,6 @@ GO
 
 INSERT sys_config VALUES (1761700000000000001, N'用户管理-账号初始密码', N'sys.user.initPassword', N'123456', N'Y', 1761000000000000103, 1761100000000000001, getdate(), NULL, NULL, N'初始化密码 123456')
 GO
-INSERT sys_config VALUES (1761700000000000002, N'账号自助-是否开启用户注册功能', N'sys.account.registerUser', N'false', N'Y', 1761000000000000103, 1761100000000000001, getdate(), NULL, NULL, N'是否开启注册用户功能（true开启，false关闭）')
 GO
 GO
 
@@ -421,7 +420,6 @@ INSERT sys_dict_data VALUES (1761600000000000027, 1, N'成功', N'0', N'sys_comm
 GO
 INSERT sys_dict_data VALUES (1761600000000000028, 2, N'失败', N'1', N'sys_common_status', N'', N'danger', N'N', 1761000000000000103, 1761100000000000001, getdate(), NULL, NULL, N'停用状态')
 GO
-INSERT sys_dict_data VALUES (1761600000000000030, 0, N'密码认证', N'password', N'sys_grant_type', N'', N'default', N'N', 1761000000000000103, 1761100000000000001, getdate(), NULL, NULL, N'密码认证')
 GO
 INSERT sys_dict_data VALUES (1761600000000000035, 0, N'PC', N'pc', N'sys_device_type', N'', N'default', N'N', 1761000000000000103, 1761100000000000001, getdate(), NULL, NULL, N'PC')
 GO
@@ -531,7 +529,6 @@ INSERT sys_dict_type VALUES (1761500000000000009, N'操作类型', N'sys_oper_ty
 GO
 INSERT sys_dict_type VALUES (1761500000000000010, N'系统状态', N'sys_common_status', 1761000000000000103, 1761100000000000001, getdate(), NULL, NULL, N'登录状态列表')
 GO
-INSERT sys_dict_type VALUES (1761500000000000011, N'授权类型', N'sys_grant_type', 1761000000000000103, 1761100000000000001, getdate(), NULL, NULL, N'认证授权类型')
 GO
 INSERT sys_dict_type VALUES (1761500000000000012, N'设备类型', N'sys_device_type', 1761000000000000103, 1761100000000000001, getdate(), NULL, NULL, N'客户端设备类型')
 GO
@@ -828,7 +825,6 @@ insert into sys_menu values(1761400000000000109, N'在线用户', 17614000000000
 GO
 insert into sys_menu values(1761400000000000113, N'缓存监控', 1761400000000000002, 5, N'cache', N'monitor/cache/index', N'', N'N', N'Y', N'C', N'0', N'0', N'monitor:cache:list', N'redis', N'', N'', 1761000000000000103, 1761100000000000001, getdate(), NULL, NULL, N'缓存监控菜单');
 GO
-insert into sys_menu values(1761400000000000123, N'客户端管理', 1761400000000000001, 11, N'client', N'system/client/index', N'', N'N', N'Y', N'C', N'0', N'0', N'system:client:list', N'international', N'', N'', 1761000000000000103, 1761100000000000001, getdate(), NULL, NULL, N'客户端管理菜单');
 GO
 insert into sys_menu values(1761400000000000130, N'分配用户', 1761400000000000001, 2, N'role-auth/user/:roleId', N'system/role/authUser', N'', N'N', N'N', N'C', N'1', N'0', N'system:role:edit', N'#', N'/system/role', N'', 1761000000000000103, 1761100000000000001, getdate(), null, null, N'');
 GO
@@ -955,15 +951,10 @@ GO
 insert into sys_menu values(1761400000000001623, N'配置删除', 1761400000000000118, 6, N'#', N'', N'', N'N', N'Y', N'F', N'0', N'0', N'system:ossConfig:remove', N'#', N'', N'', 1761000000000000103, 1761100000000000001, getdate(), NULL, NULL, N'');
 GO
 -- 客户端管理按钮
-insert into sys_menu values(1761400000000001061, N'客户端管理查询', 1761400000000000123, 1, N'#', N'', N'', N'N', N'Y', N'F', N'0', N'0', N'system:client:query', N'#', N'', N'', 1761000000000000103, 1761100000000000001, getdate(), NULL, NULL, N'');
 GO
-insert into sys_menu values(1761400000000001062, N'客户端管理新增', 1761400000000000123, 2, N'#', N'', N'', N'N', N'Y', N'F', N'0', N'0', N'system:client:add', N'#', N'', N'', 1761000000000000103, 1761100000000000001, getdate(), NULL, NULL, N'');
 GO
-insert into sys_menu values(1761400000000001063, N'客户端管理修改', 1761400000000000123, 3, N'#', N'', N'', N'N', N'Y', N'F', N'0', N'0', N'system:client:edit', N'#', N'', N'', 1761000000000000103, 1761100000000000001, getdate(), NULL, NULL, N'');
 GO
-insert into sys_menu values(1761400000000001064, N'客户端管理删除', 1761400000000000123, 4, N'#', N'', N'', N'N', N'Y', N'F', N'0', N'0', N'system:client:remove', N'#', N'', N'', 1761000000000000103, 1761100000000000001, getdate(), NULL, NULL, N'');
 GO
-insert into sys_menu values(1761400000000001065, N'客户端管理导出', 1761400000000000123, 5, N'#', N'', N'', N'N', N'Y', N'F', N'0', N'0', N'system:client:export', N'#', N'', N'', 1761000000000000103, 1761100000000000001, getdate(), NULL, NULL, N'');
 GO
 
 
@@ -1714,7 +1705,6 @@ INSERT sys_role_menu VALUES (1761300000000000003, 1761400000000000108);
 GO
 INSERT sys_role_menu VALUES (1761300000000000003, 1761400000000000118);
 GO
-INSERT sys_role_menu VALUES (1761300000000000003, 1761400000000000123);
 GO
 INSERT sys_role_menu VALUES (1761300000000000003, 1761400000000000130);
 GO
@@ -1816,15 +1806,10 @@ INSERT sys_role_menu VALUES (1761300000000000003, 1761400000000001045);
 GO
 INSERT sys_role_menu VALUES (1761300000000000003, 1761400000000001050);
 GO
-INSERT sys_role_menu VALUES (1761300000000000003, 1761400000000001061);
 GO
-INSERT sys_role_menu VALUES (1761300000000000003, 1761400000000001062);
 GO
-INSERT sys_role_menu VALUES (1761300000000000003, 1761400000000001063);
 GO
-INSERT sys_role_menu VALUES (1761300000000000003, 1761400000000001064);
 GO
-INSERT sys_role_menu VALUES (1761300000000000003, 1761400000000001065);
 GO
 INSERT sys_role_menu VALUES (1761300000000000003, 1761400000000001600);
 GO
@@ -2346,150 +2331,4 @@ EXEC sp_addextendedproperty
     'MS_Description', N'对象存储配置表',
     'SCHEMA', N'dbo',
     'TABLE', N'sys_oss_config'
-GO
-
-GO
-GO
-GO
-GO
-GO
-
-
-CREATE TABLE sys_client
-(
-    id                  bigint                              NOT NULL,
-    client_id           nvarchar(64)  DEFAULT ''            NULL,
-    client_key          nvarchar(32) DEFAULT ''            NULL,
-    client_secret       nvarchar(255) DEFAULT ''            NULL,
-    grant_type          nvarchar(255) DEFAULT ''            NULL,
-    device_type         nvarchar(32) DEFAULT ''            NULL,
-    access_path         nvarchar(2000) DEFAULT ''           NULL,
-    ip_whitelist        nvarchar(1000) DEFAULT ''           NULL,
-    active_timeout      int           DEFAULT ((1800))      NULL,
-    timeout             int           DEFAULT ((604800))    NULL,
-    status              nchar(1)      DEFAULT ('0')         NULL,
-    del_flag            nchar(1)      DEFAULT ('0')         NULL,
-    create_dept         bigint                              NULL,
-    create_by           bigint                              NULL,
-    create_time         datetime2(7)                        NULL,
-    update_by           bigint                              NULL,
-    update_time         datetime2(7)                        NULL
-    CONSTRAINT PK__sys_client___BFBDE87009ED2882 PRIMARY KEY CLUSTERED (id)
-        WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON)
-        ON [PRIMARY]
-)
-ON [PRIMARY]
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'主键',
-    'SCHEMA', N'dbo',
-    'TABLE', N'sys_client',
-    'COLUMN', N'id'
-GO
-EXEC sys.sp_addextendedproperty
-    'MS_Description', N'客户端id' ,
-    'SCHEMA', N'dbo',
-    'TABLE', N'sys_client',
-    'COLUMN', N'client_id'
-GO
-EXEC sp_addextendedproperty
-    'MS_Description', N'客户端key',
-    'SCHEMA', N'dbo',
-    'TABLE', N'sys_client',
-    'COLUMN', N'client_key'
-GO
-EXEC sp_addextendedproperty
-    'MS_Description', N'客户端秘钥',
-    'SCHEMA', N'dbo',
-    'TABLE', N'sys_client',
-    'COLUMN', N'client_secret'
-GO
-EXEC sp_addextendedproperty
-    'MS_Description', N'授权类型',
-    'SCHEMA', N'dbo',
-    'TABLE', N'sys_client',
-    'COLUMN', N'grant_type'
-GO
-EXEC sp_addextendedproperty
-    'MS_Description', N'设备类型',
-    'SCHEMA', N'dbo',
-    'TABLE', N'sys_client',
-    'COLUMN', N'device_type'
-GO
-EXEC sp_addextendedproperty
-    'MS_Description', N'允许访问路径',
-    'SCHEMA', N'dbo',
-    'TABLE', N'sys_client',
-    'COLUMN', N'access_path'
-GO
-EXEC sp_addextendedproperty
-    'MS_Description', N'IP白名单',
-    'SCHEMA', N'dbo',
-    'TABLE', N'sys_client',
-    'COLUMN', N'ip_whitelist'
-GO
-EXEC sp_addextendedproperty
-    'MS_Description', N'token活跃超时时间',
-    'SCHEMA', N'dbo',
-    'TABLE', N'sys_client',
-    'COLUMN', N'active_timeout'
-GO
-EXEC sp_addextendedproperty
-    'MS_Description', N'token固定超时',
-    'SCHEMA', N'dbo',
-    'TABLE', N'sys_client',
-    'COLUMN', N'timeout'
-GO
-EXEC sp_addextendedproperty
-    'MS_Description', N'状态（0正常 1停用）',
-    'SCHEMA', N'dbo',
-    'TABLE', N'sys_client',
-    'COLUMN', N'status'
-GO
-EXEC sp_addextendedproperty
-    'MS_Description', N'删除标志（0代表存在 1代表删除）',
-    'SCHEMA', N'dbo',
-    'TABLE', N'sys_client',
-    'COLUMN', N'del_flag'
-GO
-EXEC sys.sp_addextendedproperty
-    'MS_Description', N'创建部门' ,
-    'SCHEMA', N'dbo',
-    'TABLE', N'sys_client',
-    'COLUMN', N'create_dept'
-GO
-EXEC sp_addextendedproperty
-    'MS_Description', N'创建者',
-    'SCHEMA', N'dbo',
-    'TABLE', N'sys_client',
-    'COLUMN', N'create_by'
-GO
-EXEC sp_addextendedproperty
-    'MS_Description', N'创建时间',
-    'SCHEMA', N'dbo',
-    'TABLE', N'sys_client',
-    'COLUMN', N'create_time'
-GO
-EXEC sp_addextendedproperty
-    'MS_Description', N'更新者',
-    'SCHEMA', N'dbo',
-    'TABLE', N'sys_client',
-    'COLUMN', N'update_by'
-GO
-EXEC sp_addextendedproperty
-    'MS_Description', N'更新时间',
-    'SCHEMA', N'dbo',
-    'TABLE', N'sys_client',
-    'COLUMN', N'update_time'
-GO
-EXEC sp_addextendedproperty
-    'MS_Description', N'系统授权表',
-    'SCHEMA', N'dbo',
-    'TABLE', N'sys_client'
-GO
-
-INSERT INTO sys_client VALUES (1762000000000000001, N'e5cd7e4891bf95d1d19206ce24a7b32e', N'pc', N'pc123', N'password', N'pc', N'', N'', 1800, 604800, N'0', N'0', 1761000000000000103, 1761100000000000001, getdate(), 1761100000000000001, getdate());
-GO
-INSERT INTO sys_client VALUES (1762000000000000002, N'428a8310cd442757ae699df5d894f051', N'app', N'app123', N'password', N'android', N'/app/**', N'', 1800, 604800, N'0', N'0', 1761000000000000103, 1761100000000000001, getdate(), 1761100000000000001, getdate());
 GO

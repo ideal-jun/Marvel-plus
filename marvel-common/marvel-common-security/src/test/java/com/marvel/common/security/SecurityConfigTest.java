@@ -1,16 +1,10 @@
 package com.marvel.common.security;
 
-import cn.dev33.satoken.exception.NotPermissionException;
-import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.extra.spring.SpringUtil;
-import com.marvel.common.core.utils.SpringUtils;
-import com.marvel.common.security.config.SecurityConfig;
 import com.marvel.common.security.config.properties.SecurityProperties;
 import com.marvel.common.security.handler.AllUrlHandler;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.test.util.ReflectionTestUtils;
-import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.mvc.condition.PathPatternsRequestCondition;
 import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
@@ -66,28 +60,4 @@ class SecurityConfigTest {
         }
     }
 
-    /**
-     * 验证客户端授权路径和 IP 白名单都通过时允许访问，任一规则不匹配时拒绝请求。
-     */
-    @Test
-    @DisplayName("校验客户端路径和 IP 访问规则")
-    void shouldValidateClientPathAndIpRules() {
-        SecurityConfig config = new SecurityConfig(new SecurityProperties());
-        MockHttpServletRequest allowed = new MockHttpServletRequest("GET", "/system/users");
-        allowed.setServletPath("/system/users");
-        allowed.addHeader("X-Forwarded-For", "10.0.0.8");
-
-        try (var stp = mockStatic(StpUtil.class)) {
-            stp.when(() -> StpUtil.getExtra("clientAccessPath")).thenReturn("/system/**,/profile");
-            stp.when(() -> StpUtil.getExtra("clientIpWhitelist")).thenReturn("10.0.0.0/24;127.0.0.1");
-
-            assertDoesNotThrow(() -> ReflectionTestUtils.invokeMethod(config, "validateClientAccessRules", allowed));
-
-            MockHttpServletRequest denied = new MockHttpServletRequest("GET", "/admin/users");
-            denied.setServletPath("/admin/users");
-            denied.addHeader("X-Forwarded-For", "10.0.0.8");
-            assertThrows(NotPermissionException.class,
-                () -> ReflectionTestUtils.invokeMethod(config, "validateClientAccessRules", denied));
-        }
-    }
 }

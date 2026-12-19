@@ -17,7 +17,7 @@ import com.marvel.common.mybatis.core.page.PageQuery;
 import com.marvel.common.mybatis.core.query.LambdaQueryBuilder;
 import com.marvel.common.mybatis.core.query.QueryBuilder;
 import com.marvel.common.redis.utils.CacheUtils;
-import com.marvel.common.satoken.utils.LoginHelper;
+import com.marvel.common.security.utils.LoginHelper;
 import com.marvel.system.api.DeptService;
 import com.marvel.system.api.domain.DeptDTO;
 import com.marvel.system.domain.SysDept;

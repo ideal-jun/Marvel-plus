@@ -17,7 +17,7 @@ import com.marvel.common.core.exception.ServiceException;
 import com.marvel.common.core.utils.*;
 import com.marvel.common.mybatis.core.page.PageQuery;
 import com.marvel.common.mybatis.core.query.QueryBuilder;
-import com.marvel.common.satoken.utils.LoginHelper;
+import com.marvel.common.security.utils.LoginHelper;
 import com.marvel.system.api.UserService;
 import com.marvel.system.api.domain.UserDTO;
 import com.marvel.system.domain.SysUser;
@@ -291,19 +291,6 @@ public class SysUserService implements UserService {
         // 新增用户与角色管理
         insertUserRole(user, false);
         return rows;
-    }
-
-    /**
-     * 注册用户信息
-     *
-     * @param user 用户信息
-     * @return 结果
-     */
-    public boolean registerUser(SysUserBo user) {
-        user.setCreateBy(0L);
-        user.setUpdateBy(0L);
-        SysUser sysUser = MapstructUtils.convert(user, SysUser.class);
-        return userMapper.insert(sysUser) > 0;
     }
 
     /**

@@ -47,24 +47,10 @@
                 <version>${revision}</version>
             </dependency>
 
-            <!-- 邮件服务 -->
-            <dependency>
-                <groupId>com.marvel</groupId>
-                <artifactId>marvel-common-mail</artifactId>
-                <version>${revision}</version>
-            </dependency>
-
             <!-- 数据库服务 -->
             <dependency>
                 <groupId>com.marvel</groupId>
                 <artifactId>marvel-common-mybatis</artifactId>
-                <version>${revision}</version>
-            </dependency>
-
-            <!-- OSS -->
-            <dependency>
-                <groupId>com.marvel</groupId>
-                <artifactId>marvel-common-oss</artifactId>
                 <version>${revision}</version>
             </dependency>
 
@@ -75,24 +61,10 @@
                 <version>${revision}</version>
             </dependency>
 
-            <!-- satoken -->
-            <dependency>
-                <groupId>com.marvel</groupId>
-                <artifactId>marvel-common-satoken</artifactId>
-                <version>${revision}</version>
-            </dependency>
-
             <!-- 安全模块 -->
             <dependency>
                 <groupId>com.marvel</groupId>
                 <artifactId>marvel-common-security</artifactId>
-                <version>${revision}</version>
-            </dependency>
-
-            <!-- 短信模块 -->
-            <dependency>
-                <groupId>com.marvel</groupId>
-                <artifactId>marvel-common-sms</artifactId>
                 <version>${revision}</version>
             </dependency>
 
@@ -110,13 +82,6 @@
                 <version>${revision}</version>
             </dependency>
 
-            <!-- 脱敏模块 -->
-            <dependency>
-                <groupId>com.marvel</groupId>
-                <artifactId>marvel-common-sensitive</artifactId>
-                <version>${revision}</version>
-            </dependency>
-
             <!-- 序列化模块 -->
             <dependency>
                 <groupId>com.marvel</groupId>
@@ -128,14 +93,6 @@
             <dependency>
                 <groupId>com.marvel</groupId>
                 <artifactId>marvel-common-encrypt</artifactId>
-                <version>${revision}</version>
-            </dependency>
-
-
-            <!-- liteflow模块 -->
-            <dependency>
-                <groupId>com.marvel</groupId>
-                <artifactId>marvel-common-liteflow</artifactId>
                 <version>${revision}</version>
             </dependency>
 

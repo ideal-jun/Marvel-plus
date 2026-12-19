@@ -1,3 +1,5 @@
+SET NAMES utf8mb4;
+
 -- ----------------------------
 -- 1、部门表
 -- ----------------------------
@@ -187,7 +189,6 @@ insert into sys_menu values(1761400000000000107, '通知公告', 176140000000000
 insert into sys_menu values(1761400000000000108, '日志管理', 1761400000000000001, 9, 'log', '', '', 'N', 'Y', 'M', '0', '0', '', 'log', '', '', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '日志管理菜单');
 insert into sys_menu values(1761400000000000109, '在线用户', 1761400000000000002, 1, 'online', 'monitor/online/index', '', 'N', 'Y', 'C', '0', '0', 'monitor:online:list', 'online', '', '', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '在线用户菜单');
 insert into sys_menu values(1761400000000000113, '缓存监控', 1761400000000000002, 5, 'cache', 'monitor/cache/index', '', 'N', 'Y', 'C', '0', '0', 'monitor:cache:list', 'redis', '', '', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '缓存监控菜单');
-insert into sys_menu values(1761400000000000123, '客户端管理', 1761400000000000001, 11, 'client', 'system/client/index', '', 'N', 'Y', 'C', '0', '0', 'system:client:list', 'international', '', '', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '客户端管理菜单');
 insert into sys_menu values(1761400000000000130, '分配用户', 1761400000000000001, 2, 'role-auth/user/:roleId', 'system/role/authUser', '', 'N', 'N', 'C', '1', '0', 'system:role:edit', '#', '/system/role', '', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '');
 insert into sys_menu values(1761400000000000131, '分配角色', 1761400000000000001, 1, 'user-auth/role/:userId', 'system/user/authRole', '', 'N', 'N', 'C', '1', '0', 'system:user:edit', '#', '/system/user', '', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '');
 insert into sys_menu values(1761400000000000133, '文件配置管理', 1761400000000000001, 10, 'oss-config/index', 'system/oss/config', '', 'N', 'N', 'C', '1', '0', 'system:ossConfig:list', '#', '/system/oss', '', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '');
@@ -265,11 +266,6 @@ insert into sys_menu values(1761400000000001622, '配置编辑', 176140000000000
 insert into sys_menu values(1761400000000001623, '配置删除', 1761400000000000118, 6, '#', '', '', 'N', 'Y', 'F', '0', '0', 'system:ossConfig:remove', '#', '', '', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '');
 
 -- 客户端管理按钮
-insert into sys_menu values(1761400000000001061, '客户端管理查询', 1761400000000000123, 1, '#', '', '', 'N', 'Y', 'F', '0', '0', 'system:client:query', '#', '', '', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '');
-insert into sys_menu values(1761400000000001062, '客户端管理新增', 1761400000000000123, 2, '#', '', '', 'N', 'Y', 'F', '0', '0', 'system:client:add', '#', '', '', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '');
-insert into sys_menu values(1761400000000001063, '客户端管理修改', 1761400000000000123, 3, '#', '', '', 'N', 'Y', 'F', '0', '0', 'system:client:edit', '#', '', '', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '');
-insert into sys_menu values(1761400000000001064, '客户端管理删除', 1761400000000000123, 4, '#', '', '', 'N', 'Y', 'F', '0', '0', 'system:client:remove', '#', '', '', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '');
-insert into sys_menu values(1761400000000001065, '客户端管理导出', 1761400000000000123, 5, '#', '', '', 'N', 'Y', 'F', '0', '0', 'system:client:export', '#', '', '', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '');
 
 -- ----------------------------
 -- 6、用户和角色关联表  用户N-1角色
@@ -311,7 +307,6 @@ insert into sys_role_menu values (1761300000000000003, 1761400000000000106);
 insert into sys_role_menu values (1761300000000000003, 1761400000000000107);
 insert into sys_role_menu values (1761300000000000003, 1761400000000000108);
 insert into sys_role_menu values (1761300000000000003, 1761400000000000118);
-insert into sys_role_menu values (1761300000000000003, 1761400000000000123);
 insert into sys_role_menu values (1761300000000000003, 1761400000000000130);
 insert into sys_role_menu values (1761300000000000003, 1761400000000000131);
 insert into sys_role_menu values (1761300000000000003, 1761400000000000133);
@@ -361,11 +356,6 @@ insert into sys_role_menu values (1761300000000000003, 1761400000000001042);
 insert into sys_role_menu values (1761300000000000003, 1761400000000001044);
 insert into sys_role_menu values (1761300000000000003, 1761400000000001045);
 insert into sys_role_menu values (1761300000000000003, 1761400000000001050);
-insert into sys_role_menu values (1761300000000000003, 1761400000000001061);
-insert into sys_role_menu values (1761300000000000003, 1761400000000001062);
-insert into sys_role_menu values (1761300000000000003, 1761400000000001063);
-insert into sys_role_menu values (1761300000000000003, 1761400000000001064);
-insert into sys_role_menu values (1761300000000000003, 1761400000000001065);
 insert into sys_role_menu values (1761300000000000003, 1761400000000001600);
 insert into sys_role_menu values (1761300000000000003, 1761400000000001601);
 insert into sys_role_menu values (1761300000000000003, 1761400000000001602);
@@ -468,7 +458,6 @@ insert into sys_dict_type values(1761500000000000007, '通知类型', 'sys_notic
 insert into sys_dict_type values(1761500000000000008, '通知状态', 'sys_notice_status', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '通知状态列表');
 insert into sys_dict_type values(1761500000000000009, '操作类型', 'sys_oper_type', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '操作类型列表');
 insert into sys_dict_type values(1761500000000000010, '系统状态', 'sys_common_status', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '登录状态列表');
-insert into sys_dict_type values(1761500000000000011, '授权类型', 'sys_grant_type', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '认证授权类型');
 insert into sys_dict_type values(1761500000000000012, '设备类型', 'sys_device_type', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '客户端设备类型');
 
 
@@ -520,7 +509,6 @@ insert into sys_dict_data values(1761600000000000025, 8, '生成代码', '8', 's
 insert into sys_dict_data values(1761600000000000026, 9, '清空数据', '9', 'sys_oper_type', '', 'danger', 'N', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '清空操作');
 insert into sys_dict_data values(1761600000000000027, 1, '成功', '0', 'sys_common_status', '', 'primary', 'N', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '正常状态');
 insert into sys_dict_data values(1761600000000000028, 2, '失败', '1', 'sys_common_status', '', 'danger', 'N', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '停用状态');
-insert into sys_dict_data values(1761600000000000030, 0, '密码认证', 'password', 'sys_grant_type', 'el-check-tag', 'default', 'N', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '密码认证');
 insert into sys_dict_data values(1761600000000000035, 0, 'PC', 'pc', 'sys_device_type', '', 'default', 'N', 1761000000000000103, 1761100000000000001, sysdate(), null, null, 'PC');
 insert into sys_dict_data values(1761600000000000036, 0, '安卓', 'android', 'sys_device_type', '', 'default', 'N', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '安卓');
 insert into sys_dict_data values(1761600000000000037, 0, 'iOS', 'ios', 'sys_device_type', '', 'default', 'N', 1761000000000000103, 1761100000000000001, sysdate(), null, null, 'iOS');
@@ -545,7 +533,6 @@ create table sys_config (
 ) engine=innodb comment = '参数配置表';
 
 insert into sys_config values(1761700000000000001, '用户管理-账号初始密码', 'sys.user.initPassword', '123456', 'Y', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '初始化密码 123456');
-insert into sys_config values(1761700000000000002, '账号自助-是否开启用户注册功能', 'sys.account.registerUser', 'false', 'Y', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '是否开启注册用户功能（true开启，false关闭）');
 
 
 -- ----------------------------
@@ -662,31 +649,3 @@ create table sys_oss_config (
     remark          varchar(500)            default null    comment '备注',
     primary key (oss_config_id)
 ) engine=innodb comment='对象存储配置表';
-
-
--- ----------------------------
--- 系统授权表
--- ----------------------------
-create table sys_client (
-    id                  bigint(20)    not null            comment 'id',
-    client_id           varchar(64)   default null        comment '客户端id',
-    client_key          varchar(32)   default null        comment '客户端key',
-    client_secret       varchar(255)  default null        comment '客户端秘钥',
-    grant_type          varchar(255)  default null        comment '授权类型',
-    device_type         varchar(32)   default null        comment '设备类型',
-    access_path         varchar(2000) default null        comment '允许访问路径',
-    ip_whitelist        varchar(1000) default null        comment 'IP白名单',
-    active_timeout      int(11)       default 1800        comment 'token活跃超时时间',
-    timeout             int(11)       default 604800      comment 'token固定超时',
-    status              char(1)       default '0'         comment '状态（0正常 1停用）',
-    del_flag            char(1)       default '0'         comment '删除标志（0代表存在 1代表删除）',
-    create_dept         bigint(20)    default null        comment '创建部门',
-    create_by           bigint(20)    default null        comment '创建者',
-    create_time         datetime      default null        comment '创建时间',
-    update_by           bigint(20)    default null        comment '更新者',
-    update_time         datetime      default null        comment '更新时间',
-    primary key (id)
-) engine=innodb comment='系统授权表';
-
-insert into sys_client values (1762000000000000001, 'e5cd7e4891bf95d1d19206ce24a7b32e', 'pc', 'pc123', 'password', 'pc', null, null, 1800, 604800, 0, 0, 1761000000000000103, 1761100000000000001, sysdate(), 1761100000000000001, sysdate());
-insert into sys_client values (1762000000000000002, '428a8310cd442757ae699df5d894f051', 'app', 'app123', 'password', 'android', '/app/**', null, 1800, 604800, 0, 0, 1761000000000000103, 1761100000000000001, sysdate(), 1761100000000000001, sysdate());

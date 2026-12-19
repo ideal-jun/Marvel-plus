@@ -2,7 +2,7 @@ package com.marvel.resource.controller;
 
 import lombok.RequiredArgsConstructor;
 import com.marvel.common.core.domain.R;
-import com.marvel.common.satoken.utils.LoginHelper;
+import com.marvel.common.security.utils.LoginHelper;
 import com.marvel.common.web.core.BaseController;
 import com.marvel.resource.domain.vo.SysMessageBoxVo;
 import com.marvel.resource.service.SysMessageService;

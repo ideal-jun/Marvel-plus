@@ -130,20 +130,6 @@ mybatis-plus:
       # 如需改为自增 需要将数据库表全部设置为自增
       idType: ASSIGN_ID
 
-# 数据加密
-mybatis-encryptor:
-  # 是否开启加密
-  enable: false
-  # 默认加密算法
-  algorithm: BASE64
-  # 编码方式 BASE64/HEX。默认BASE64
-  encode: BASE64
-  # 安全秘钥 对称算法的秘钥 如：AES，SM4
-  password:
-  # 公私钥 非对称算法的公私钥 如：SM2，RSA
-  publicKey:
-  privateKey:
-
 # api接口加密
 api-decrypt:
   # 是否开启全局接口加密
@@ -208,7 +194,7 @@ warm-flow:
   # 是否渲染节点悬浮提示，默认true
   node-tooltip: true
   # 默认Authorization，如果有多个token，用逗号分隔
-  token-name: ${sa-token.token-name},clientid
+  token-name: ${sa-token.token-name}
   # 是否开启定时/事件引擎线程（默认false）。开启后常驻扫描线程池，
   # 已发布的「定时启动」流程定义会按配置自动发起实例
   timer-enabled: true

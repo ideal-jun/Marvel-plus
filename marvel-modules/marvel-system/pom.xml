@@ -70,11 +70,6 @@
             <artifactId>marvel-common-web</artifactId>
         </dependency>
 
-        <!-- 脱敏模块 -->
-        <dependency>
-            <groupId>com.marvel</groupId>
-            <artifactId>marvel-common-sensitive</artifactId>
-        </dependency>
 
         <!-- 数据库加解密模块 -->
         <dependency>

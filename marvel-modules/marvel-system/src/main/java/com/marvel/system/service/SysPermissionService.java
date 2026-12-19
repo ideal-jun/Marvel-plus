@@ -5,8 +5,8 @@ import lombok.RequiredArgsConstructor;
 import com.marvel.common.core.constant.SystemConstants;
 import com.marvel.common.core.service.PermissionService;
 import com.marvel.common.core.utils.StreamUtils;
-import com.marvel.common.satoken.utils.LoginHelper;
-import com.marvel.common.satoken.model.RoleDTO;
+import com.marvel.common.security.utils.LoginHelper;
+import com.marvel.common.security.model.RoleDTO;
 import org.springframework.stereotype.Service;
 
 import java.util.*;

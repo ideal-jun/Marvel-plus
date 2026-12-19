@@ -2,8 +2,8 @@ package com.marvel.resource.listener;
 
 import com.marvel.common.core.constant.CacheNames;
 import com.marvel.common.core.utils.StringUtils;
-import com.marvel.common.oss.constant.OssConstant;
-import com.marvel.common.oss.factory.OssFactory;
+import com.marvel.resource.infrastructure.oss.constant.OssConstant;
+import com.marvel.resource.infrastructure.oss.factory.OssFactory;
 import com.marvel.common.redis.utils.CacheUtils;
 import com.marvel.common.redis.utils.RedisUtils;
 import com.marvel.resource.event.OssConfigChangeEvent;

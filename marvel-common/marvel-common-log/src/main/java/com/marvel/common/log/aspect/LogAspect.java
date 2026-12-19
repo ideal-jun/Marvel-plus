@@ -19,8 +19,8 @@ import com.marvel.common.json.utils.JsonUtils;
 import com.marvel.common.log.annotation.Log;
 import com.marvel.common.log.enums.BusinessStatus;
 import com.marvel.common.log.event.OperLogEvent;
-import com.marvel.common.satoken.utils.LoginHelper;
-import com.marvel.common.satoken.model.LoginUser;
+import com.marvel.common.security.utils.LoginHelper;
+import com.marvel.common.security.model.LoginUser;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.http.HttpMethod;
 import org.springframework.validation.BindingResult;
@@ -47,7 +47,6 @@ public class LogAspect {
     /**
      * 客户端标识最大记录长度
      */
-    private static final int MAX_CLIENT_KEY_LENGTH = 32;
 
     /**
      * 日志内容最大记录长度
@@ -96,7 +95,6 @@ public class LogAspect {
             String ip = ServletUtils.getClientIP();
             operLog.setOperIp(ip);
             operLog.setOperUrl(limit(request.getRequestURI(), MAX_URL_LENGTH));
-            operLog.setClientKey(limit(request.getHeader(LoginHelper.CLIENT_KEY), MAX_CLIENT_KEY_LENGTH));
             LoginUser loginUser = LoginHelper.getLoginUser();
             if (ObjectUtil.isNotNull(loginUser)) {
                 operLog.setOperName(loginUser.getUsername());
@@ -106,9 +104,6 @@ public class LogAspect {
                 operLog.setDeviceType(loginUser.getDeviceType());
                 operLog.setBrowser(loginUser.getBrowser());
                 operLog.setOs(loginUser.getOs());
-                if (StringUtils.isBlank(operLog.getClientKey())) {
-                    operLog.setClientKey(loginUser.getClientKey());
-                }
             }
 
             if (e != null) {

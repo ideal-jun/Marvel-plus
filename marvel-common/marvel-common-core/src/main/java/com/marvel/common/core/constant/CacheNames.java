@@ -32,11 +32,6 @@ public interface CacheNames {
     String SYS_DICT_TYPE = "sys_dict_type";
 
     /**
-     * 客户端
-     */
-    String SYS_CLIENT = "sys_client#30d";
-
-    /**
      * 用户账户
      */
     String SYS_USER_NAME = "sys_user_name#30d";

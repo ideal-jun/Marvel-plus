@@ -53,11 +53,6 @@ public interface Constants {
     String LOGOUT = "Logout";
 
     /**
-     * 注册
-     */
-    String REGISTER = "Register";
-
-    /**
      * 登录失败
      */
     String LOGIN_FAIL = "Error";
@@ -71,11 +66,6 @@ public interface Constants {
      * 顶级父级id
      */
     Long TOP_PARENT_ID = 0L;
-
-    /**
-     * 加密头
-     */
-    String ENCRYPT_HEADER = "ENC_";
 
 }
 

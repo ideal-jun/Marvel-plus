@@ -1,2 +1,3 @@
 com.marvel.common.json.config.JacksonConfig
 com.marvel.common.json.config.JsonEnhancementConfig
+com.marvel.common.json.sensitive.config.SensitiveConfig

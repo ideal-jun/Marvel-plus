@@ -1,0 +1,2 @@
+com.marvel.resource.infrastructure.mail.config.MailConfig
+com.marvel.resource.infrastructure.sms.config.SmsAutoConfiguration

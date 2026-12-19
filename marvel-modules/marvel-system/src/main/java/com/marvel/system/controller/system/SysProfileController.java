@@ -11,7 +11,7 @@ import com.marvel.common.log.annotation.Log;
 import com.marvel.common.log.enums.BusinessType;
 import com.marvel.common.mybatis.helper.DataPermissionHelper;
 import com.marvel.common.redis.annotation.RepeatSubmit;
-import com.marvel.common.satoken.utils.LoginHelper;
+import com.marvel.common.security.utils.LoginHelper;
 import com.marvel.common.web.core.BaseController;
 import com.marvel.system.domain.bo.SysUserBo;
 import com.marvel.system.domain.bo.SysUserProfileBo;

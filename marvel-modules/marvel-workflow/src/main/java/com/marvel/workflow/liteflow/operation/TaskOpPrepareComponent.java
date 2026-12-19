@@ -7,7 +7,7 @@ import com.marvel.common.core.exception.ServiceException;
 import com.marvel.common.core.utils.ValidatorUtils;
 import com.marvel.common.core.validate.AddGroup;
 import com.marvel.common.core.validate.EditGroup;
-import com.marvel.common.satoken.utils.LoginHelper;
+import com.marvel.common.security.utils.LoginHelper;
 import org.dromara.warm.flow.core.workflow.context.OperatorContext;
 import com.marvel.workflow.common.ConditionalOnEnable;
 import com.marvel.workflow.common.enums.TaskOperationEnum;

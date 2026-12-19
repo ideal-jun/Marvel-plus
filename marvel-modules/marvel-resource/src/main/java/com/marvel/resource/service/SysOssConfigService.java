@@ -17,7 +17,7 @@ import com.marvel.common.core.utils.StringUtils;
 import com.marvel.common.json.utils.JsonUtils;
 import com.marvel.common.mybatis.core.page.PageQuery;
 import com.marvel.common.mybatis.core.query.QueryBuilder;
-import com.marvel.common.oss.constant.OssConstant;
+import com.marvel.resource.infrastructure.oss.constant.OssConstant;
 import com.marvel.common.redis.utils.CacheUtils;
 import com.marvel.common.redis.utils.RedisUtils;
 import com.marvel.resource.domain.SysOssConfig;

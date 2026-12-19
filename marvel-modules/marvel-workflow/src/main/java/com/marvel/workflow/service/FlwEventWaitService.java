@@ -7,7 +7,7 @@ import lombok.extern.slf4j.Slf4j;
 import com.marvel.common.core.domain.PageResult;
 import com.marvel.common.core.exception.ServiceException;
 import com.marvel.common.core.utils.StringUtils;
-import com.marvel.common.satoken.utils.LoginHelper;
+import com.marvel.common.security.utils.LoginHelper;
 import org.dromara.warm.flow.core.FlowEngine;
 import org.dromara.warm.flow.core.constant.EventCons;
 import org.dromara.warm.flow.core.dto.EventWaitQuery;

@@ -1,6 +1,5 @@
 package com.marvel.system.service;
 
-import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -11,7 +10,6 @@ import com.marvel.common.core.domain.PageResult;
 import com.marvel.common.core.exception.ServiceException;
 import com.marvel.common.core.utils.MapstructUtils;
 import com.marvel.common.core.utils.ObjectUtils;
-import com.marvel.common.core.utils.SpringUtils;
 import com.marvel.common.core.utils.StringUtils;
 import com.marvel.common.mybatis.core.page.PageQuery;
 import com.marvel.common.mybatis.core.query.QueryBuilder;
@@ -72,15 +70,6 @@ public class SysConfigService {
     public String selectConfigByKey(String configKey) {
         SysConfig retConfig = configMapper.lambda().eq(SysConfig::getConfigKey, configKey).one();
         return ObjectUtils.notNullGetter(retConfig, SysConfig::getConfigValue, StringUtils.EMPTY);
-    }
-
-    /**
-     * 获取注册开关
-     *
-     * @return true开启，false关闭
-     */
-    public boolean selectRegisterEnabled() {
-        return Convert.toBool(SpringUtils.getAopProxy(this).selectConfigByKey("sys.account.registerUser"));
     }
 
     /**

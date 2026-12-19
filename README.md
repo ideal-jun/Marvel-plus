@@ -21,12 +21,32 @@ Marvel-Plus 是基于 [RuoYi-Vue-Plus v6.1.0](https://gitee.com/dromara/RuoYi-Vu
 
 ## 公共模块与单体运行
 
-- `marvel-common` 不依赖 `marvel-api`。Sa-Token 会话模型位于 `com.marvel.common.satoken.model`。当前用户的角色和权限优先从会话读取，查询其他用户时使用本地权限服务。升级后请重新登录。
+- `marvel-common` 不依赖 `marvel-api`。Sa-Token 会话模型位于 `com.marvel.common.security.model`。当前用户的角色和权限优先从会话读取，查询其他用户时使用本地权限服务。升级后请重新登录。
 - 数据权限和字典由系统模块查询并缓存。字段翻译的批量处理框架由 `marvel-common-translation` 提供，用户、部门和字典翻译在系统模块实现，文件地址翻译在资源模块实现。
 - 登录日志与操作日志由系统模块异步监听 Spring 事件并写入数据库。跨模块数据库写入使用 Spring 本地事务。
 - SSE 由 `marvel-resource` 在当前进程内投递，适用于单实例部署。定向发布传入空收件人列表时跳过，广播使用 `publishAll`。关闭 `message.enabled` 后仍保存符合消息盒子条件的消息。
 
 ## 本地启动
+
+Windows 可在同级目录放置前端仓库 `marvel-admin-vuetify`，先在前端执行 `pnpm install --frozen-lockfile`。准备 JDK 21、Docker Compose v2、Node 24、PowerShell 7.4+ 后，进入 `script/dev`。
+
+```powershell
+./init.ps1
+./start.ps1 -Build
+./status.ps1
+./backup.ps1
+./restart.ps1
+./stop.ps1
+```
+
+`init.ps1` 仅首次执行，在当前目录生成独立的 `.env`。`start.ps1` 通过 Docker 启动 MySQL 13306、Redis 16379 和 MinIO 9000/9001，本地运行 Java 8080 和 Vite 9527。修改 Java 后使用 `./restart.ps1 -Build`。脚本将公钥传给 Vite，无需另外复制私钥。开发环境使用独立卷，首次创建自动导入 MySQL 基础与工作流数据。启动前确保端口空闲，已有环境继续使用原来的连接配置和数据卷。MinIO 需在控制台创建私有桶并在系统文件存储配置中添加，管理员用户名为 `marveladmin`。`backup.ps1` 只备份 MySQL，MinIO 文件须单独备份。日志在 `.runtime`，备份在 `backups`。
+
+### 从第八阶段前两批升级
+
+停止原服务、备份数据库，在 MySQL 执行 [第三批升级脚本](script/sql/update/mysql/6.1.0-phase8-batch3.sql)，清理本应用原客户端、参数、字典缓存和旧会话，前后端同步更新。登录只提交用户名、密码、验证码和验证码标识，移除客户端管理和自助注册。默认会话有效期 7 天，空闲超时 30 分钟。保留动态数据源与四种数据库的初始化脚本。其他数据库已有实例需按各自方言迁移。
+
+### 手动启动
+
 
 使用 JDK 21 或更高版本，准备 MySQL 和 Redis。新建 MySQL 数据库 `marvel-plus` 时，依次导入 [基础数据](script/sql/marvel_plus.sql) 和 [工作流](script/sql/marvel_workflow.sql)。已有数据库无需重复初始化。
 

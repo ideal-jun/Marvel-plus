@@ -15,7 +15,7 @@ import com.marvel.common.core.utils.StreamUtils;
 import com.marvel.common.core.utils.ValidatorUtils;
 import com.marvel.common.excel.core.ExcelListener;
 import com.marvel.common.excel.core.ExcelResult;
-import com.marvel.common.satoken.utils.LoginHelper;
+import com.marvel.common.security.utils.LoginHelper;
 import com.marvel.system.domain.bo.SysUserBo;
 import com.marvel.system.domain.vo.SysUserImportVo;
 import com.marvel.system.domain.vo.SysUserVo;

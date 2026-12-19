@@ -30,7 +30,6 @@
 
         <!-- 安全认证与加密相关依赖版本 -->
         <satoken.version>1.46.0</satoken.version>
-        <bouncycastle.version>1.86</bouncycastle.version>
 
         <!-- 缓存、锁与任务调度相关依赖版本 -->
         <redisson.version>4.8.0</redisson.version>
@@ -259,13 +258,6 @@
                 <groupId>org.apache.fory</groupId>
                 <artifactId>fory-core</artifactId>
                 <version>${fory.version}</version>
-            </dependency>
-
-            <!-- 加密包引入 -->
-            <dependency>
-                <groupId>org.bouncycastle</groupId>
-                <artifactId>bcpkix-jdk18on</artifactId>
-                <version>${bouncycastle.version}</version>
             </dependency>
 
             <!-- Mapstruct Plus -->

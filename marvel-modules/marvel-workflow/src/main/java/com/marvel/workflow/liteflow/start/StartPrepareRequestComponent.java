@@ -6,7 +6,7 @@ import lombok.RequiredArgsConstructor;
 import com.marvel.common.core.exception.ServiceException;
 import com.marvel.common.core.utils.StringUtils;
 import com.marvel.common.mybatis.core.query.QueryBuilder;
-import com.marvel.common.satoken.utils.LoginHelper;
+import com.marvel.common.security.utils.LoginHelper;
 import org.dromara.warm.flow.orm.entity.FlowInstance;
 import org.dromara.warm.flow.orm.mapper.FlowInstanceMapper;
 import com.marvel.workflow.common.ConditionalOnEnable;

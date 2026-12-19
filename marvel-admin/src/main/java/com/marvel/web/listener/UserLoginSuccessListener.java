@@ -12,7 +12,7 @@ import com.marvel.common.core.utils.ServletUtils;
 import com.marvel.common.core.utils.StringUtils;
 import com.marvel.common.core.utils.ip.AddressUtils;
 import com.marvel.common.redis.utils.RedisUtils;
-import com.marvel.common.satoken.utils.LoginHelper;
+import com.marvel.common.security.utils.LoginHelper;
 import com.marvel.system.api.domain.UserOnlineDTO;
 import com.marvel.web.event.UserLoginSuccessEvent;
 import com.marvel.web.service.SysLoginService;
@@ -54,7 +54,6 @@ public class UserLoginSuccessListener {
         dto.setLoginTime(System.currentTimeMillis());
         dto.setTokenId(tokenValue);
         dto.setUserName(username);
-        dto.setClientKey((String) loginParameter.getExtra(LoginHelper.CLIENT_KEY));
         dto.setDeviceType(loginParameter.getDeviceType());
         dto.setDeptName((String) loginParameter.getExtra(LoginHelper.DEPT_NAME_KEY));
         if (loginParameter.getTimeout() == -1) {

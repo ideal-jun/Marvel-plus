@@ -1,6 +1,5 @@
 package com.marvel.system.service;
 
-import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.http.useragent.UserAgent;
 import cn.hutool.http.useragent.UserAgentUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -16,7 +15,6 @@ import com.marvel.common.mybatis.core.mapper.LambdaCrudChainWrapper;
 import com.marvel.common.mybatis.core.page.PageQuery;
 import com.marvel.system.domain.SysLoginInfo;
 import com.marvel.system.domain.bo.SysLoginInfoBo;
-import com.marvel.system.domain.vo.SysClientVo;
 import com.marvel.system.domain.vo.SysLoginInfoVo;
 import com.marvel.system.mapper.SysLoginInfoMapper;
 import org.springframework.context.event.EventListener;
@@ -40,7 +38,6 @@ public class SysLoginInfoService {
 
     private final SysLoginInfoMapper loginInfoMapper;
 
-    private final SysClientService clientService;
 
     /**
      * 记录登录信息
@@ -52,13 +49,6 @@ public class SysLoginInfoService {
     public void recordLoginInfo(LoginInfoEvent loginInfoEvent) {
         UserAgent userAgent = UserAgentUtil.parse(loginInfoEvent.getUserAgent());
         String ip = loginInfoEvent.getIp();
-        // 客户端信息
-        String clientId = loginInfoEvent.getClientId();
-        SysClientVo client = null;
-        if (StringUtils.isNotBlank(clientId)) {
-            client = clientService.queryByClientId(clientId);
-        }
-
         String address = AddressUtils.getRealAddressByIP(ip);
         String s = getBlock(ip) +
             address +
@@ -74,17 +64,14 @@ public class SysLoginInfoService {
         // 封装对象
         SysLoginInfoBo loginInfo = new SysLoginInfoBo();
         loginInfo.setUserName(loginInfoEvent.getUsername());
-        if (ObjectUtil.isNotNull(client)) {
-            loginInfo.setClientKey(client.getClientKey());
-            loginInfo.setDeviceType(client.getDeviceType());
-        }
+        loginInfo.setDeviceType("pc");
         loginInfo.setIpaddr(ip);
         loginInfo.setLoginLocation(address);
         loginInfo.setBrowser(browser);
         loginInfo.setOs(os);
         loginInfo.setMsg(loginInfoEvent.getMessage());
         // 日志状态
-        if (StringUtils.equalsAny(loginInfoEvent.getStatus(), Constants.LOGIN_SUCCESS, Constants.LOGOUT, Constants.REGISTER)) {
+        if (StringUtils.equalsAny(loginInfoEvent.getStatus(), Constants.LOGIN_SUCCESS, Constants.LOGOUT)) {
             loginInfo.setStatus(Constants.SUCCESS);
         } else if (Constants.LOGIN_FAIL.equals(loginInfoEvent.getStatus())) {
             loginInfo.setStatus(Constants.FAIL);

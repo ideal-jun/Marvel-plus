@@ -7,7 +7,7 @@ import com.marvel.common.log.enums.BusinessStatus;
 import com.marvel.common.log.enums.BusinessType;
 import com.marvel.common.log.enums.OperatorType;
 import com.marvel.common.log.event.OperLogEvent;
-import com.marvel.common.satoken.utils.LoginHelper;
+import com.marvel.common.security.utils.LoginHelper;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.Signature;
 import org.junit.jupiter.api.DisplayName;
@@ -61,7 +61,6 @@ class LogFunctionTest {
     @BeforeEach
     void bindRequestContext() {
         MockHttpServletRequest request = new MockHttpServletRequest("POST", "/system/users");
-        request.addHeader(LoginHelper.CLIENT_KEY, "web-client");
         request.addHeader("X-Forwarded-For", "10.0.0.8");
         RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
         LAST_EVENT.set(null);
@@ -135,7 +134,6 @@ class LogFunctionTest {
         assertEquals("POST", event.getRequestMethod());
         assertEquals("/system/users", event.getOperUrl());
         assertEquals("10.0.0.8", event.getOperIp());
-        assertEquals("web-client", event.getClientKey());
         assertTrue(event.getOperParam().contains("alice"));
         assertFalse(event.getOperParam().contains("secret"));
         assertTrue(event.getJsonResult().contains("\"id\":1"));

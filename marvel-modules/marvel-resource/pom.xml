@@ -48,19 +48,56 @@
         </dependency>
         <dependency>
             <groupId>com.marvel</groupId>
-            <artifactId>marvel-common-oss</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.marvel</groupId>
-            <artifactId>marvel-common-mail</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.marvel</groupId>
-            <artifactId>marvel-common-sms</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.marvel</groupId>
             <artifactId>marvel-common-excel</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>jakarta.mail</groupId>
+            <artifactId>jakarta.mail-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.eclipse.angus</groupId>
+            <artifactId>jakarta.mail</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.marvel</groupId>
+            <artifactId>marvel-common-json</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.marvel</groupId>
+            <artifactId>marvel-common-redis</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>software.amazon.awssdk</groupId>
+            <artifactId>s3</artifactId>
+            <exclusions>
+                <!-- 东西 30M 特别大的 jar 包 性能跟 Netty 差不多 有需要可以自行替换使用 -->
+                <exclusion>
+                    <groupId>software.amazon.awssdk</groupId>
+                    <artifactId>aws-crt-client</artifactId>
+                </exclusion>
+                <!-- 将基于 Apache 的 HTTP 客户端从类路径中移除 -->
+                <exclusion>
+                    <groupId>software.amazon.awssdk</groupId>
+                    <artifactId>apache-client</artifactId>
+                </exclusion>
+                <!-- 将配置基于 URL 连接的 HTTP 客户端从类路径中移除 -->
+                <exclusion>
+                    <groupId>software.amazon.awssdk</groupId>
+                    <artifactId>url-connection-client</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>software.amazon.awssdk</groupId>
+            <artifactId>netty-nio-client</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>software.amazon.awssdk</groupId>
+            <artifactId>s3-transfer-manager</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.dromara.sms4j</groupId>
+            <artifactId>sms4j-spring-boot-starter</artifactId>
         </dependency>
     </dependencies>
 </project>

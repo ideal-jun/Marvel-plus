@@ -20,7 +20,7 @@
         <!-- satoken -->
         <dependency>
             <groupId>com.marvel</groupId>
-            <artifactId>marvel-common-satoken</artifactId>
+            <artifactId>marvel-common-security</artifactId>
         </dependency>
 
         <!-- 序列化模块 -->

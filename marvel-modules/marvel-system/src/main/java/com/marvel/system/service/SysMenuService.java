@@ -10,7 +10,7 @@ import com.marvel.common.core.constant.SystemConstants;
 import com.marvel.common.core.utils.MapstructUtils;
 import com.marvel.common.core.utils.StringUtils;
 import com.marvel.common.core.utils.TreeBuildUtils;
-import com.marvel.common.satoken.utils.LoginHelper;
+import com.marvel.common.security.utils.LoginHelper;
 import com.marvel.system.domain.SysMenu;
 import com.marvel.system.domain.SysRole;
 import com.marvel.system.domain.SysRoleMenu;

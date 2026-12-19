@@ -78,12 +78,15 @@
             <artifactId>warm-flow-plugin-ui-sb-web</artifactId>
         </dependency>
 
-        <!-- LiteFlow 规则编排 -->
+
         <dependency>
             <groupId>com.marvel</groupId>
-            <artifactId>marvel-common-liteflow</artifactId>
+            <artifactId>marvel-common-core</artifactId>
         </dependency>
-
+        <dependency>
+            <groupId>com.yomahub</groupId>
+            <artifactId>liteflow-spring-boot-starter</artifactId>
+        </dependency>
     </dependencies>
 
 </project>

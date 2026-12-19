@@ -1,0 +1,39 @@
+name: marvel-plus-dev
+services:
+  mysql:
+    image: mysql:8.0.44
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?run init.ps1}
+      MYSQL_DATABASE: marvel-plus
+      MYSQL_USER: marvel_plus
+      MYSQL_PASSWORD: ${MARVEL_DB_PASSWORD:?run init.ps1}
+      TZ: Asia/Shanghai
+    ports: ["127.0.0.1:13306:3306"]
+    volumes:
+      - mysql:/var/lib/mysql
+      - ../sql/marvel_plus.sql:/docker-entrypoint-initdb.d/01-system.sql:ro
+      - ../sql/marvel_workflow.sql:/docker-entrypoint-initdb.d/02-workflow.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", 'MYSQL_PWD="$$MYSQL_PASSWORD" mysql -h127.0.0.1 -u marvel_plus marvel-plus -e "select 1 from flow_instance limit 1"']
+      interval: 3s
+      timeout: 4s
+      retries: 40
+  redis:
+    image: redis:6.2.24
+    environment:
+      REDISCLI_AUTH: ${MARVEL_REDIS_PASSWORD:?run init.ps1}
+    command: ["sh", "-c", 'exec redis-server --appendonly yes --requirepass "$$REDISCLI_AUTH"']
+    ports: ["127.0.0.1:16379:6379"]
+    volumes: ["redis:/data"]
+  minio:
+    image: pgsty/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: marveladmin
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?run init.ps1}
+    ports: ["127.0.0.1:9000:9000", "127.0.0.1:9001:9001"]
+    volumes: ["minio:/data"]
+volumes:
+  mysql:
+  redis:
+  minio:

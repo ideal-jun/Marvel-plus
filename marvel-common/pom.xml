@@ -21,19 +21,13 @@
         <module>marvel-common-doc</module>
         <module>marvel-common-excel</module>
         <module>marvel-common-log</module>
-        <module>marvel-common-mail</module>
         <module>marvel-common-mybatis</module>
-        <module>marvel-common-oss</module>
         <module>marvel-common-redis</module>
-        <module>marvel-common-satoken</module>
         <module>marvel-common-security</module>
-        <module>marvel-common-sms</module>
         <module>marvel-common-web</module>
         <module>marvel-common-translation</module>
-        <module>marvel-common-sensitive</module>
         <module>marvel-common-json</module>
         <module>marvel-common-encrypt</module>
-        <module>marvel-common-liteflow</module>
     </modules>
 
 </project>
