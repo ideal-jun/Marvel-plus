@@ -6,8 +6,8 @@ import com.marvel.common.core.utils.StreamUtils;
 import com.marvel.common.translation.annotation.TranslationType;
 import com.marvel.common.translation.constant.TransConstant;
 import com.marvel.common.translation.core.TranslationInterface;
-import com.marvel.system.api.UserService;
-import com.marvel.system.api.domain.UserDTO;
+import com.marvel.system.service.SysUserService;
+import com.marvel.system.api.dto.UserDTO;
 
 import org.springframework.stereotype.Component;
 
@@ -25,7 +25,7 @@ import java.util.Set;
 @TranslationType(type = TransConstant.USER_ID_TO_NAME)
 public class UserNameTranslationImpl implements TranslationInterface<String> {
 
-    private final UserService userService;
+    private final SysUserService userService;
 
     /**
      * 将用户 ID 翻译为用户名。

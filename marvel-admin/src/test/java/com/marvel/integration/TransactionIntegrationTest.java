@@ -1,0 +1,121 @@
+package com.marvel.integration;
+
+import com.marvel.common.core.constant.HttpStatus;
+import com.marvel.common.core.exception.ServiceException;
+import com.marvel.common.security.utils.LoginHelper;
+import com.marvel.resource.domain.bo.SysOssConfigBo;
+import com.marvel.resource.event.OssConfigChangeEvent;
+import com.marvel.resource.service.SysOssConfigService;
+import com.marvel.system.api.event.OnlineUserCleanEvent;
+import com.marvel.system.domain.bo.SysNoticeBo;
+import com.marvel.system.domain.bo.SysRoleBo;
+import com.marvel.system.service.*;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.event.ApplicationEvents;
+import org.springframework.test.context.event.RecordApplicationEvents;
+import org.springframework.test.context.jdbc.Sql;
+import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mockStatic;
+
+@SpringJUnitConfig(IsolatedDatabase.class)
+@RecordApplicationEvents
+@Sql("/management-fixture.sql")
+class TransactionIntegrationTest {
+
+    @Autowired JdbcTemplate jdbc;
+    @Autowired SysOssConfigService storage;
+    @Autowired SysNoticeService notices;
+    @Autowired SysRoleService roles;
+    @Autowired SysMenuService menus;
+    @Autowired ApplicationEvents events;
+
+    @Test
+    void storageSwitchUsesPersistedKeyAndUpdatesOnlyStatus() {
+        SysOssConfigBo request = target(2);
+        request.setConfigKey("untrusted");
+        storage.updateOssConfigStatus(request);
+        assertEquals("new", defaultKey());
+        var defaults = events.stream(OssConfigChangeEvent.class).filter(OssConfigChangeEvent::defaultConfig).toList();
+        assertEquals(List.of("new"), defaults.stream().map(OssConfigChangeEvent::configKey).toList());
+        assertThrows(ServiceException.class, () -> storage.deleteWithValidByIds(List.of(2L), true));
+        assertEquals("new", defaultKey());
+    }
+
+    @Test
+    void missingOrRejectedTargetKeepsPreviousDefault() {
+        assertThrows(ServiceException.class, () -> storage.updateOssConfigStatus(target(99)));
+        assertEquals("old", defaultKey());
+        // 目标行的 CHECK 约束在旧默认项取消后触发。
+        assertThrows(DataIntegrityViolationException.class, () -> storage.updateOssConfigStatus(target(3)));
+        assertEquals("old", defaultKey());
+        assertTrue(events.stream(OssConfigChangeEvent.class).noneMatch(OssConfigChangeEvent::defaultConfig));
+    }
+
+    private SysOssConfigBo target(long id) {
+        SysOssConfigBo request = new SysOssConfigBo();
+        request.setOssConfigId(id);
+        request.setStatus("Y");
+        return request;
+    }
+
+    private String defaultKey() {
+        return jdbc.queryForObject("select config_key from sys_oss_config where status = 'Y'", String.class);
+    }
+
+    @Test
+    void noticeAndInboxCommitOrRollBackTogether() {
+        SysNoticeBo notice = new SysNoticeBo();
+        notice.setNoticeType("1");
+        notice.setNoticeTitle("rollback");
+        assertThrows(DataIntegrityViolationException.class, () -> notices.insertNotice(notice));
+        assertEquals(0, jdbc.queryForObject("select count(*) from sys_notice", Integer.class));
+        assertEquals(0, jdbc.queryForObject("select count(*) from sys_message", Integer.class));
+        notice.setNoticeTitle("success");
+        notices.insertNotice(notice);
+        assertEquals("success", jdbc.queryForObject("select notice_title from sys_notice", String.class));
+        assertEquals("/system/notice?noticeId=" + notice.getNoticeId(),
+            jdbc.queryForObject("select path from sys_message", String.class));
+    }
+
+    @Test
+    void invalidDepartmentGrantRestoresRoleAndBothRelationTables() {
+        SysRoleBo edit = new SysRoleBo();
+        edit.setRoleId(7L);
+        edit.setRoleKey("reader");
+        edit.setDataScope("2");
+        edit.setMenuIds(new Long[0]);
+        try (var login = mockStatic(LoginHelper.class)) {
+            login.when(LoginHelper::isSuperAdmin).thenReturn(true);
+            var error = assertThrows(ServiceException.class, () -> roles.updateRolePermission(edit));
+            assertEquals("部门授权列表不能为空", error.getMessage());
+            assertEquals("1", jdbc.queryForObject("select data_scope from sys_role", String.class));
+            assertEquals(11L, jdbc.queryForObject("select menu_id from sys_role_menu", Long.class));
+            assertEquals(42L, jdbc.queryForObject("select dept_id from sys_role_dept", Long.class));
+            assertEquals(0, events.stream(OnlineUserCleanEvent.class).count());
+            edit.setDeptIds(new Long[0]);
+            roles.updateRolePermission(edit);
+            assertEquals("2", jdbc.queryForObject("select data_scope from sys_role", String.class));
+            assertEquals(1, events.stream(OnlineUserCleanEvent.class).count());
+        }
+    }
+
+    @Test
+    void singleAndCascadeDeletionKeepAssignedAndIncompleteTrees() {
+        for (long id : List.of(10L, 11L)) {
+            assertEquals(HttpStatus.WARN, assertThrows(ServiceException.class, () -> menus.deleteMenuById(id)).getCode());
+            assertEquals(HttpStatus.WARN, assertThrows(ServiceException.class, () -> menus.deleteMenuById(List.of(id))).getCode());
+        }
+        assertThrows(ServiceException.class, () -> menus.deleteMenuById(List.of(10L, 11L)));
+        assertThrows(ServiceException.class, () -> menus.deleteMenuById(List.of(12L, 13L, 404L)));
+        assertEquals(4, jdbc.queryForObject("select count(*) from sys_menu", Integer.class));
+        menus.deleteMenuById(List.of(12L, 13L));
+        assertEquals(2, jdbc.queryForObject("select count(*) from sys_menu", Integer.class));
+    }
+}

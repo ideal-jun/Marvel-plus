@@ -7,7 +7,7 @@ description: 标准后端 CRUD 专家。用于当前项目中的新增单表 CRU
 
 ## 核心原则
 
-1. 先参考系统模块 SysClientController、SysClientService 和对应 Mapper。
+1. 先参考系统模块 SysConfigController、SysConfigService、SysConfigServiceImpl 和对应 Mapper。
 2. 再参考当前模块内最近似的标准管理模块。
 3. 分层保持稳定：
    `domain`、`domain.bo`、`domain.vo`、`mapper`、`service`、`controller`
@@ -21,7 +21,7 @@ description: 标准后端 CRUD 专家。用于当前项目中的新增单表 CRU
 - BO 使用 `@AutoMapper(target = Entity.class, reverseConvertGenerate = false)`
 - VO 使用 `@AutoMapper(target = Entity.class)`
 - BO/VO/Entity 职责分离：请求、查询扩展字段放 BO；展示派生字段和 `@Translation` 放 VO
-- Mapper 字段使用具体业务短名，模块内直接注入具体 Service，跨模块使用 marvel-api 契约。
+- Mapper 字段使用具体业务短名，模块内注入 Service 接口，业务实现放在 service/impl，跨模块使用提供方 Service 接口继承的 Api 契约。
 
 ## 默认方法集合
 

@@ -50,10 +50,10 @@
             <artifactId>marvel-common-doc</artifactId>
         </dependency>
 
-        <!-- api模块 -->
+        <!-- 认证模块 -->
         <dependency>
             <groupId>com.marvel</groupId>
-            <artifactId>marvel-api</artifactId>
+            <artifactId>marvel-auth</artifactId>
         </dependency>
 
         <!-- 系统模块 -->
@@ -86,6 +86,17 @@
 <!--            <version>${与你的agent探针版本保持一致}</version>-->
 <!--        </dependency>-->
 
+        <dependency>
+            <groupId>com.tngtech.archunit</groupId>
+            <artifactId>archunit</artifactId>
+            <version>1.4.1</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>

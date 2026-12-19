@@ -5,16 +5,19 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Pair;
 import cn.hutool.core.map.MapUtil;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import com.marvel.common.core.utils.DateUtils;
 import com.marvel.common.core.utils.StreamUtils;
 import com.marvel.common.core.utils.StringUtils;
 import com.marvel.common.security.utils.LoginHelper;
 import com.marvel.system.api.*;
-import com.marvel.system.api.domain.DeptDTO;
-import com.marvel.system.api.domain.TaskAssigneeDTO;
-import com.marvel.system.api.model.TaskAssigneeBody;
+import com.marvel.system.api.dto.DeptDTO;
+import com.marvel.system.api.dto.TaskAssigneeDTO;
+import com.marvel.system.api.dto.TaskAssigneeQueryDTO;
+import com.marvel.workflow.common.ConditionalOnEnable;
+import com.marvel.workflow.common.enums.TaskAssigneeEnum;
+import com.marvel.workflow.service.FlwSpelService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.dromara.warm.flow.core.spi.PermissionHandler;
 import org.dromara.warm.flow.ui.dto.HandlerFunDto;
 import org.dromara.warm.flow.ui.dto.HandlerQuery;
@@ -22,9 +25,6 @@ import org.dromara.warm.flow.ui.dto.TreeFunDto;
 import org.dromara.warm.flow.ui.service.HandlerSelectService;
 import org.dromara.warm.flow.ui.vo.HandlerFeedBackVo;
 import org.dromara.warm.flow.ui.vo.HandlerSelectVo;
-import com.marvel.workflow.common.ConditionalOnEnable;
-import com.marvel.workflow.common.enums.TaskAssigneeEnum;
-import com.marvel.workflow.service.FlwSpelService;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -43,11 +43,11 @@ public class FlwTaskAssigneeServiceImpl implements PermissionHandler, HandlerSel
 
     private static final String DEFAULT_GROUP_NAME = "默认分组";
 
-    private final TaskAssigneeService taskAssigneeService;
-    private final UserService userService;
-    private final DeptService deptService;
-    private final RoleService roleService;
-    private final PostService postService;
+    private final TaskAssigneeApi taskAssigneeApi;
+    private final UserApi userApi;
+    private final DeptApi deptApi;
+    private final RoleApi roleApi;
+    private final PostApi postApi;
     private final FlwSpelService spelService;
 
     /**
@@ -99,9 +99,9 @@ public class FlwTaskAssigneeServiceImpl implements PermissionHandler, HandlerSel
                 List<Long> longIds = StreamUtils.toList(entry.getValue(), Convert::toLong);
                 return switch (type) {
                     case USER -> longIds;
-                    case ROLE -> userService.selectUserIdsByRoleIds(longIds);
-                    case DEPT -> userService.selectUserIdsByDeptIds(longIds);
-                    case POST -> userService.selectUserIdsByPostIds(longIds);
+                    case ROLE -> userApi.selectUserIdsByRoleIds(longIds);
+                    case DEPT -> userApi.selectUserIdsByDeptIds(longIds);
+                    case POST -> userApi.selectUserIdsByPostIds(longIds);
                     default -> Collections.<Long>emptyList();
                 };
             })
@@ -133,8 +133,8 @@ public class FlwTaskAssigneeServiceImpl implements PermissionHandler, HandlerSel
     public HandlerSelectVo getHandlerSelect(HandlerQuery query) {
         // 获取任务办理类型
         TaskAssigneeEnum type = TaskAssigneeEnum.fromDesc(query.getHandlerType());
-        // 转换查询条件为 TaskAssigneeBody
-        TaskAssigneeBody taskQuery = BeanUtil.toBean(query, TaskAssigneeBody.class);
+        // 转换查询条件为 TaskAssigneeQueryDTO
+        TaskAssigneeQueryDTO taskQuery = BeanUtil.toBean(query, TaskAssigneeQueryDTO.class);
 
         // 统一查询并构建业务数据
         TaskAssigneeDTO dto = fetchTaskAssigneeData(type, taskQuery);
@@ -186,12 +186,12 @@ public class FlwTaskAssigneeServiceImpl implements PermissionHandler, HandlerSel
      * @param taskQuery 查询条件
      * @return 办理人数据
      */
-    private TaskAssigneeDTO fetchTaskAssigneeData(TaskAssigneeEnum type, TaskAssigneeBody taskQuery) {
+    private TaskAssigneeDTO fetchTaskAssigneeData(TaskAssigneeEnum type, TaskAssigneeQueryDTO taskQuery) {
         return switch (type) {
-            case USER -> taskAssigneeService.selectUsersByTaskAssigneeList(taskQuery);
-            case ROLE -> taskAssigneeService.selectRolesByTaskAssigneeList(taskQuery);
-            case DEPT -> taskAssigneeService.selectDeptsByTaskAssigneeList(taskQuery);
-            case POST -> taskAssigneeService.selectPostsByTaskAssigneeList(taskQuery);
+            case USER -> taskAssigneeApi.selectUsersByTaskAssigneeList(taskQuery);
+            case ROLE -> taskAssigneeApi.selectRolesByTaskAssigneeList(taskQuery);
+            case DEPT -> taskAssigneeApi.selectDeptsByTaskAssigneeList(taskQuery);
+            case POST -> taskAssigneeApi.selectPostsByTaskAssigneeList(taskQuery);
             case SPEL -> spelService.selectSpelByTaskAssigneeList(taskQuery);
         };
     }
@@ -204,7 +204,7 @@ public class FlwTaskAssigneeServiceImpl implements PermissionHandler, HandlerSel
      */
     private List<DeptDTO> fetchDeptData(TaskAssigneeEnum type) {
         if (type.needsDeptService()) {
-            return deptService.selectDeptsByList();
+            return deptApi.selectDeptsByList();
         }
         return new ArrayList<>();
     }
@@ -221,7 +221,7 @@ public class FlwTaskAssigneeServiceImpl implements PermissionHandler, HandlerSel
             return DEFAULT_GROUP_NAME;
         }
         if (type.needsDeptService()) {
-            return deptService.selectDeptNameByIds(groupName);
+            return deptApi.selectDeptNameByIds(groupName);
         }
         return DEFAULT_GROUP_NAME;
     }
@@ -281,10 +281,10 @@ public class FlwTaskAssigneeServiceImpl implements PermissionHandler, HandlerSel
 
         List<Long> longIds = StreamUtils.toList(ids, Convert::toLong);
         Map<Long, String> rawMap = switch (type) {
-            case USER -> userService.selectUserNicksByIds(longIds);
-            case ROLE -> roleService.selectRoleNamesByIds(longIds);
-            case DEPT -> deptService.selectDeptNamesByIds(longIds);
-            case POST -> postService.selectPostNamesByIds(longIds);
+            case USER -> userApi.selectUserNicksByIds(longIds);
+            case ROLE -> roleApi.selectRoleNamesByIds(longIds);
+            case DEPT -> deptApi.selectDeptNamesByIds(longIds);
+            case POST -> postApi.selectPostNamesByIds(longIds);
             default -> Collections.emptyMap();
         };
         if (MapUtil.isEmpty(rawMap)) {

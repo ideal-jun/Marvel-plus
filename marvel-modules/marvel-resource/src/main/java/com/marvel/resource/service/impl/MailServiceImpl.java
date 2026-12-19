@@ -2,7 +2,7 @@ package com.marvel.resource.service.impl;
 
 import com.marvel.resource.infrastructure.mail.config.properties.MailProperties;
 import com.marvel.resource.infrastructure.mail.core.MailBuilder;
-import com.marvel.resource.api.MailService;
+import com.marvel.resource.service.MailService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

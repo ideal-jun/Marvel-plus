@@ -1,97 +1,22 @@
 package com.marvel.system.service;
 
-import cn.hutool.http.useragent.UserAgent;
-import cn.hutool.http.useragent.UserAgentUtil;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import com.marvel.common.core.constant.Constants;
 import com.marvel.common.core.domain.PageResult;
-import com.marvel.common.core.utils.MapstructUtils;
-import com.marvel.common.core.utils.StringUtils;
-import com.marvel.common.core.utils.ip.AddressUtils;
 import com.marvel.common.log.event.LoginInfoEvent;
-import com.marvel.common.mybatis.core.mapper.LambdaCrudChainWrapper;
 import com.marvel.common.mybatis.core.page.PageQuery;
-import com.marvel.system.domain.SysLoginInfo;
 import com.marvel.system.domain.bo.SysLoginInfoBo;
 import com.marvel.system.domain.vo.SysLoginInfoVo;
-import com.marvel.system.mapper.SysLoginInfoMapper;
-import org.springframework.context.event.EventListener;
-import org.springframework.scheduling.annotation.Async;
-import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
-import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 
-/**
- * 系统访问日志情况信息 服务层处理
- *
- * @author Lion Li
- */
-@RequiredArgsConstructor
-@Slf4j
-@Service
-public class SysLoginInfoService {
-
-    private final SysLoginInfoMapper loginInfoMapper;
-
+/** 登录日志服务。 */
+public interface SysLoginInfoService {
 
     /**
      * 记录登录信息
      *
      * @param loginInfoEvent 登录事件
      */
-    @Async
-    @EventListener
-    public void recordLoginInfo(LoginInfoEvent loginInfoEvent) {
-        UserAgent userAgent = UserAgentUtil.parse(loginInfoEvent.getUserAgent());
-        String ip = loginInfoEvent.getIp();
-        String address = AddressUtils.getRealAddressByIP(ip);
-        String s = getBlock(ip) +
-            address +
-            getBlock(loginInfoEvent.getUsername()) +
-            getBlock(loginInfoEvent.getStatus()) +
-            getBlock(loginInfoEvent.getMessage());
-        // 打印信息到日志
-        log.info(s, loginInfoEvent.getArgs());
-        // 获取客户端操作系统
-        String os = userAgent.getOs().getName();
-        // 获取客户端浏览器
-        String browser = userAgent.getBrowser().getName();
-        // 封装对象
-        SysLoginInfoBo loginInfo = new SysLoginInfoBo();
-        loginInfo.setUserName(loginInfoEvent.getUsername());
-        loginInfo.setDeviceType("pc");
-        loginInfo.setIpaddr(ip);
-        loginInfo.setLoginLocation(address);
-        loginInfo.setBrowser(browser);
-        loginInfo.setOs(os);
-        loginInfo.setMsg(loginInfoEvent.getMessage());
-        // 日志状态
-        if (StringUtils.equalsAny(loginInfoEvent.getStatus(), Constants.LOGIN_SUCCESS, Constants.LOGOUT)) {
-            loginInfo.setStatus(Constants.SUCCESS);
-        } else if (Constants.LOGIN_FAIL.equals(loginInfoEvent.getStatus())) {
-            loginInfo.setStatus(Constants.FAIL);
-        }
-        // 插入数据
-        insertLoginInfo(loginInfo);
-    }
-
-    /**
-     * 将日志片段包装为统一的方括号格式。
-     *
-     * @param msg 日志片段内容
-     * @return 包装后的日志片段字符串
-     */
-    private String getBlock(Object msg) {
-        if (msg == null) {
-            msg = "";
-        }
-        return "[" + msg + "]";
-    }
+    void recordLoginInfo(LoginInfoEvent loginInfoEvent);
 
     /**
      * 分页查询登录日志列表
@@ -100,25 +25,14 @@ public class SysLoginInfoService {
      * @param pageQuery 分页参数
      * @return 登录日志分页列表
      */
-    public PageResult<SysLoginInfoVo> selectPageLoginInfoList(SysLoginInfoBo loginInfo, PageQuery pageQuery) {
-        LambdaCrudChainWrapper<SysLoginInfo, SysLoginInfoVo> lqw = buildQueryWrapper(loginInfo);
-        if (StringUtils.isBlank(pageQuery.getOrderByColumn())) {
-            lqw.orderByDesc(SysLoginInfo::getInfoId);
-        }
-        Page<SysLoginInfoVo> page = loginInfoMapper.selectVoPage(pageQuery.build(), lqw);
-        return PageResult.build(page.getRecords(), page.getTotal());
-    }
+    PageResult<SysLoginInfoVo> selectPageLoginInfoList(SysLoginInfoBo loginInfo, PageQuery pageQuery);
 
     /**
      * 新增系统登录日志
      *
      * @param bo 访问日志对象
      */
-    public void insertLoginInfo(SysLoginInfoBo bo) {
-        SysLoginInfo loginInfo = MapstructUtils.convert(bo, SysLoginInfo.class);
-        loginInfo.setLoginTime(LocalDateTime.now());
-        loginInfoMapper.insert(loginInfo);
-    }
+    void insertLoginInfo(SysLoginInfoBo bo);
 
     /**
      * 查询系统登录日志集合
@@ -126,25 +40,7 @@ public class SysLoginInfoService {
      * @param loginInfo 访问日志对象
      * @return 登录记录集合
      */
-    public List<SysLoginInfoVo> selectLoginInfoList(SysLoginInfoBo loginInfo) {
-        return loginInfoMapper.selectVoList(buildQueryWrapper(loginInfo)
-            .orderByDesc(SysLoginInfo::getInfoId));
-    }
-
-    /**
-     * 构造登录日志列表查询条件。
-     *
-     * @param loginInfo 登录日志筛选条件
-     * @return 登录日志查询包装器
-     */
-    private LambdaCrudChainWrapper<SysLoginInfo, SysLoginInfoVo> buildQueryWrapper(SysLoginInfoBo loginInfo) {
-        Map<String, Object> params = loginInfo.getParams();
-        return loginInfoMapper.lambda()
-            .likeIfText(SysLoginInfo::getIpaddr, loginInfo.getIpaddr())
-            .eqIfText(SysLoginInfo::getStatus, loginInfo.getStatus())
-            .likeIfText(SysLoginInfo::getUserName, loginInfo.getUserName())
-            .betweenParams(SysLoginInfo::getLoginTime, params, "beginTime", "endTime");
-    }
+    List<SysLoginInfoVo> selectLoginInfoList(SysLoginInfoBo loginInfo);
 
     /**
      * 批量删除系统登录日志
@@ -152,14 +48,10 @@ public class SysLoginInfoService {
      * @param infoIds 需要删除的登录日志ID
      * @return 结果
      */
-    public int deleteLoginInfoByIds(Long[] infoIds) {
-        return loginInfoMapper.deleteByIds(Arrays.asList(infoIds));
-    }
+    int deleteLoginInfoByIds(Long[] infoIds);
 
     /**
      * 清空系统登录日志
      */
-    public void cleanLoginInfo() {
-        loginInfoMapper.lambda().delete();
-    }
+    void cleanLoginInfo();
 }

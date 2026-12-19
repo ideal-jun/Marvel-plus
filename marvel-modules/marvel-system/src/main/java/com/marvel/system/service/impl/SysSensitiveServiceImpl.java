@@ -2,8 +2,8 @@ package com.marvel.system.service.impl;
 
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.util.ArrayUtil;
-import com.marvel.common.security.utils.LoginHelper;
 import com.marvel.common.json.sensitive.core.SensitiveService;
+import com.marvel.common.security.utils.LoginHelper;
 import org.springframework.stereotype.Service;
 
 /**

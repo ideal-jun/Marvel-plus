@@ -1,8 +1,6 @@
 package com.marvel.system.controller.system;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
-import jakarta.servlet.http.HttpServletResponse;
-import lombok.RequiredArgsConstructor;
 import com.marvel.common.core.domain.PageResult;
 import com.marvel.common.core.domain.R;
 import com.marvel.common.excel.utils.ExcelBuilder;
@@ -14,6 +12,8 @@ import com.marvel.common.web.core.BaseController;
 import com.marvel.system.domain.bo.SysConfigBo;
 import com.marvel.system.domain.vo.SysConfigVo;
 import com.marvel.system.service.SysConfigService;
+import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -94,9 +94,6 @@ public class SysConfigController extends BaseController {
     @RepeatSubmit()
     @PostMapping
     public R<Void> add(@Validated @RequestBody SysConfigBo config) {
-        if (!configService.checkConfigKeyUnique(config)) {
-            return R.fail("新增参数'" + config.getConfigName() + "'失败，参数键名已存在");
-        }
         configService.insertConfig(config);
         return R.ok();
     }
@@ -112,9 +109,6 @@ public class SysConfigController extends BaseController {
     @RepeatSubmit()
     @PutMapping
     public R<Void> edit(@Validated @RequestBody SysConfigBo config) {
-        if (!configService.checkConfigKeyUnique(config)) {
-            return R.fail("修改参数'" + config.getConfigName() + "'失败，参数键名已存在");
-        }
         configService.updateConfig(config);
         return R.ok();
     }

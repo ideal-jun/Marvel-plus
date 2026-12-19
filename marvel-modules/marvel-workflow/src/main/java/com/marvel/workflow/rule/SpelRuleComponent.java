@@ -4,7 +4,7 @@ import cn.hutool.core.util.ObjectUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import com.marvel.common.core.exception.ServiceException;
-import com.marvel.system.api.DeptService;
+import com.marvel.system.api.DeptApi;
 import com.marvel.workflow.common.ConditionalOnEnable;
 import org.springframework.stereotype.Component;
 
@@ -22,7 +22,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class SpelRuleComponent {
 
-    private final DeptService deptService;
+    private final DeptApi deptApi;
 
     /**
      * 通过发起人部门 ID 获取部门负责人。
@@ -31,7 +31,7 @@ public class SpelRuleComponent {
      * @return 部门负责人用户 ID
      */
     public Long selectDeptLeaderById(Long initiatorDeptId) {
-        Long leaderId = deptService.selectDeptLeaderById(initiatorDeptId);
+        Long leaderId = deptApi.selectDeptLeaderById(initiatorDeptId);
         if (ObjectUtil.isNull(leaderId)) {
             throw new ServiceException("当前部门未设置负责人，请联系管理员操作。");
         }

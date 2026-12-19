@@ -54,12 +54,6 @@
             </exclusions>
         </dependency>
 
-        <!-- 图形验证码 -->
-        <dependency>
-            <groupId>cn.hutool</groupId>
-            <artifactId>hutool-captcha</artifactId>
-        </dependency>
-
         <!-- Hutool 加密工具 -->
         <dependency>
             <groupId>cn.hutool</groupId>

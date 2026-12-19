@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <parent>
+        <groupId>com.marvel</groupId>
+        <artifactId>marvel-modules</artifactId>
+        <version>${revision}</version>
+    </parent>
+    <modelVersion>4.0.0</modelVersion>
+
+    <artifactId>marvel-auth</artifactId>
+    <description>登录认证、验证码与在线会话</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.marvel</groupId>
+            <artifactId>marvel-api-auth</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.marvel</groupId>
+            <artifactId>marvel-api-system</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.marvel</groupId>
+            <artifactId>marvel-api-resource</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.marvel</groupId>
+            <artifactId>marvel-common-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.marvel</groupId>
+            <artifactId>marvel-common-security</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.marvel</groupId>
+            <artifactId>marvel-common-redis</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.marvel</groupId>
+            <artifactId>marvel-common-log</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.marvel</groupId>
+            <artifactId>marvel-common-encrypt</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.marvel</groupId>
+            <artifactId>marvel-common-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>cn.hutool</groupId>
+            <artifactId>hutool-captcha</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>cn.hutool</groupId>
+            <artifactId>hutool-crypto</artifactId>
+        </dependency>
+    </dependencies>
+</project>

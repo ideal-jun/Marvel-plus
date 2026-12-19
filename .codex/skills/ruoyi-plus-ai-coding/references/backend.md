@@ -25,6 +25,7 @@
 - `domain/vo/EntityVo.java`
 - `mapper/EntityMapper.java`
 - `service/EntityService.java`
+- `service/impl/EntityServiceImpl.java`
 - `controller/EntityController.java`
 
 ## Entity 规则
@@ -84,7 +85,8 @@
 
 ## Service 规则
 
-- 类声明通常是 `@RequiredArgsConstructor`、`@Service`，按需补 `@Slf4j`。
+- 模块内注入 Service 接口。跨模块调用按需引入 marvel-api-{模块名}，提供方的 Service 接口继承 Api，消费方只注入 Api。
+- 实现类声明通常是 `@RequiredArgsConstructor`、`@Service`，按需补 `@Slf4j`。
 - 手写 mapper 注入字段使用具体业务短名。
 - 命名时去掉清晰的模块/系统前缀后使用 lowerCamel + `Mapper`，例如 `SysRoleMapper` -> `roleMapper`、`SysDictDataMapper` -> `dictDataMapper`。
 - 如果去掉前缀会产生歧义或命名冲突，保留必要前缀。

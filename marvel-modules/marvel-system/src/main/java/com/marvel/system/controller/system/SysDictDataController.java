@@ -2,8 +2,6 @@ package com.marvel.system.controller.system;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import cn.hutool.core.util.ObjectUtil;
-import jakarta.servlet.http.HttpServletResponse;
-import lombok.RequiredArgsConstructor;
 import com.marvel.common.core.domain.PageResult;
 import com.marvel.common.core.domain.R;
 import com.marvel.common.excel.utils.ExcelBuilder;
@@ -16,6 +14,8 @@ import com.marvel.system.domain.bo.SysDictDataBo;
 import com.marvel.system.domain.vo.SysDictDataVo;
 import com.marvel.system.service.SysDictDataService;
 import com.marvel.system.service.SysDictTypeService;
+import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -102,9 +102,6 @@ public class SysDictDataController extends BaseController {
     @RepeatSubmit()
     @PostMapping
     public R<Void> add(@Validated @RequestBody SysDictDataBo dict) {
-        if (!dictDataService.checkDictDataUnique(dict)) {
-            return R.fail("新增字典数据'" + dict.getDictValue() + "'失败，字典键值已存在");
-        }
         dictDataService.insertDictData(dict);
         return R.ok();
     }
@@ -120,9 +117,6 @@ public class SysDictDataController extends BaseController {
     @RepeatSubmit()
     @PutMapping
     public R<Void> edit(@Validated @RequestBody SysDictDataBo dict) {
-        if (!dictDataService.checkDictDataUnique(dict)) {
-            return R.fail("修改字典数据'" + dict.getDictValue() + "'失败，字典键值已存在");
-        }
         dictDataService.updateDictData(dict);
         return R.ok();
     }

@@ -4,19 +4,8 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.TypeReference;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.ObjectUtil;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import com.marvel.common.core.enums.BusinessStatusEnum;
-import com.marvel.common.core.utils.SpringUtils;
 import com.marvel.common.core.utils.StringUtils;
-import org.dromara.warm.flow.core.FlowEngine;
-import org.dromara.warm.flow.core.workflow.context.WorkflowContext;
-import org.dromara.warm.flow.core.entity.Definition;
-import org.dromara.warm.flow.core.entity.Instance;
-import org.dromara.warm.flow.core.entity.Task;
-import org.dromara.warm.flow.core.enums.TaskStatus;
-import org.dromara.warm.flow.core.spi.GlobalListener;
-import org.dromara.warm.flow.core.spi.ListenerVariable;
 import com.marvel.workflow.common.ConditionalOnEnable;
 import com.marvel.workflow.common.constant.FlowConstant;
 import com.marvel.workflow.domain.bo.FlowCopyBo;
@@ -29,6 +18,17 @@ import com.marvel.workflow.service.FlwCommonService;
 import com.marvel.workflow.service.FlwInstanceService;
 import com.marvel.workflow.service.FlwNodeExtService;
 import com.marvel.workflow.service.FlwTaskService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.dromara.warm.flow.core.FlowEngine;
+import org.dromara.warm.flow.core.entity.Definition;
+import org.dromara.warm.flow.core.entity.Instance;
+import org.dromara.warm.flow.core.entity.Task;
+import org.dromara.warm.flow.core.enums.TaskStatus;
+import org.dromara.warm.flow.core.spi.GlobalListener;
+import org.dromara.warm.flow.core.spi.ListenerVariable;
+import org.dromara.warm.flow.core.workflow.context.WorkflowContext;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 
 import java.util.HashMap;
@@ -45,6 +45,8 @@ import java.util.Map;
 @Slf4j
 @RequiredArgsConstructor
 public class WorkflowGlobalListener implements GlobalListener {
+
+    private final ApplicationEventPublisher events;
 
     private final FlwTaskService flwTaskService;
     private final FlwInstanceService flwInstanceService;
@@ -220,7 +222,7 @@ public class WorkflowGlobalListener implements GlobalListener {
             List<FlowCopyBo> flowCopyList = MapUtil.get(variable, FlowConstant.FLOW_COPY_LIST, new TypeReference<>() {
             });
             // 添加抄送人
-            SpringUtils.context().publishEvent(new WorkflowCopyEvent(task, flowCopyList));
+            events.publishEvent(new WorkflowCopyEvent(task, flowCopyList));
         }
         if (variable.containsKey(FlowConstant.MESSAGE_TYPE)) {
             List<String> messageType = MapUtil.get(variable, FlowConstant.MESSAGE_TYPE, new TypeReference<>() {
@@ -228,7 +230,7 @@ public class WorkflowGlobalListener implements GlobalListener {
             String notice = MapUtil.getStr(variable, FlowConstant.MESSAGE_NOTICE);
             // 退回到申请人时只保留“已退回”结果消息，避免再追加一条“新的待办”形成重复提醒。
             if (shouldSendTaskMessage(workflowContext, definition, nextTasks)) {
-                SpringUtils.context().publishEvent(new WorkflowTaskMessageEvent(definition.getFlowName(), instance.getId(), messageType, notice));
+                events.publishEvent(new WorkflowTaskMessageEvent(definition.getFlowName(), instance.getId(), messageType, notice));
             }
         }
         FlowEngine.insService().removeVariables(instance.getId(),
@@ -280,7 +282,7 @@ public class WorkflowGlobalListener implements GlobalListener {
             messageType = MapUtil.get(variable, FlowConstant.MESSAGE_TYPE, new TypeReference<>() {
             });
         }
-        SpringUtils.context().publishEvent(new WorkflowResultMessageEvent(definition.getFlowName(), status, instance.getCreateBy(), messageType));
+        events.publishEvent(new WorkflowResultMessageEvent(definition.getFlowName(), status, instance.getCreateBy(), messageType));
     }
 
     /**

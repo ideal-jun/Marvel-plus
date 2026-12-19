@@ -16,6 +16,7 @@
     </description>
 
     <modules>
+        <module>marvel-auth</module>
         <module>marvel-system</module>
         <module>marvel-resource</module>
         <module>marvel-workflow</module>

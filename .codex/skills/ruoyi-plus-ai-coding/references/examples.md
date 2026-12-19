@@ -5,13 +5,13 @@
 ### 用户提问示例
 
 ```text
-使用 $ruoyi-plus-ai-coding 在 system 模块新增一个 client 管理的标准 CRUD。
-请参考 现有 system 模块写法，补齐 entity、bo、vo、mapper、service、controller。
+使用 $ruoyi-plus-ai-coding 在 system 模块新增一个 地区管理的标准 CRUD。
+请参考 现有 system 模块写法，补齐 entity、bo、vo、mapper、service、serviceImpl、controller。
 ```
 
 ### 期望执行方式
 
-- 先读 SysClientController、SysClientService 和 SysClientMapper。
+- 先读 SysConfigController、SysConfigService、SysConfigServiceImpl 和 SysConfigMapper。
 - 再读 `system` 模块里最接近的现有管理模块。
 - 先生成骨架，再补权限、日志、校验、导出等细节。
 
@@ -59,4 +59,4 @@
 
 ## 案例 5 同步修改前端
 
-修改客户端或文件配置时，同时检查 SysClientController、SysOssConfigController 和前端 src/views/system/modules。确认新增必填、编辑留空保留原值、列表与导出不包含密钥。核对菜单权限和非管理员可见性。
+修改文件配置时，同时检查 SysOssConfigController 和前端 src/views/system/modules。确认新增必填、编辑留空保留原值、列表与导出不包含密钥。核对菜单权限和非管理员可见性。

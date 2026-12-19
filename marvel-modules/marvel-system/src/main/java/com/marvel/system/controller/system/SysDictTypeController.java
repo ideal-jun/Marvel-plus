@@ -2,8 +2,6 @@ package com.marvel.system.controller.system;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.baomidou.lock.annotation.Lock4j;
-import jakarta.servlet.http.HttpServletResponse;
-import lombok.RequiredArgsConstructor;
 import com.marvel.common.core.domain.PageResult;
 import com.marvel.common.core.domain.R;
 import com.marvel.common.excel.utils.ExcelBuilder;
@@ -15,6 +13,8 @@ import com.marvel.common.web.core.BaseController;
 import com.marvel.system.domain.bo.SysDictTypeBo;
 import com.marvel.system.domain.vo.SysDictTypeVo;
 import com.marvel.system.service.SysDictTypeService;
+import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -84,9 +84,6 @@ public class SysDictTypeController extends BaseController {
     @RepeatSubmit()
     @PostMapping
     public R<Void> add(@Validated @RequestBody SysDictTypeBo dict) {
-        if (!dictTypeService.checkDictTypeUnique(dict)) {
-            return R.fail("新增字典'" + dict.getDictName() + "'失败，字典类型已存在");
-        }
         dictTypeService.insertDictType(dict);
         return R.ok();
     }
@@ -102,9 +99,6 @@ public class SysDictTypeController extends BaseController {
     @RepeatSubmit()
     @PutMapping
     public R<Void> edit(@Validated @RequestBody SysDictTypeBo dict) {
-        if (!dictTypeService.checkDictTypeUnique(dict)) {
-            return R.fail("修改字典'" + dict.getDictName() + "'失败，字典类型已存在");
-        }
         dictTypeService.updateDictType(dict);
         return R.ok();
     }

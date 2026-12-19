@@ -4,7 +4,6 @@ import com.marvel.common.core.constant.HttpStatus;
 import com.marvel.common.core.domain.R;
 import com.marvel.common.web.core.BaseController;
 import com.marvel.common.web.core.I18nLocaleResolver;
-import com.marvel.common.web.core.WaveAndCircleCaptcha;
 import com.marvel.common.web.filter.XssHttpServletRequestWrapper;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -13,7 +12,6 @@ import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 
 import java.nio.charset.StandardCharsets;
-import java.awt.Image;
 import java.util.Locale;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -91,24 +89,6 @@ class WebFunctionTest {
         assertEquals(HttpStatus.ERROR, controller.rows(0).getCode());
         assertEquals(HttpStatus.SUCCESS, controller.result(true).getCode());
         assertEquals("redirect:/index", controller.redirect("/index"));
-    }
-
-    /**
-     * 验证自定义验证码仍兼容 Hutool 的验证码生命周期，并生成符合配置尺寸和字符数的图片。
-     */
-    @Test
-    @DisplayName("生成带干扰元素的验证码")
-    void shouldGenerateCaptchaThroughHutoolContract() {
-        WaveAndCircleCaptcha captcha = new WaveAndCircleCaptcha(160, 60, 5, 4);
-
-        captcha.createCode();
-        Image image = captcha.getImage();
-
-        assertEquals(5, captcha.getCode().length());
-        assertEquals(160, image.getWidth(null));
-        assertEquals(60, image.getHeight(null));
-        assertTrue(captcha.verify(captcha.getCode()));
-        assertFalse(captcha.verify("incorrect"));
     }
 
     private static class TestController extends BaseController {

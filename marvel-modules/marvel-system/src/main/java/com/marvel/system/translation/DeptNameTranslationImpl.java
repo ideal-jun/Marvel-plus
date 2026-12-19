@@ -5,7 +5,7 @@ import lombok.AllArgsConstructor;
 import com.marvel.common.translation.annotation.TranslationType;
 import com.marvel.common.translation.constant.TransConstant;
 import com.marvel.common.translation.core.TranslationInterface;
-import com.marvel.system.api.DeptService;
+import com.marvel.system.service.SysDeptService;
 
 import org.springframework.stereotype.Component;
 
@@ -23,7 +23,7 @@ import java.util.Set;
 @TranslationType(type = TransConstant.DEPT_ID_TO_NAME)
 public class DeptNameTranslationImpl implements TranslationInterface<String> {
 
-    private final DeptService deptService;
+    private final SysDeptService deptService;
 
     /**
      * 将部门 ID 或 ID 集合翻译为部门名称。

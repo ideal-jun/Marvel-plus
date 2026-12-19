@@ -15,7 +15,7 @@ import org.dromara.warm.flow.core.workflow.command.StartCommand;
 import org.dromara.warm.flow.core.workflow.context.OperatorContext;
 import org.dromara.warm.flow.core.workflow.result.WorkflowResult;
 import org.dromara.warm.flow.orm.entity.FlowTask;
-import com.marvel.workflow.api.domain.StartProcessReturnDTO;
+import com.marvel.workflow.api.dto.StartProcessReturnDTO;
 import com.marvel.workflow.common.ConditionalOnEnable;
 import com.marvel.workflow.domain.FlowInstanceBizExt;
 import com.marvel.workflow.domain.context.StartProcessContext;

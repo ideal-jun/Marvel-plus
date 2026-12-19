@@ -5,15 +5,18 @@ import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import com.marvel.common.core.service.DictService;
 import com.marvel.common.core.utils.DateUtils;
 import com.marvel.common.core.utils.StreamUtils;
 import com.marvel.common.core.utils.StringUtils;
-import com.marvel.system.api.DeptService;
-import com.marvel.system.api.UserService;
-import com.marvel.system.api.domain.UserDTO;
+import com.marvel.system.api.DeptApi;
+import com.marvel.system.api.UserApi;
+import com.marvel.system.api.dto.UserDTO;
+import com.marvel.workflow.common.ConditionalOnEnable;
+import com.marvel.workflow.common.constant.FlowConstant;
+import com.marvel.workflow.common.enums.TaskAssigneeType;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.dromara.warm.flow.core.dto.DefJson;
 import org.dromara.warm.flow.core.dto.NodeJson;
 import org.dromara.warm.flow.core.dto.PromptContent;
@@ -26,9 +29,6 @@ import org.dromara.warm.flow.orm.mapper.FlowHisTaskMapper;
 import org.dromara.warm.flow.orm.mapper.FlowTaskMapper;
 import org.dromara.warm.flow.orm.mapper.FlowUserMapper;
 import org.dromara.warm.flow.ui.service.ChartExtService;
-import com.marvel.workflow.common.ConditionalOnEnable;
-import com.marvel.workflow.common.constant.FlowConstant;
-import com.marvel.workflow.common.enums.TaskAssigneeType;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -47,8 +47,8 @@ import java.util.stream.Collectors;
 @Service
 public class FlwChartExtServiceImpl implements ChartExtService {
 
-    private final UserService userService;
-    private final DeptService deptService;
+    private final UserApi userApi;
+    private final DeptApi deptApi;
     private final FlowHisTaskMapper flowHisTaskMapper;
     private final FlowTaskMapper flowTaskMapper;
     private final FlowUserMapper flowUserMapper;
@@ -106,14 +106,14 @@ public class FlwChartExtServiceImpl implements ChartExtService {
         if (userIds.isEmpty()) {
             return;
         }
-        List<UserDTO> userDTOList = userService.selectListByIds(userIds);
+        List<UserDTO> userDTOList = userApi.selectListByIds(userIds);
 
         // 将查询到的用户列表转换为以用户ID为key的映射
         Map<Long, UserDTO> userMap = StreamUtils.toIdentityMap(userDTOList, UserDTO::getUserId);
         Set<Long> deptIds = StreamUtils.toSet(userDTOList, UserDTO::getDeptId);
         deptIds.remove(null);
         Map<Long, String> deptNameMap = deptIds.isEmpty() ? Collections.emptyMap()
-            : deptService.selectDeptNamesByIds(deptIds);
+            : deptApi.selectDeptNamesByIds(deptIds);
 
         Map<String, String> dictType = flowHisTasks.isEmpty() ? Collections.emptyMap()
             : dictService.getAllDictByDictType(FlowConstant.WF_TASK_STATUS);

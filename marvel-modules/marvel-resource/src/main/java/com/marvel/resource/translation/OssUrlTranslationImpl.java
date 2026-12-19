@@ -6,8 +6,8 @@ import com.marvel.common.core.utils.StreamUtils;
 import com.marvel.common.translation.annotation.TranslationType;
 import com.marvel.common.translation.constant.TransConstant;
 import com.marvel.common.translation.core.TranslationInterface;
-import com.marvel.resource.api.OssService;
-import com.marvel.resource.api.domain.OssDTO;
+import com.marvel.resource.service.SysOssService;
+import com.marvel.resource.api.dto.OssDTO;
 
 import org.springframework.stereotype.Component;
 
@@ -26,7 +26,7 @@ import java.util.stream.Collectors;
 @TranslationType(type = TransConstant.OSS_ID_TO_URL)
 public class OssUrlTranslationImpl implements TranslationInterface<String> {
 
-    private final OssService ossService;
+    private final SysOssService ossService;
 
     /**
      * 将 OSS ID 或 ID 集合翻译为访问地址。

@@ -4,9 +4,9 @@ import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.apache.ibatis.session.Configuration;
 import com.marvel.common.core.service.DictService;
-import com.marvel.system.api.DeptService;
-import com.marvel.system.api.UserService;
-import com.marvel.system.api.domain.UserDTO;
+import com.marvel.system.api.DeptApi;
+import com.marvel.system.api.UserApi;
+import com.marvel.system.api.dto.UserDTO;
 import org.dromara.warm.flow.core.dto.DefJson;
 import org.dromara.warm.flow.core.dto.NodeJson;
 import org.dromara.warm.flow.orm.entity.FlowInstance;
@@ -34,8 +34,8 @@ class FlwChartExtServiceImplTest {
     @Test
     void showsCurrentAssigneeWithoutApprovalHistory() {
         TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new Configuration(), "test"), FlowUser.class);
-        UserService userService = mock(UserService.class);
-        DeptService deptService = mock(DeptService.class);
+        UserApi userService = mock(UserApi.class);
+        DeptApi deptService = mock(DeptApi.class);
         FlowHisTaskMapper historyMapper = mock(FlowHisTaskMapper.class);
         FlowTaskMapper taskMapper = mock(FlowTaskMapper.class);
         FlowUserMapper flowUserMapper = mock(FlowUserMapper.class);

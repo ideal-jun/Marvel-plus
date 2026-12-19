@@ -1,27 +1,19 @@
 package com.marvel.system.controller.system;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
-import lombok.RequiredArgsConstructor;
 import com.marvel.common.core.domain.PageResult;
 import com.marvel.common.core.domain.R;
-import com.marvel.common.core.enums.PushSourceEnum;
-import com.marvel.common.core.enums.PushTypeEnum;
-import com.marvel.common.core.service.DictService;
 import com.marvel.common.log.annotation.Log;
 import com.marvel.common.log.enums.BusinessType;
 import com.marvel.common.mybatis.core.page.PageQuery;
 import com.marvel.common.redis.annotation.RepeatSubmit;
 import com.marvel.common.web.core.BaseController;
-import com.marvel.resource.api.MessageService;
-import com.marvel.resource.api.domain.PushPayloadDTO;
 import com.marvel.system.domain.bo.SysNoticeBo;
 import com.marvel.system.domain.vo.SysNoticeVo;
 import com.marvel.system.service.SysNoticeService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.HashMap;
-import java.util.Map;
 
 /**
  * 公告 信息操作处理
@@ -35,8 +27,6 @@ import java.util.Map;
 public class SysNoticeController extends BaseController {
 
     private final SysNoticeService noticeService;
-    private final DictService dictService;
-    private final MessageService messageService;
 
     /**
      * 分页查询通知公告列表。
@@ -74,25 +64,7 @@ public class SysNoticeController extends BaseController {
     @RepeatSubmit()
     @PostMapping
     public R<Void> add(@Validated @RequestBody SysNoticeBo notice) {
-        int rows = noticeService.insertNotice(notice);
-        if (rows <= 0) {
-            return R.fail();
-        }
-        String type = dictService.getDictLabel("sys_notice_type", notice.getNoticeType());
-        Map<String, Object> data = new HashMap<>(4);
-        data.put("noticeType", notice.getNoticeType());
-        data.put("noticeTypeLabel", type);
-        data.put("noticeTitle", notice.getNoticeTitle());
-        data.put("noticeId", notice.getNoticeId());
-        data.put("noticeContent", notice.getNoticeContent());
-        data.put("status", notice.getStatus());
-        messageService.publishAll(PushPayloadDTO.of(
-            PushTypeEnum.NOTICE,
-            PushSourceEnum.NOTICE,
-            "[" + type + "] " + notice.getNoticeTitle(),
-            data,
-            "/system/notice?noticeId=" + notice.getNoticeId()
-        ));
+        noticeService.insertNotice(notice);
         return R.ok();
     }
 

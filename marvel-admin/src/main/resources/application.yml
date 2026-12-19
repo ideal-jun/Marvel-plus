@@ -14,16 +14,6 @@ server:
       # SSE 等长连接会持续占用任务槽位，请根据在线用户量和请求峰值调整
       max: 20000
 
-captcha:
-  # 是否启用验证码校验
-  enable: true
-  # 验证码类型 math 数组计算 char 字符验证
-  type: math
-  # 数字验证码位数
-  numberLength: 1
-  # 字符验证码长度
-  charLength: 4
-
 # 日志配置
 logging:
   level:
@@ -34,18 +24,12 @@ logging:
     com.yomahub.liteflow: warn
   config: classpath:logback-plus.xml
 
-# 用户配置
-user:
-  password:
-    # 密码最大错误次数
-    maxRetryCount: 5
-    # 密码锁定时间（默认10分钟）
-    lockTime: 10
-
 # Spring配置
 spring:
   config:
-    import: classpath:resource.yml
+    import:
+      - classpath:auth.yml
+      - classpath:resource.yml
   application:
     name: marvel-plus
   threads:
@@ -164,6 +148,8 @@ springdoc:
       packages-to-scan: com.marvel.resource
     - group: 4.工作流模块
       packages-to-scan: com.marvel.workflow
+    - group: 5.认证模块
+      packages-to-scan: com.marvel.auth
 
 # 防止XSS攻击
 xss:

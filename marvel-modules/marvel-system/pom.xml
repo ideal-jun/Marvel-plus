@@ -25,7 +25,15 @@
         <!-- api模块 -->
         <dependency>
             <groupId>com.marvel</groupId>
-            <artifactId>marvel-api</artifactId>
+            <artifactId>marvel-api-auth</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.marvel</groupId>
+            <artifactId>marvel-api-system</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.marvel</groupId>
+            <artifactId>marvel-api-resource</artifactId>
         </dependency>
 
         <!-- 接口模块 -->

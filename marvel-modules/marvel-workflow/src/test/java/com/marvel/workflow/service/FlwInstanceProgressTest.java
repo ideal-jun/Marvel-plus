@@ -1,14 +1,15 @@
 package com.marvel.workflow.service;
 
 import com.marvel.common.core.exception.ServiceException;
+import com.marvel.workflow.mapper.FlwCategoryMapper;
+import com.marvel.workflow.mapper.FlwInstanceMapper;
+import com.marvel.workflow.service.impl.FlwInstanceServiceImpl;
 import org.dromara.warm.flow.core.service.DefService;
 import org.dromara.warm.flow.core.service.InsService;
 import org.dromara.warm.flow.core.service.TaskService;
 import org.dromara.warm.flow.orm.entity.FlowInstance;
 import org.dromara.warm.flow.orm.mapper.FlowHisTaskMapper;
 import org.dromara.warm.flow.orm.mapper.FlowInstanceMapper;
-import com.marvel.workflow.mapper.FlwCategoryMapper;
-import com.marvel.workflow.mapper.FlwInstanceMapper;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -72,7 +73,7 @@ class FlwInstanceProgressTest {
 
     private FlwInstanceService service(FlowInstanceMapper instanceMapper,
                                            FlowHisTaskMapper historyMapper, FlwTaskService taskService) {
-        return new FlwInstanceService(mock(InsService.class), mock(DefService.class),
+        return new FlwInstanceServiceImpl(mock(InsService.class), mock(DefService.class),
             mock(TaskService.class), historyMapper, instanceMapper, taskService,
             mock(FlwInstanceMapper.class), mock(FlwCategoryMapper.class));
     }

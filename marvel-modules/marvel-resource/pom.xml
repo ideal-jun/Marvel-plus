@@ -16,7 +16,7 @@
     <dependencies>
         <dependency>
             <groupId>com.marvel</groupId>
-            <artifactId>marvel-api</artifactId>
+            <artifactId>marvel-api-resource</artifactId>
         </dependency>
         <dependency>
             <groupId>com.marvel</groupId>

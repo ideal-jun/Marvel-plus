@@ -1,6 +1,7 @@
 package com.marvel.workflow.service;
 
 import com.marvel.common.core.exception.ServiceException;
+import com.marvel.workflow.service.impl.FlwEventWaitServiceImpl;
 import org.dromara.warm.flow.core.FlowEngine;
 import org.dromara.warm.flow.core.constant.EventCons;
 import org.dromara.warm.flow.core.entity.EventWait;
@@ -56,7 +57,7 @@ class FlwEventWaitServiceTest {
         try (MockedStatic<FlowEngine> engine = mockStatic(FlowEngine.class)) {
             engine.when(FlowEngine::workflow).thenReturn(new WorkflowServiceImpl());
             engine.when(FlowEngine::eventWaitService).thenReturn(eventService);
-            return assertThrows(ServiceException.class, () -> new FlwEventWaitService().revive(12L));
+            return assertThrows(ServiceException.class, () -> new FlwEventWaitServiceImpl().revive(12L));
         }
     }
 }

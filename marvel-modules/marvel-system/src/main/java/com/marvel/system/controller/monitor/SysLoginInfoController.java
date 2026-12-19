@@ -1,10 +1,10 @@
 package com.marvel.system.controller.monitor;
 
+import com.marvel.auth.api.SessionApi;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.baomidou.lock.annotation.Lock4j;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
-import com.marvel.common.core.constant.CacheNames;
 import com.marvel.common.core.domain.PageResult;
 import com.marvel.common.core.domain.R;
 import com.marvel.common.excel.utils.ExcelBuilder;
@@ -12,7 +12,6 @@ import com.marvel.common.log.annotation.Log;
 import com.marvel.common.log.enums.BusinessType;
 import com.marvel.common.mybatis.core.page.PageQuery;
 import com.marvel.common.redis.annotation.RepeatSubmit;
-import com.marvel.common.redis.utils.RedisUtils;
 import com.marvel.common.web.core.BaseController;
 import com.marvel.system.domain.bo.SysLoginInfoBo;
 import com.marvel.system.domain.vo.SysLoginInfoVo;
@@ -33,6 +32,7 @@ import java.util.List;
 @RequestMapping("/monitor/loginInfo")
 public class SysLoginInfoController extends BaseController {
 
+    private final SessionApi sessionApi;
     private final SysLoginInfoService loginInfoService;
 
     /**
@@ -100,10 +100,7 @@ public class SysLoginInfoController extends BaseController {
     @RepeatSubmit()
     @GetMapping("/unlock/{userName}")
     public R<Void> unlock(@PathVariable("userName") String userName) {
-        String loginName = CacheNames.PWD_ERR_CNT_KEY + userName;
-        if (RedisUtils.hasKey(loginName)) {
-            RedisUtils.deleteObject(loginName);
-        }
+        sessionApi.unlock(userName);
         return R.ok();
     }
 

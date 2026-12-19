@@ -6,7 +6,7 @@ import com.yomahub.liteflow.annotation.LiteflowComponent;
 import com.yomahub.liteflow.core.NodeComponent;
 import lombok.RequiredArgsConstructor;
 import com.marvel.common.core.utils.StringUtils;
-import com.marvel.system.api.UserService;
+import com.marvel.system.api.UserApi;
 import com.marvel.workflow.common.ConditionalOnEnable;
 import com.marvel.workflow.domain.bo.TaskOperationBo;
 import com.marvel.workflow.domain.context.TaskOperationContext;
@@ -28,7 +28,7 @@ import static com.marvel.workflow.common.constant.FlowConstant.PATH_TASK_WAITING
 public class TaskOpNotifyComponent extends NodeComponent {
 
     private final FlwCommonService flwCommonService;
-    private final UserService userService;
+    private final UserApi userApi;
 
     @Override
     public void process() {
@@ -49,7 +49,7 @@ public class TaskOpNotifyComponent extends NodeComponent {
             bo.getMessageType(),
             StringUtils.isNotBlank(bo.getMessage()) ? bo.getMessage() : "单据「" + context.getOperation().getDesc() + "」通知",
             "单据「" + context.getOperation().getDesc() + "」提醒",
-            userService.selectListByIds(userIdList),
+            userApi.selectListByIds(userIdList),
             PATH_TASK_WAITING
         );
     }

@@ -1,13 +1,11 @@
 package com.marvel.system.service.impl;
 
 import cn.hutool.core.convert.Convert;
-import lombok.RequiredArgsConstructor;
 import com.marvel.common.core.constant.SystemConstants;
 import com.marvel.common.core.domain.PageResult;
 import com.marvel.common.mybatis.core.page.PageQuery;
-import com.marvel.system.api.TaskAssigneeService;
-import com.marvel.system.api.domain.TaskAssigneeDTO;
-import com.marvel.system.api.model.TaskAssigneeBody;
+import com.marvel.system.api.dto.TaskAssigneeDTO;
+import com.marvel.system.api.dto.TaskAssigneeQueryDTO;
 import com.marvel.system.domain.bo.SysDeptBo;
 import com.marvel.system.domain.bo.SysPostBo;
 import com.marvel.system.domain.bo.SysRoleBo;
@@ -19,7 +17,9 @@ import com.marvel.system.domain.vo.SysUserVo;
 import com.marvel.system.service.SysDeptService;
 import com.marvel.system.service.SysPostService;
 import com.marvel.system.service.SysRoleService;
+import com.marvel.system.service.SysTaskAssigneeService;
 import com.marvel.system.service.SysUserService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -32,7 +32,7 @@ import java.util.Map;
  */
 @RequiredArgsConstructor
 @Service
-public class SysTaskAssigneeServiceImpl implements TaskAssigneeService {
+public class SysTaskAssigneeServiceImpl implements SysTaskAssigneeService {
 
     // 上级Service注入下级Service 其他Service永远不可能注入当前类 避免循环注入
     private final SysPostService postService;
@@ -47,7 +47,7 @@ public class SysTaskAssigneeServiceImpl implements TaskAssigneeService {
      * @return 办理人
      */
     @Override
-    public TaskAssigneeDTO selectRolesByTaskAssigneeList(TaskAssigneeBody taskQuery) {
+    public TaskAssigneeDTO selectRolesByTaskAssigneeList(TaskAssigneeQueryDTO taskQuery) {
         PageQuery pageQuery = new PageQuery(taskQuery.getPageSize(), taskQuery.getPageNum());
         SysRoleBo bo = new SysRoleBo();
         bo.setRoleKey(taskQuery.getHandlerCode());
@@ -70,7 +70,7 @@ public class SysTaskAssigneeServiceImpl implements TaskAssigneeService {
      * @return 办理人
      */
     @Override
-    public TaskAssigneeDTO selectPostsByTaskAssigneeList(TaskAssigneeBody taskQuery) {
+    public TaskAssigneeDTO selectPostsByTaskAssigneeList(TaskAssigneeQueryDTO taskQuery) {
         PageQuery pageQuery = new PageQuery(taskQuery.getPageSize(), taskQuery.getPageNum());
         SysPostBo bo = new SysPostBo();
         bo.setPostCategory(taskQuery.getHandlerCode());
@@ -94,7 +94,7 @@ public class SysTaskAssigneeServiceImpl implements TaskAssigneeService {
      * @return 办理人
      */
     @Override
-    public TaskAssigneeDTO selectDeptsByTaskAssigneeList(TaskAssigneeBody taskQuery) {
+    public TaskAssigneeDTO selectDeptsByTaskAssigneeList(TaskAssigneeQueryDTO taskQuery) {
         PageQuery pageQuery = new PageQuery(taskQuery.getPageSize(), taskQuery.getPageNum());
         SysDeptBo bo = new SysDeptBo();
         bo.setDeptCategory(taskQuery.getHandlerCode());
@@ -118,7 +118,7 @@ public class SysTaskAssigneeServiceImpl implements TaskAssigneeService {
      * @return 办理人
      */
     @Override
-    public TaskAssigneeDTO selectUsersByTaskAssigneeList(TaskAssigneeBody taskQuery) {
+    public TaskAssigneeDTO selectUsersByTaskAssigneeList(TaskAssigneeQueryDTO taskQuery) {
         PageQuery pageQuery = new PageQuery(taskQuery.getPageSize(), taskQuery.getPageNum());
         SysUserBo bo = new SysUserBo();
         bo.setUserName(taskQuery.getHandlerCode());

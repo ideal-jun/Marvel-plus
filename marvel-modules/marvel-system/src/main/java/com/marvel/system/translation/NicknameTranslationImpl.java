@@ -5,7 +5,7 @@ import lombok.AllArgsConstructor;
 import com.marvel.common.translation.annotation.TranslationType;
 import com.marvel.common.translation.constant.TransConstant;
 import com.marvel.common.translation.core.TranslationInterface;
-import com.marvel.system.api.UserService;
+import com.marvel.system.service.SysUserService;
 
 import org.springframework.stereotype.Component;
 
@@ -23,7 +23,7 @@ import java.util.Set;
 @TranslationType(type = TransConstant.USER_ID_TO_NICKNAME)
 public class NicknameTranslationImpl implements TranslationInterface<String> {
 
-    private final UserService userService;
+    private final SysUserService userService;
 
     /**
      * 将用户 ID 或 ID 集合翻译为用户昵称。

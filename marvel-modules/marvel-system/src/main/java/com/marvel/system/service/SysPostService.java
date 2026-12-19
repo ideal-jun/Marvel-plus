@@ -1,43 +1,16 @@
 package com.marvel.system.service;
 
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.ObjectUtil;
-import com.baomidou.mybatisplus.core.conditions.Wrapper;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import lombok.RequiredArgsConstructor;
-import com.marvel.common.core.constant.SystemConstants;
 import com.marvel.common.core.domain.PageResult;
-import com.marvel.common.core.exception.ServiceException;
-import com.marvel.common.core.utils.MapstructUtils;
-import com.marvel.common.core.utils.StreamUtils;
 import com.marvel.common.mybatis.core.page.PageQuery;
-import com.marvel.system.api.PostService;
-import com.marvel.system.domain.SysPost;
-import com.marvel.system.domain.SysUserPost;
+import com.marvel.system.api.PostApi;
 import com.marvel.system.domain.bo.SysPostBo;
 import com.marvel.system.domain.vo.SysPostVo;
-import com.marvel.system.mapper.SysDeptMapper;
-import com.marvel.system.mapper.SysPostMapper;
-import com.marvel.system.mapper.SysUserPostMapper;
-import org.springframework.stereotype.Service;
 
 import java.util.Collection;
-import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 
-/**
- * 岗位信息 服务层处理
- *
- * @author Lion Li
- */
-@RequiredArgsConstructor
-@Service
-public class SysPostService implements PostService {
-
-    private final SysPostMapper postMapper;
-    private final SysDeptMapper deptMapper;
-    private final SysUserPostMapper userPostMapper;
+/** 岗位管理服务。 */
+public interface SysPostService extends PostApi {
 
     /**
      * 分页查询岗位列表
@@ -46,10 +19,7 @@ public class SysPostService implements PostService {
      * @param pageQuery 分页参数
      * @return 岗位分页列表
      */
-    public PageResult<SysPostVo> selectPagePostList(SysPostBo post, PageQuery pageQuery) {
-        Page<SysPostVo> page = postMapper.selectPagePostList(pageQuery.build(), buildQueryWrapper(post));
-        return PageResult.build(page.getRecords(), page.getTotal());
-    }
+    PageResult<SysPostVo> selectPagePostList(SysPostBo post, PageQuery pageQuery);
 
     /**
      * 查询岗位信息集合
@@ -57,9 +27,7 @@ public class SysPostService implements PostService {
      * @param post 岗位信息
      * @return 岗位信息集合
      */
-    public List<SysPostVo> selectPostList(SysPostBo post) {
-        return postMapper.selectVoList(buildQueryWrapper(post));
-    }
+    List<SysPostVo> selectPostList(SysPostBo post);
 
     /**
      * 查询用户所属岗位组
@@ -67,46 +35,14 @@ public class SysPostService implements PostService {
      * @param userId 用户ID
      * @return 岗位ID
      */
-    public List<SysPostVo> selectPostsByUserId(Long userId) {
-        return postMapper.selectPostsByUserId(userId);
-    }
-
-    /**
-     * 根据查询条件构建查询包装器
-     *
-     * @param bo 查询条件对象
-     * @return 构建好的查询包装器
-     */
-    private Wrapper<SysPost> buildQueryWrapper(SysPostBo bo) {
-        Map<String, Object> params = bo.getParams();
-        var wrapper = postMapper.lambda()
-            .likeIfText(SysPost::getPostCode, bo.getPostCode())
-            .likeIfText(SysPost::getPostCategory, bo.getPostCategory())
-            .likeIfText(SysPost::getPostName, bo.getPostName())
-            .eqIfText(SysPost::getStatus, bo.getStatus())
-            .betweenParams(SysPost::getCreateTime, params, "beginTime", "endTime")
-            .orderByAsc(SysPost::getPostSort);
-        if (ObjectUtil.isNotNull(bo.getDeptId())) {
-            //优先单部门搜索
-            wrapper.eq(SysPost::getDeptId, bo.getDeptId());
-        } else if (ObjectUtil.isNotNull(bo.getBelongDeptId())) {
-            //部门树搜索
-            wrapper.and(x -> {
-                List<Long> deptIds = deptMapper.selectDeptAndChildById(bo.getBelongDeptId());
-                x.in(SysPost::getDeptId, deptIds);
-            });
-        }
-        return wrapper;
-    }
+    List<SysPostVo> selectPostsByUserId(Long userId);
 
     /**
      * 查询所有岗位
      *
      * @return 岗位列表
      */
-    public List<SysPostVo> selectPostAll() {
-        return postMapper.lambda().voList();
-    }
+    List<SysPostVo> selectPostAll();
 
     /**
      * 通过岗位ID查询岗位信息
@@ -114,9 +50,7 @@ public class SysPostService implements PostService {
      * @param postId 岗位ID
      * @return 角色对象信息
      */
-    public SysPostVo selectPostById(Long postId) {
-        return postMapper.selectVoById(postId);
-    }
+    SysPostVo selectPostById(Long postId);
 
     /**
      * 根据用户ID获取岗位选择框列表
@@ -124,10 +58,7 @@ public class SysPostService implements PostService {
      * @param userId 用户ID
      * @return 选中岗位ID列表
      */
-    public List<Long> selectPostListByUserId(Long userId) {
-        List<SysPostVo> list = postMapper.selectPostsByUserId(userId);
-        return StreamUtils.toList(list, SysPostVo::getPostId);
-    }
+    List<Long> selectPostListByUserId(Long userId);
 
     /**
      * 通过岗位ID串查询岗位
@@ -135,42 +66,7 @@ public class SysPostService implements PostService {
      * @param postIds 岗位id串
      * @return 岗位列表信息
      */
-    public List<SysPostVo> selectPostByIds(Collection<Long> postIds) {
-        return postMapper.lambda()
-            .select(SysPost::getPostId, SysPost::getPostName, SysPost::getPostCode)
-            .eq(SysPost::getStatus, SystemConstants.NORMAL)
-            .in(CollUtil.isNotEmpty(postIds), SysPost::getPostId, postIds)
-            .voList();
-    }
-
-    /**
-     * 校验岗位名称是否唯一
-     *
-     * @param post 岗位信息
-     * @return 结果
-     */
-    public boolean checkPostNameUnique(SysPostBo post) {
-        boolean exist = postMapper.lambda()
-            .eq(SysPost::getPostName, post.getPostName())
-            .eq(SysPost::getDeptId, post.getDeptId())
-            .neIfPresent(SysPost::getPostId, post.getPostId())
-            .exists();
-        return !exist;
-    }
-
-    /**
-     * 校验岗位编码是否唯一
-     *
-     * @param post 岗位信息
-     * @return 结果
-     */
-    public boolean checkPostCodeUnique(SysPostBo post) {
-        boolean exist = postMapper.lambda()
-            .eq(SysPost::getPostCode, post.getPostCode())
-            .neIfPresent(SysPost::getPostId, post.getPostId())
-            .exists();
-        return !exist;
-    }
+    List<SysPostVo> selectPostByIds(Collection<Long> postIds);
 
     /**
      * 通过岗位ID查询岗位使用数量
@@ -178,9 +74,7 @@ public class SysPostService implements PostService {
      * @param postId 岗位ID
      * @return 结果
      */
-    public long countUserPostById(Long postId) {
-        return userPostMapper.lambda().eq(SysUserPost::getPostId, postId).count();
-    }
+    long countUserPostById(Long postId);
 
     /**
      * 通过部门ID查询岗位使用数量
@@ -188,9 +82,7 @@ public class SysPostService implements PostService {
      * @param deptId 部门id
      * @return 结果
      */
-    public long countPostByDeptId(Long deptId) {
-        return postMapper.lambda().eq(SysPost::getDeptId, deptId).count();
-    }
+    long countPostByDeptId(Long deptId);
 
     /**
      * 删除岗位信息
@@ -198,9 +90,7 @@ public class SysPostService implements PostService {
      * @param postId 岗位ID
      * @return 结果
      */
-    public int deletePostById(Long postId) {
-        return postMapper.deleteById(postId);
-    }
+    int deletePostById(Long postId);
 
     /**
      * 批量删除岗位信息
@@ -208,15 +98,7 @@ public class SysPostService implements PostService {
      * @param postIds 需要删除的岗位ID
      * @return 结果
      */
-    public int deletePostByIds(Collection<Long> postIds) {
-        List<SysPost> list = postMapper.selectByIds(postIds);
-        for (SysPost post : list) {
-            if (this.countUserPostById(post.getPostId()) > 0) {
-                throw new ServiceException("{}已分配，不能删除!", post.getPostName());
-            }
-        }
-        return postMapper.deleteByIds(postIds);
-    }
+    int deletePostByIds(Collection<Long> postIds);
 
     /**
      * 新增保存岗位信息
@@ -224,10 +106,7 @@ public class SysPostService implements PostService {
      * @param bo 岗位信息
      * @return 结果
      */
-    public int insertPost(SysPostBo bo) {
-        SysPost post = MapstructUtils.convert(bo, SysPost.class);
-        return postMapper.insert(post);
-    }
+    int insertPost(SysPostBo bo);
 
     /**
      * 修改保存岗位信息
@@ -235,27 +114,5 @@ public class SysPostService implements PostService {
      * @param bo 岗位信息
      * @return 结果
      */
-    public int updatePost(SysPostBo bo) {
-        SysPost post = MapstructUtils.convert(bo, SysPost.class);
-        return postMapper.updateById(post);
-    }
-
-    /**
-     * 根据岗位 ID 列表查询岗位名称映射关系
-     *
-     * @param postIds 岗位 ID 列表
-     * @return Map，其中 key 为岗位 ID，value 为对应的岗位名称
-     */
-    @Override
-    public Map<Long, String> selectPostNamesByIds(Collection<Long> postIds) {
-        if (CollUtil.isEmpty(postIds)) {
-            return Collections.emptyMap();
-        }
-        List<SysPost> list = postMapper.lambda()
-            .select(SysPost::getPostId, SysPost::getPostName)
-            .in(SysPost::getPostId, postIds)
-            .list();
-        return StreamUtils.toMap(list, SysPost::getPostId, SysPost::getPostName);
-    }
-
+    int updatePost(SysPostBo bo);
 }

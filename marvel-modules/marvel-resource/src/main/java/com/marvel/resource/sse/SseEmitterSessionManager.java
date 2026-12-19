@@ -6,7 +6,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.stereotype.Component;
 import com.marvel.common.core.utils.ThreadUtils;
 import com.marvel.common.json.utils.JsonUtils;
-import com.marvel.resource.api.domain.PushPayloadDTO;
+import com.marvel.resource.api.dto.PushPayloadDTO;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.io.IOException;

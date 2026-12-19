@@ -1,7 +1,7 @@
 package com.marvel.resource.translation;
 
-import com.marvel.resource.api.domain.OssDTO;
-import com.marvel.resource.api.OssService;
+import com.marvel.resource.api.dto.OssDTO;
+import com.marvel.resource.service.SysOssService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -21,7 +21,7 @@ class ResourceTranslationTest {
     @Test
     @DisplayName("批量翻译 OSS 地址")
     void shouldTranslateOssUrlsInBatch() {
-        OssService service = mock(OssService.class);
+        SysOssService service = mock(SysOssService.class);
         when(service.selectUrlByIds("1")).thenReturn("https://file/1");
         when(service.selectByIds("2,1")).thenReturn(List.of(
             oss(1L, "https://file/1"), oss(2L, "https://file/2")));

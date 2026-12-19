@@ -1,24 +1,30 @@
 package com.marvel.resource.service;
 
-import com.marvel.resource.api.domain.PushPayloadDTO;
+import cn.hutool.extra.spring.SpringUtil;
+import com.marvel.common.core.exception.ServiceException;
+import com.marvel.common.json.utils.JsonUtils;
+import com.marvel.resource.api.dto.PushPayloadDTO;
 import com.marvel.resource.domain.SysMessage;
 import com.marvel.resource.mapper.SysMessageMapper;
+import com.marvel.resource.service.impl.SysMessageServiceImpl;
 import com.marvel.resource.sse.SseEmitterSessionManager;
-import cn.hutool.extra.spring.SpringUtil;
-import org.junit.jupiter.api.Test;
+import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.json.JsonMapper;
-import com.marvel.common.json.utils.JsonUtils;
 
+import java.sql.Connection;
 import java.util.List;
 import java.util.Optional;
-
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
 class SysMessageServiceTest {
     private final SysMessageMapper mapper = mock(SysMessageMapper.class);
     private final SseEmitterSessionManager sse = mock(SseEmitterSessionManager.class);
-    private final SysMessageService service = new SysMessageService(mapper, Optional.of(sse));
+    private final SysMessageService service = new SysMessageServiceImpl(mapper, Optional.of(sse));
     private final PushPayloadDTO payload = PushPayloadDTO.of("message", "backend", "test", null);
 
     @BeforeAll
@@ -37,6 +43,7 @@ class SysMessageServiceTest {
 
     @Test
     void deliversOnlyToRecipients() {
+        when(mapper.insert(any(SysMessage.class))).thenReturn(1);
         payload.setMessageId(101L);
         service.publishMessage(List.of(1L, 2L), payload);
         verify(mapper).insert(any(SysMessage.class));
@@ -47,8 +54,43 @@ class SysMessageServiceTest {
 
     @Test
     void disabledSseStillStoresMessages() {
+        when(mapper.insert(any(SysMessage.class))).thenReturn(1);
         payload.setMessageId(102L);
-        new SysMessageService(mapper, Optional.empty()).publishAll(payload);
+        new SysMessageServiceImpl(mapper, Optional.empty()).publishAll(payload);
         verify(mapper).insert(any(SysMessage.class));
+    }
+
+    @Test
+    void failedInsertDoesNotPush() {
+        payload.setMessageId(103L);
+        assertThrows(ServiceException.class, () -> service.publishAll(payload));
+        verifyNoInteractions(sse);
+    }
+
+    @Test
+    void pushOnlyAfterCommit() throws Exception {
+        DataSource source = mock(DataSource.class);
+        Connection connection = mock(Connection.class);
+        when(source.getConnection()).thenReturn(connection);
+        TransactionTemplate tx = new TransactionTemplate(new DataSourceTransactionManager(source));
+        when(mapper.insert(any(SysMessage.class))).thenReturn(1);
+        payload.setMessageId(104L);
+        tx.executeWithoutResult(status -> {
+            service.publishAll(payload);
+            verify(mapper).insert(any(SysMessage.class));
+            verifyNoInteractions(sse);
+            status.setRollbackOnly();
+        });
+        verify(connection).rollback();
+        verifyNoInteractions(sse);
+
+        tx.executeWithoutResult(status -> {
+            service.publishMessage(List.of(1L), payload);
+            verifyNoInteractions(sse);
+        });
+        var order = inOrder(connection, sse);
+        order.verify(connection).commit();
+        order.verify(sse).sendMessage(1L, payload);
+        verifyNoMoreInteractions(sse);
     }
 }

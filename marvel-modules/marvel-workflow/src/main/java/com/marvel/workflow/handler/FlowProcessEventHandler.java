@@ -1,13 +1,14 @@
 package com.marvel.workflow.handler;
 
-import lombok.extern.slf4j.Slf4j;
-import com.marvel.common.core.utils.SpringUtils;
-import org.dromara.warm.flow.core.entity.Instance;
-import org.dromara.warm.flow.core.entity.Task;
 import com.marvel.workflow.api.event.ProcessDeleteEvent;
 import com.marvel.workflow.api.event.ProcessEvent;
 import com.marvel.workflow.api.event.ProcessTaskEvent;
 import com.marvel.workflow.common.ConditionalOnEnable;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.dromara.warm.flow.core.entity.Instance;
+import org.dromara.warm.flow.core.entity.Task;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 
 import java.util.Map;
@@ -21,7 +22,10 @@ import java.util.Map;
 @ConditionalOnEnable
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class FlowProcessEventHandler {
+
+    private final ApplicationEventPublisher events;
 
     /**
      * 总体流程监听(例如: 草稿，撤销，退回，作废，终止，已完成等)
@@ -45,7 +49,7 @@ public class FlowProcessEventHandler {
         processEvent.setStatus(status);
         processEvent.setParams(params);
         processEvent.setSubmit(submit);
-        SpringUtils.context().publishEvent(processEvent);
+        events.publishEvent(processEvent);
     }
 
     /**
@@ -69,7 +73,7 @@ public class FlowProcessEventHandler {
         processTaskEvent.setTaskId(nextTask.getId());
         processTaskEvent.setStatus(instance.getFlowStatus());
         processTaskEvent.setParams(params);
-        SpringUtils.context().publishEvent(processTaskEvent);
+        events.publishEvent(processTaskEvent);
     }
 
     /**
@@ -83,7 +87,7 @@ public class FlowProcessEventHandler {
         ProcessDeleteEvent processDeleteEvent = new ProcessDeleteEvent();
         processDeleteEvent.setFlowCode(flowCode);
         processDeleteEvent.setBusinessId(businessId);
-        SpringUtils.context().publishEvent(processDeleteEvent);
+        events.publishEvent(processDeleteEvent);
     }
 
 }

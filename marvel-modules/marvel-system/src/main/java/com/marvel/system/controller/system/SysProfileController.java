@@ -1,15 +1,10 @@
 package com.marvel.system.controller.system;
 
 import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.crypto.digest.BCrypt;
-import jakarta.validation.constraints.NotBlank;
-import lombok.RequiredArgsConstructor;
 import com.marvel.common.core.domain.R;
-import com.marvel.common.core.utils.StringUtils;
 import com.marvel.common.encrypt.annotation.ApiEncrypt;
 import com.marvel.common.log.annotation.Log;
 import com.marvel.common.log.enums.BusinessType;
-import com.marvel.common.mybatis.helper.DataPermissionHelper;
 import com.marvel.common.redis.annotation.RepeatSubmit;
 import com.marvel.common.security.utils.LoginHelper;
 import com.marvel.common.web.core.BaseController;
@@ -18,6 +13,8 @@ import com.marvel.system.domain.bo.SysUserProfileBo;
 import com.marvel.system.domain.vo.ProfileUserVo;
 import com.marvel.system.domain.vo.SysUserVo;
 import com.marvel.system.service.SysUserService;
+import jakarta.validation.constraints.NotBlank;
+import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -60,20 +57,8 @@ public class SysProfileController extends BaseController {
     @Log(title = "个人信息", businessType = BusinessType.UPDATE)
     @PutMapping
     public R<Void> updateProfile(@Validated @RequestBody SysUserProfileBo profile) {
-        SysUserBo user = BeanUtil.toBean(profile, SysUserBo.class);
-        user.setUserId(LoginHelper.getUserId());
-        String username = LoginHelper.getUsername();
-        if (StringUtils.isNotEmpty(user.getPhoneNumber()) && !userService.checkPhoneUnique(user)) {
-            return R.fail("修改用户'" + username + "'失败，手机号码已存在");
-        }
-        if (StringUtils.isNotEmpty(user.getEmail()) && !userService.checkEmailUnique(user)) {
-            return R.fail("修改用户'" + username + "'失败，邮箱账号已存在");
-        }
-        int rows = DataPermissionHelper.ignore(() -> userService.updateUserProfile(user));
-        if (rows > 0) {
-            return R.ok();
-        }
-        return R.fail("修改个人信息异常，请联系管理员");
+        userService.updateUserProfile(BeanUtil.toBean(profile, SysUserBo.class));
+        return R.ok();
     }
 
     /**
@@ -87,19 +72,8 @@ public class SysProfileController extends BaseController {
     @Log(title = "个人信息", businessType = BusinessType.UPDATE)
     @PutMapping("/updatePwd")
     public R<Void> updatePwd(@Validated @RequestBody SysUserPasswordBo bo) {
-        SysUserVo user = userService.selectUserById(LoginHelper.getUserId());
-        String password = user.getPassword();
-        if (!BCrypt.checkpw(bo.oldPassword(), password)) {
-            return R.fail("修改密码失败，旧密码错误");
-        }
-        if (BCrypt.checkpw(bo.newPassword(), password)) {
-            return R.fail("新密码不能与旧密码相同");
-        }
-        int rows = DataPermissionHelper.ignore(() -> userService.resetUserPwd(user.getUserId(), BCrypt.hashpw(bo.newPassword())));
-        if (rows > 0) {
-            return R.ok();
-        }
-        return R.fail("修改密码异常，请联系管理员");
+        userService.changeOwnPassword(bo.oldPassword(), bo.newPassword());
+        return R.ok();
     }
 
     /**

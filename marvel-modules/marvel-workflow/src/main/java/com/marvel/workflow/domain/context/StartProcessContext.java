@@ -5,7 +5,7 @@ import org.dromara.warm.flow.core.entity.Definition;
 import org.dromara.warm.flow.core.entity.Instance;
 import org.dromara.warm.flow.core.entity.Task;
 import org.dromara.warm.flow.orm.entity.FlowInstance;
-import com.marvel.workflow.api.domain.StartProcessReturnDTO;
+import com.marvel.workflow.api.dto.StartProcessReturnDTO;
 import com.marvel.workflow.domain.FlowInstanceBizExt;
 import com.marvel.workflow.domain.bo.StartProcessBo;
 

@@ -2,7 +2,7 @@ package com.marvel.resource.service.impl;
 
 import com.marvel.common.core.exception.ServiceException;
 import com.marvel.common.core.utils.StringUtils;
-import com.marvel.resource.api.SmsService;
+import com.marvel.resource.service.SmsService;
 import lombok.RequiredArgsConstructor;
 import org.dromara.sms4j.api.SmsBlend;
 import org.dromara.sms4j.api.entity.SmsResponse;

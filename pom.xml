@@ -297,6 +297,11 @@
             <!-- 系统模块 -->
             <dependency>
                 <groupId>com.marvel</groupId>
+                <artifactId>marvel-auth</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.marvel</groupId>
                 <artifactId>marvel-system</artifactId>
                 <version>${revision}</version>
             </dependency>
@@ -318,7 +323,22 @@
             <!--  api模块  -->
             <dependency>
                 <groupId>com.marvel</groupId>
-                <artifactId>marvel-api</artifactId>
+                <artifactId>marvel-api-auth</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.marvel</groupId>
+                <artifactId>marvel-api-system</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.marvel</groupId>
+                <artifactId>marvel-api-resource</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.marvel</groupId>
+                <artifactId>marvel-api-workflow</artifactId>
                 <version>${revision}</version>
             </dependency>
 

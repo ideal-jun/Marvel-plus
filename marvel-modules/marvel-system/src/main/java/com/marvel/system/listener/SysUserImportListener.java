@@ -2,15 +2,8 @@ package com.marvel.system.listener;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.ObjectUtil;
-import cn.hutool.crypto.digest.BCrypt;
 import cn.hutool.http.HtmlUtil;
-import jakarta.validation.ConstraintViolation;
-import jakarta.validation.ConstraintViolationException;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.fesod.sheet.context.AnalysisContext;
-import org.apache.fesod.sheet.event.AnalysisEventListener;
 import com.marvel.common.core.exception.ServiceException;
-import com.marvel.common.core.utils.SpringUtils;
 import com.marvel.common.core.utils.StreamUtils;
 import com.marvel.common.core.utils.ValidatorUtils;
 import com.marvel.common.excel.core.ExcelListener;
@@ -21,6 +14,11 @@ import com.marvel.system.domain.vo.SysUserImportVo;
 import com.marvel.system.domain.vo.SysUserVo;
 import com.marvel.system.service.SysConfigService;
 import com.marvel.system.service.SysUserService;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.ConstraintViolationException;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.fesod.sheet.context.AnalysisContext;
+import org.apache.fesod.sheet.event.AnalysisEventListener;
 
 import java.util.List;
 
@@ -52,10 +50,10 @@ public class SysUserImportListener extends AnalysisEventListener<SysUserImportVo
      *
      * @param isUpdateSupport 是否允许更新已存在用户
      */
-    public SysUserImportListener(Boolean isUpdateSupport) {
-        String initPassword = SpringUtils.getBean(SysConfigService.class).selectConfigByKey("sys.user.initPassword");
-        this.userService = SpringUtils.getBean(SysUserService.class);
-        this.password = BCrypt.hashpw(initPassword);
+    public SysUserImportListener(SysUserService userService, SysConfigService configService, Boolean isUpdateSupport) {
+        String initPassword = configService.selectConfigByKey("sys.user.initPassword");
+        this.userService = userService;
+        this.password = initPassword;
         this.isUpdateSupport = isUpdateSupport;
         this.operUserId = LoginHelper.getUserId();
     }
@@ -68,8 +66,8 @@ public class SysUserImportListener extends AnalysisEventListener<SysUserImportVo
      */
     @Override
     public void invoke(SysUserImportVo userVo, AnalysisContext context) {
-        SysUserVo sysUser = this.userService.selectUserByUserName(userVo.getUserName());
         try {
+            SysUserVo sysUser = userService.selectUserByUserName(userVo.getUserName());
             // 验证是否存在这个用户
             if (ObjectUtil.isNull(sysUser)) {
                 SysUserBo user = BeanUtil.toBean(userVo, SysUserBo.class);
@@ -84,8 +82,6 @@ public class SysUserImportListener extends AnalysisEventListener<SysUserImportVo
                 SysUserBo user = BeanUtil.toBean(userVo, SysUserBo.class);
                 user.setUserId(userId);
                 ValidatorUtils.validate(user);
-                userService.checkUserAllowed(user.getUserId());
-                userService.checkUserDataScope(user.getUserId());
                 user.setUpdateBy(operUserId);
                 userService.updateUser(user);
                 successNum++;
