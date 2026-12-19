@@ -248,12 +248,8 @@ public class SysMessageService implements MessageService {
         if (payload == null) {
             return false;
         }
-        // 仅消息/通知类型需要存入，排除LLM大模型消息
-        if (StringUtils.equalsAny(payload.getType(), PushTypeEnum.MESSAGE.getType(), PushTypeEnum.NOTICE.getType())) {
-            return !StringUtils.equalsAny(payload.getType(), PushTypeEnum.LLM.getType())
-                && !StringUtils.equalsAny(payload.getSource(), PushSourceEnum.LLM.getSource());
-        }
-        return false;
+        // 仅消息/通知类型需要存入
+        return StringUtils.equalsAny(payload.getType(), PushTypeEnum.MESSAGE.getType(), PushTypeEnum.NOTICE.getType());
     }
 
     /**

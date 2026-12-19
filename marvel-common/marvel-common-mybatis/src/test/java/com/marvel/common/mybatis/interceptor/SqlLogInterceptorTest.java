@@ -51,6 +51,7 @@ class SqlLogInterceptorTest {
             try (SqlSession session = factory.openSession()) {
                 assertEquals(1L, session.getMapper(LogMapper.class).eventWaitId());
                 assertEquals(2L, session.getMapper(LogMapper.class).auditId());
+                assertEquals("sensitive-test", session.getMapper(LogMapper.class).credential());
             }
         } finally {
             System.setErr(originalErr);
@@ -58,6 +59,7 @@ class SqlLogInterceptorTest {
         String logs = output.toString(StandardCharsets.UTF_8);
         assertFalse(logs.contains("flow_event_wait"));
         assertTrue(logs.contains("audit_record"));
+        assertFalse(logs.contains("sensitive-test"));
     }
 
     @Test
@@ -75,6 +77,9 @@ class SqlLogInterceptorTest {
     }
 
     interface LogMapper {
+        @Select("select 'sensitive-test' as secret_key")
+        String credential();
+
         @Select("SELECT id FROM flow_event_wait")
         Long eventWaitId();
 

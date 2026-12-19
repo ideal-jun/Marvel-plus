@@ -133,10 +133,13 @@ public class DateUtils extends DateUtil {
      * @return 格式化后的时间描述
      */
     public static String formatFriendlyTime(Date date) {
+        return formatFriendlyTime(date, new Date());
+    }
+
+    static String formatFriendlyTime(Date date, Date now) {
         if (date == null) {
             return "";
         }
-        Date now = new Date();
 
         // 未来时间或非今年
         if (date.after(now) || year(date) != year(now)) {
@@ -156,7 +159,7 @@ public class DateUtils extends DateUtil {
         }
 
         // 昨天
-        if (isSameDay(date, yesterday())) {
+        if (isSameDay(date, offsetDay(now, -1))) {
             return "昨天 " + format(date, "HH:mm");
         }
 

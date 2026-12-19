@@ -61,13 +61,19 @@ class DateNetDesensitizedUtilsTest {
     @Test
     @DisplayName("格式化友好时间")
     void shouldFormatFriendlyTimeUsingTargetDate() {
-        Date now = new Date();
+        Date now = DateUtil.parse("2026-01-02 12:00:00");
         Date future = DateUtil.offsetDay(now, 2);
 
         assertEquals("", DateUtils.formatFriendlyTime(null));
-        assertEquals("刚刚", DateUtils.formatFriendlyTime(DateUtil.offsetSecond(now, -10)));
-        assertTrue(DateUtils.formatFriendlyTime(DateUtil.offsetMinute(now, -5)).endsWith("分钟前"));
-        assertEquals(DateUtils.formatDateTime(future), DateUtils.formatFriendlyTime(future));
+        assertEquals("刚刚", DateUtils.formatFriendlyTime(DateUtil.offsetSecond(now, -10), now));
+        assertEquals("5分钟前", DateUtils.formatFriendlyTime(DateUtil.offsetMinute(now, -5), now));
+        assertEquals(DateUtils.formatDateTime(future), DateUtils.formatFriendlyTime(future, now));
+    }
+
+    @Test
+    void shouldUseYesterdayWhenFiveMinutesCrossMidnight() {
+        Date now = DateUtil.parse("2026-01-02 00:03:00");
+        assertEquals("昨天 23:58", DateUtils.formatFriendlyTime(DateUtil.offsetMinute(now, -5), now));
     }
 
     /**

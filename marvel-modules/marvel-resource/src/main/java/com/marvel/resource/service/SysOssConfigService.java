@@ -144,6 +144,11 @@ public class SysOssConfigService {
         SysOssConfig config = MapstructUtils.convert(bo, SysOssConfig.class);
         validEntityBeforeSave(config);
         SysOssConfig oldConfig = ossConfigMapper.selectById(config.getOssConfigId());
+        if (oldConfig == null) {
+            throw new ServiceException("存储配置不存在");
+        }
+        config.setAccessKey(resolveCredential(config.getAccessKey()));
+        config.setSecretKey(resolveCredential(config.getSecretKey()));
         boolean flag = ossConfigMapper.lambda()
             .set(ObjectUtil.isNull(config.getPrefix()), SysOssConfig::getPrefix, "")
             .set(ObjectUtil.isNull(config.getRegion()), SysOssConfig::getRegion, "")
@@ -245,4 +250,15 @@ public class SysOssConfigService {
         ));
     }
 
+
+    /** 编辑时留空保持原值，非空时与新增使用相同长度限制。 */
+    private String resolveCredential(String value) {
+        if (StringUtils.isBlank(value)) {
+            return null;
+        }
+        if (value.length() < 2 || value.length() > 100) {
+            throw new ServiceException("存储凭据长度需在 2 到 100 个字符之间");
+        }
+        return value;
+    }
 }

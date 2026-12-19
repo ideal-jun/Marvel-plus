@@ -84,7 +84,7 @@ public class SysClientController extends BaseController {
      * @return 操作结果
      */
     @SaCheckPermission("system:client:add")
-    @Log(title = "客户端管理", businessType = BusinessType.INSERT)
+    @Log(title = "客户端管理", businessType = BusinessType.INSERT, isSaveRequestData = false)
     @RepeatSubmit()
     @PostMapping()
     public R<Void> add(@Validated(AddGroup.class) @RequestBody SysClientBo bo) {
@@ -101,7 +101,7 @@ public class SysClientController extends BaseController {
      * @return 操作结果
      */
     @SaCheckPermission("system:client:edit")
-    @Log(title = "客户端管理", businessType = BusinessType.UPDATE)
+    @Log(title = "客户端管理", businessType = BusinessType.UPDATE, isSaveRequestData = false)
     @RepeatSubmit()
     @PutMapping()
     public R<Void> edit(@Validated(EditGroup.class) @RequestBody SysClientBo bo) {
@@ -118,7 +118,7 @@ public class SysClientController extends BaseController {
      * @return 操作结果
      */
     @SaCheckPermission("system:client:edit")
-    @Log(title = "客户端管理", businessType = BusinessType.UPDATE)
+    @Log(title = "客户端管理", businessType = BusinessType.UPDATE, isSaveRequestData = false)
     @PutMapping("/changeStatus")
     public R<Void> changeStatus(@RequestBody SysClientBo bo) {
         return toAjax(sysClientService.updateClientStatus(bo.getClientId(), bo.getStatus()));

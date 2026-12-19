@@ -12,20 +12,20 @@ description: 后端工程总入口。用于在当前 Marvel-Plus 项目中识别
 3. 如果重点在 MPJ 联表、`@DataPermission`、复杂查询、数据范围控制，优先使用 `backend-query-permission.md` 的规则。
 4. 如果是修改 `marvel-common` 公共基础能力，例如 `common-mybatis`、`common-translation`、`common-json`、`common-excel`、`common-oss`，优先使用 `backend-common-infrastructure.md` 的规则。
 5. 如果只要求补充或修正 JavaDoc 注释，优先使用 `backend-javadoc.md` 的规则。
-6. 如果同时要求同步前端接口或前端页面骨架，先确认目标前端是 Vue 还是 React，保持后端路由与 generator 风格稳定，便于前端 agent 对接。
+6. 如果同时要求同步前端接口或前端页面骨架，以 Marvel Admin Vuetify 为准，保持后端路由与权限标识稳定，便于前端 agent 对接。
 
 文档读取规则：
 
 - 按任务类型读取上面对应的 `.claude/agents` 文档，只读取当前任务相关内容。
-- 同步前端时，直接阅读目标 Vue 或 React 工程的现有 API、types、页面及对应 generator 模板，确认路由、返回结构和日期范围参数。
+- 同步前端时，直接阅读目标 Vue 工程的现有 API、types、页面及对应组件文档，确认路由、返回结构和日期范围参数。
 - 需要场景示例时，优先阅读当前模块最近似实现及实际调用点。
-- 本套规则独立维护，不依赖 `.codex` 下的技能或 reference；规则、generator 模板和真实代码冲突时，优先相信当前模块真实代码和实际调用点。
+- 本套规则独立维护，不依赖 `.codex` 下的技能或 reference；规则和真实代码冲突时，优先相信当前模块真实代码和实际调用点。
 
 通用要求：
 
 - 先读同模块最近似实现，再动代码。
 - 新增工具类或通用辅助方法前，必须执行下方“已有能力复用”流程。
-- 发生冲突时优先相信当前模块真实代码，其次是公共基础设施，再其次才是 generator 模板。
+- 发生冲突时优先相信当前模块真实代码，其次是公共基础设施。
 - 默认直接产出可落地代码，而不是只给抽象建议。
 - 不要把 `BaseMapperPlus`、`PageQuery`、`PageResult`、`R`、`MapstructUtils`、`StringUtils`、`StreamUtils` 等项目工具替换成临时自造方案。
 - import、注解顺序、文件结构以附近代码为准，不做无关重排。

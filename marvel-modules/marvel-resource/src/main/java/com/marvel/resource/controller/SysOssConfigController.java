@@ -70,7 +70,7 @@ public class SysOssConfigController extends BaseController {
      * @return 操作结果
      */
     @SaCheckPermission("system:ossConfig:add")
-    @Log(title = "对象存储配置", businessType = BusinessType.INSERT)
+    @Log(title = "对象存储配置", businessType = BusinessType.INSERT, isSaveRequestData = false)
     @RepeatSubmit()
     @PostMapping()
     public R<Void> add(@Validated(AddGroup.class) @RequestBody SysOssConfigBo bo) {
@@ -84,7 +84,7 @@ public class SysOssConfigController extends BaseController {
      * @return 操作结果
      */
     @SaCheckPermission("system:ossConfig:edit")
-    @Log(title = "对象存储配置", businessType = BusinessType.UPDATE)
+    @Log(title = "对象存储配置", businessType = BusinessType.UPDATE, isSaveRequestData = false)
     @RepeatSubmit()
     @PutMapping()
     public R<Void> edit(@Validated(EditGroup.class) @RequestBody SysOssConfigBo bo) {
@@ -112,7 +112,7 @@ public class SysOssConfigController extends BaseController {
      * @return 操作结果
      */
     @SaCheckPermission("system:ossConfig:edit")
-    @Log(title = "对象存储状态修改", businessType = BusinessType.UPDATE)
+    @Log(title = "对象存储状态修改", businessType = BusinessType.UPDATE, isSaveRequestData = false)
     @RepeatSubmit()
     @PutMapping("/changeStatus")
     public R<Void> changeStatus(@RequestBody SysOssConfigBo bo) {

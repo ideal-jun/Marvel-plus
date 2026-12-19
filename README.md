@@ -30,6 +30,17 @@ Marvel-Plus 是基于 [RuoYi-Vue-Plus v6.1.0](https://gitee.com/dromara/RuoYi-Vu
 
 使用 JDK 21 或更高版本，准备 MySQL 和 Redis。新建 MySQL 数据库 `marvel-plus` 时，依次导入 [基础数据](script/sql/marvel_plus.sql) 和 [工作流](script/sql/marvel_workflow.sql)。已有数据库无需重复初始化。
 
+启动前在服务端注入以下环境变量，开发和生产应分别配置。不要将真实值提交到仓库。
+
+| 环境变量 | 用途 |
+| --- | --- |
+| `MARVEL_DB_URL`、`MARVEL_DB_USERNAME`、`MARVEL_DB_PASSWORD` | MySQL JDBC URL 和单体库账号 |
+| `MARVEL_REDIS_PASSWORD` | Redis 密码 |
+| `MARVEL_JWT_SECRET` | 独立随机会话签名密钥，轮换后重新登录 |
+| `MARVEL_API_PRIVATE_KEY`、`MARVEL_API_PUBLIC_KEY` | 按环境生成的 RSA 密钥对，PKCS#8 私钥和 SPKI 公钥使用 Base64 DER。前端只配置同一公钥 |
+
+新库不预置存储凭据。首次使用前在文件配置中添加并启用私有桶，编辑时留空保留原凭据。旧库升级前先备份，核对遗留表和示例数据。仅适用于已完成 Cloud 切换的 MySQL 清理脚本见 [第八阶段迁移](script/sql/update/mysql/6.1.0-phase8.sql)。该脚本会永久删除旧表，不能用于新库。
+
 按 [开发配置](marvel-admin/src/main/resources/application-dev.yml) 设置数据源和 Redis 连接，凭据通过环境变量注入。开发和生产配置中的 Redisson 键前缀为 `marvel-plus`。从旧包名切换后请重新登录。
 
 在项目根目录使用 PowerShell 构建和启动。
@@ -53,3 +64,7 @@ IDE 启动类为 [com.marvel.MarvelApplication](marvel-admin/src/main/java/com/m
 - [开发配置](marvel-modules/marvel-resource/src/main/resources/resource-dev.yml) 和 [生产配置](marvel-modules/marvel-resource/src/main/resources/resource-prod.yml) 管理邮件和 SMS4J 供应商参数，由对应的应用配置导入。
 - 邮件和短信默认关闭。邮件启用 `mail.enabled` 前配置 SMTP。短信启用 `resource.sms.enabled` 前，将 `config-id` 指向 `sms.blends` 下的供应商，并填写审核通过的 `template-id` 和对应的正文变量名 `message-param`。密钥通过环境变量注入。
 - OSS 通过后台文件配置管理。新环境需配置自己的存储端点、桶和限桶凭据。请勿将真实凭据写入初始化脚本。
+
+## 部署示例
+
+本地开发可单独运行 Java 和前端。Linux 主机部署示例位于 `script/docker/docker-compose.yml`，使用 host 网络和单个 8080 实例。先构建镜像，准备对应挂载目录、数据库和应用账号，注入上表变量以及 `MYSQL_ROOT_PASSWORD`、`MINIO_ROOT_USER`、`MINIO_ROOT_PASSWORD`。将示例 Nginx 和 Redis 配置复制到挂载路径。Nginx 将 `/api/` 转发给单体并关闭 SSE 缓冲。对外开放前应配置 HTTPS，并限制数据库、缓存、管理端口与文档的网络访问。

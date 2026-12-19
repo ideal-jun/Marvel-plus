@@ -6,11 +6,9 @@ services:
       # 时区上海
       TZ: Asia/Shanghai
       # root 密码
-      MYSQL_ROOT_PASSWORD: root
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD}
       # 初始化数据库(后续的初始化sql会在这个库执行)
       MYSQL_DATABASE: marvel-plus
-    ports:
-      - "3306:3306"
     volumes:
       # 数据挂载
       - /docker/mysql/data/:/var/lib/mysql/
@@ -21,7 +19,6 @@ services:
       --collation-server=utf8mb4_general_ci
       --explicit_defaults_for_timestamp=true
       --lower_case_table_names=1
-    privileged: true
     network_mode: "host"
 
   nginx-web:
@@ -30,9 +27,6 @@ services:
     environment:
       # 时区上海
       TZ: Asia/Shanghai
-    ports:
-      - "80:80"
-      - "443:443"
     volumes:
       # 证书映射
       - /docker/nginx/cert:/etc/nginx/cert
@@ -42,15 +36,13 @@ services:
       - /docker/nginx/html:/usr/share/nginx/html
       # 日志目录
       - /docker/nginx/log:/var/log/nginx
-    privileged: true
     network_mode: "host"
 
   redis:
     image: redis:8.6.3
     container_name: redis
-    ports:
-      - "6379:6379"
     environment:
+      REDIS_PASSWORD: ${MARVEL_REDIS_PASSWORD:?Set MARVEL_REDIS_PASSWORD}
       # 时区上海
       TZ: Asia/Shanghai
     volumes:
@@ -58,8 +50,7 @@ services:
       - /docker/redis/conf:/redis/config:rw
       # 数据文件
       - /docker/redis/data/:/redis/data/:rw
-    command: "redis-server /redis/config/redis.conf"
-    privileged: true
+    command: ["sh", "-ec", 'exec redis-server /redis/config/redis.conf --requirepass "$$REDIS_PASSWORD"']
     network_mode: "host"
 
   minio:
@@ -75,9 +66,9 @@ services:
       # 时区上海
       TZ: Asia/Shanghai
       # 管理后台用户名
-      MINIO_ROOT_USER: ruoyi
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Set MINIO_ROOT_USER}
       # 管理后台密码，最小8个字符
-      MINIO_ROOT_PASSWORD: ruoyi123
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Set MINIO_ROOT_PASSWORD}
       # https需要指定域名
       #MINIO_SERVER_URL: "https://xxx.com:9000"
       #MINIO_BROWSER_REDIRECT_URL: "https://xxx.com:9001"
@@ -93,35 +84,26 @@ services:
       # 映射配置目录
       - /docker/minio/config:/root/.minio/
     command: server --address ':9000' --console-address ':9001' /data  # 指定容器中的目录 /data
-    privileged: true
     network_mode: "host"
 
-  marvel-admin1:
+  marvel-admin:
     image: marvel/marvel-admin:6.1.0
-    container_name: marvel-admin1
+    container_name: marvel-admin
     environment:
       # 时区上海
       TZ: Asia/Shanghai
       SERVER_PORT: 8080
+      SPRING_PROFILES_ACTIVE: prod
+      MARVEL_DB_USERNAME: ${MARVEL_DB_USERNAME:?Set MARVEL_DB_USERNAME}
+      MARVEL_DB_PASSWORD: ${MARVEL_DB_PASSWORD:?Set MARVEL_DB_PASSWORD}
+      MARVEL_DB_URL: ${MARVEL_DB_URL:?Set MARVEL_DB_URL}
+      MARVEL_REDIS_PASSWORD: ${MARVEL_REDIS_PASSWORD:?Set MARVEL_REDIS_PASSWORD}
+      MARVEL_JWT_SECRET: ${MARVEL_JWT_SECRET:?Set MARVEL_JWT_SECRET}
+      MARVEL_API_PRIVATE_KEY: ${MARVEL_API_PRIVATE_KEY:?Set MARVEL_API_PRIVATE_KEY}
+      MARVEL_API_PUBLIC_KEY: ${MARVEL_API_PUBLIC_KEY:?Set MARVEL_API_PUBLIC_KEY}
     volumes:
       # 配置文件
-      - /docker/server1/logs/:/marvel/server/logs/
+      - /docker/server/logs/:/marvel/server/logs/
       # skywalking 探针
 #      - /docker/skywalking/agent/:/marvel/skywalking/agent
-    privileged: true
-    network_mode: "host"
-
-  marvel-admin2:
-    image: marvel/marvel-admin:6.1.0
-    container_name: marvel-admin2
-    environment:
-      # 时区上海
-      TZ: Asia/Shanghai
-      SERVER_PORT: 8081
-    volumes:
-      # 配置文件
-      - /docker/server2/logs/:/marvel/server/logs/
-      # skywalking 探针
-#      - /docker/skywalking/agent/:/marvel/skywalking/agent
-    privileged: true
     network_mode: "host"

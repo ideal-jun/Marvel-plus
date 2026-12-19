@@ -27,7 +27,6 @@
         <mybatis-plus.version>3.5.18</mybatis-plus.version>
         <mybatis-plus-join.version>1.5.9</mybatis-plus-join.version>
         <dynamic-ds.version>4.6.0</dynamic-ds.version>
-        <anyline.version>17.7.6-20261020</anyline.version>
 
         <!-- 安全认证与加密相关依赖版本 -->
         <satoken.version>1.46.0</satoken.version>
@@ -59,7 +58,6 @@
 
         <!-- Maven 构建插件版本 -->
         <maven-jar-plugin.version>3.5.0</maven-jar-plugin.version>
-        <maven-war-plugin.version>3.5.1</maven-war-plugin.version>
         <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
         <maven-surefire-plugin.version>3.6.0</maven-surefire-plugin.version>
         <!-- 统一版本号管理：Maven3.X需要，Maven4.0之后已原生支持 -->

@@ -47,7 +47,7 @@ public class SysClientBo implements Serializable {
     /**
      * 客户端秘钥
      */
-    @NotBlank(message = "客户端秘钥不能为空", groups = {AddGroup.class, EditGroup.class})
+    @NotBlank(message = "客户端秘钥不能为空", groups = AddGroup.class)
     private String clientSecret;
 
     /**

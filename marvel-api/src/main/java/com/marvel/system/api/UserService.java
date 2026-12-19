@@ -38,22 +38,6 @@ public interface UserService {
     String selectNicknameByIds(String userIds);
 
     /**
-     * 通过用户ID查询用户手机号
-     *
-     * @param userId 用户id
-     * @return 用户手机号
-     */
-    String selectPhonenumberById(Long userId);
-
-    /**
-     * 通过用户ID查询用户邮箱
-     *
-     * @param userId 用户id
-     * @return 用户邮箱
-     */
-    String selectEmailById(Long userId);
-
-    /**
      * 通过用户ID查询用户
      *
      * @param userId 用户id
@@ -78,36 +62,12 @@ public interface UserService {
     List<Long> selectUserIdsByRoleIds(Collection<Long> roleIds);
 
     /**
-     * 通过角色ID查询用户
-     *
-     * @param roleIds 角色ids
-     * @return 用户
-     */
-    List<UserDTO> selectUsersByRoleIds(Collection<Long> roleIds);
-
-    /**
-     * 通过部门ID查询用户
-     *
-     * @param deptIds 部门ids
-     * @return 用户
-     */
-    List<UserDTO> selectUsersByDeptIds(Collection<Long> deptIds);
-
-    /**
      * 通过部门ID查询用户ID
      *
      * @param deptIds 部门ids
      * @return 用户ids
      */
     List<Long> selectUserIdsByDeptIds(Collection<Long> deptIds);
-
-    /**
-     * 通过岗位ID查询用户
-     *
-     * @param postIds 岗位ids
-     * @return 用户
-     */
-    List<UserDTO> selectUsersByPostIds(Collection<Long> postIds);
 
     /**
      * 通过岗位ID查询用户ID

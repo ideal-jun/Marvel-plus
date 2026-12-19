@@ -28,11 +28,6 @@ public enum PushSourceEnum {
     WORKFLOW("workflow"),
 
     /**
-     * 大模型
-     */
-    LLM("llm"),
-
-    /**
      * 客户端消息
      */
     CLIENT("client");

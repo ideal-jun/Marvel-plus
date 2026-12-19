@@ -51,6 +51,10 @@ public class SqlLogInterceptor implements Interceptor {
      */
     private static final int CHUNK_SIZE = 8000;
 
+    // 日志开启时也不要展开包含凭据的 SQL 或数据库异常参数。
+    private static final Pattern CREDENTIAL_COLUMN = Pattern.compile(
+        "(?i)\\b(?:password|client_?secret|access_?key|secret_?key|private_?key|(?:access_?|refresh_?)?token|config_value)\\b");
+
     /**
      * SQL 空白字符匹配。
      */
@@ -116,6 +120,9 @@ public class SqlLogInterceptor implements Interceptor {
      * @param throwable       执行异常
      */
     private void printSql(MappedStatement mappedStatement, BoundSql boundSql, long elapsedTime, Throwable throwable) {
+        if (CREDENTIAL_COLUMN.matcher(boundSql.getSql()).find()) {
+            return;
+        }
         if (throwable == null && isIgnoredTableSql(boundSql.getSql())) {
             return;
         }

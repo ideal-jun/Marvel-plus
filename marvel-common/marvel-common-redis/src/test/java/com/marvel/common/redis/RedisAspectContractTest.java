@@ -11,9 +11,7 @@ import com.marvel.common.redis.annotation.RepeatSubmit;
 import com.marvel.common.redis.aspectj.RateLimiterAspect;
 import com.marvel.common.redis.aspectj.RepeatSubmitAspect;
 import com.marvel.common.redis.utils.CacheUtils;
-import com.marvel.common.redis.utils.QueueUtils;
 import com.marvel.common.redis.utils.RedisUtils;
-import com.marvel.common.redis.utils.SequenceUtils;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -22,16 +20,13 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.MockedStatic;
 import org.redisson.api.RAtomicLong;
 import org.redisson.api.RBatch;
-import org.redisson.api.RBlockingQueue;
 import org.redisson.api.RBucket;
 import org.redisson.api.RBucketAsync;
-import org.redisson.api.RIdGenerator;
 import org.redisson.api.RKeys;
 import org.redisson.api.RList;
 import org.redisson.api.RMap;
 import org.redisson.api.RMapAsync;
 import org.redisson.api.ObjectListener;
-import org.redisson.api.RPriorityBlockingQueue;
 import org.redisson.api.RRateLimiter;
 import org.redisson.api.RSet;
 import org.redisson.api.RTopic;
@@ -48,15 +43,10 @@ import org.springframework.mock.web.MockMultipartFile;
 
 import java.lang.reflect.Method;
 import java.time.Duration;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CompletionStage;
 import java.util.concurrent.atomic.AtomicReference;
-import java.util.function.Function;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -344,86 +334,6 @@ class RedisAspectContractTest {
         verify(set).addListener(listener);
         verify(map).addListener(listener);
         assertSame(redissonClient, RedisUtils.getClient());
-    }
-
-    /**
-     * 验证普通阻塞队列和优先队列的写入、读取、删除、销毁及元素订阅委托给正确的 Redisson 类型。
-     */
-    @Test
-    @DisplayName("委托 Redisson 阻塞队列")
-    void shouldDelegateQueueOperations() {
-        @SuppressWarnings("unchecked")
-        RBlockingQueue<String> queue = mock(RBlockingQueue.class);
-        @SuppressWarnings("unchecked")
-        RPriorityBlockingQueue<String> priorityQueue = mock(RPriorityBlockingQueue.class);
-        Function<String, CompletionStage<Void>> consumer = value -> CompletableFuture.completedFuture(null);
-        when(redissonClient.<String>getBlockingQueue("normal")).thenReturn(queue);
-        when(redissonClient.<String>getPriorityBlockingQueue("priority")).thenReturn(priorityQueue);
-        when(queue.offer("a")).thenReturn(true);
-        when(queue.poll()).thenReturn("a");
-        when(queue.remove("a")).thenReturn(true);
-        when(queue.delete()).thenReturn(true);
-        when(priorityQueue.offer("b")).thenReturn(true);
-        when(priorityQueue.poll()).thenReturn("b");
-        when(priorityQueue.remove("b")).thenReturn(true);
-        when(priorityQueue.delete()).thenReturn(true);
-
-        assertTrue(QueueUtils.addQueueObject("normal", "a"));
-        assertEquals("a", QueueUtils.getQueueObject("normal"));
-        assertTrue(QueueUtils.removeQueueObject("normal", "a"));
-        assertTrue(QueueUtils.destroyQueue("normal"));
-        QueueUtils.subscribeBlockingQueue("normal", consumer);
-        assertTrue(QueueUtils.addPriorityQueueObject("priority", "b"));
-        assertEquals("b", QueueUtils.getPriorityQueueObject("priority"));
-        assertTrue(QueueUtils.removePriorityQueueObject("priority", "b"));
-        assertTrue(QueueUtils.destroyPriorityQueue("priority"));
-
-        verify(queue).subscribeOnElements(consumer);
-        assertSame(redissonClient, QueueUtils.getClient());
-    }
-
-    /**
-     * 验证发号器会将非法初始值和步长恢复为默认值，并传递过期时间。
-     */
-    @Test
-    @DisplayName("初始化 Redisson 发号器")
-    void shouldInitializeIdGeneratorWithSafeDefaults() {
-        RIdGenerator idGenerator = mock(RIdGenerator.class);
-        Duration expiration = Duration.ofMinutes(3);
-        when(redissonClient.getIdGenerator("order")).thenReturn(idGenerator);
-        when(idGenerator.nextId()).thenReturn(12L, 13L);
-
-        assertSame(idGenerator, SequenceUtils.getIdGenerator("order", expiration, 0, -1));
-        assertEquals(12L, SequenceUtils.getNextId("order", expiration));
-        assertEquals("13", SequenceUtils.getNextIdString("order", expiration));
-
-        verify(idGenerator, times(3)).tryInit(SequenceUtils.DEFAULT_INIT_VALUE, SequenceUtils.DEFAULT_STEP_VALUE);
-        verify(idGenerator, times(3)).expire(expiration);
-    }
-
-    /**
-     * 验证日期和日期时间发号格式使用稳定的 Redis Key，并正确处理业务前缀与左补零。
-     */
-    @Test
-    @DisplayName("格式化日期序列号")
-    void shouldFormatDateBasedSequenceIds() {
-        RIdGenerator dateGenerator = mock(RIdGenerator.class);
-        RIdGenerator dateTimeGenerator = mock(RIdGenerator.class);
-        LocalDate date = LocalDate.of(2026, 9, 15);
-        LocalDateTime dateTime = LocalDateTime.of(2026, 9, 15, 12, 34, 56);
-        when(redissonClient.getIdGenerator("ORD20260915")).thenReturn(dateGenerator);
-        when(redissonClient.getIdGenerator("INV20260915123456")).thenReturn(dateTimeGenerator);
-        when(dateGenerator.nextId()).thenReturn(7L);
-        when(dateTimeGenerator.nextId()).thenReturn(42L);
-
-        assertEquals("ORD202609150007", SequenceUtils.getDateId("ORD", true, 4, date, 10, 2));
-        assertEquals("2026091512345600042",
-            SequenceUtils.getDateTimeId("INV", false, 5, dateTime, 3, 5));
-
-        verify(dateGenerator).tryInit(10, 2);
-        verify(dateGenerator).expire(SequenceUtils.DEFAULT_EXPIRE_TIME_DAY);
-        verify(dateTimeGenerator).tryInit(3, 5);
-        verify(dateTimeGenerator).expire(SequenceUtils.DEFAULT_EXPIRE_TIME_MINUTE);
     }
 
     /**

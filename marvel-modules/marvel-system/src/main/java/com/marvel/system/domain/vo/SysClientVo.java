@@ -46,12 +46,6 @@ public class SysClientVo implements Serializable {
     private String clientKey;
 
     /**
-     * 客户端秘钥
-     */
-    @ExcelProperty(value = "客户端秘钥")
-    private String clientSecret;
-
-    /**
      * 授权类型
      */
     private List<String> grantTypeList;

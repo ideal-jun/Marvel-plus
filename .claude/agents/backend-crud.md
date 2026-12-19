@@ -7,10 +7,10 @@ description: 标准后端 CRUD 专家。用于当前项目中的新增单表 CRU
 
 ## 核心原则
 
-1. 先参考 `marvel-modules/marvel-gen/src/main/resources/vm/` 下的模板。
+1. 先参考系统模块 SysClientController、SysClientService 和对应 Mapper。
 2. 再参考当前模块内最近似的标准管理模块。
 3. 分层保持稳定：
-   `domain`、`domain.bo`、`domain.vo`、`mapper`、`service`、`service.impl`、`controller`
+   `domain`、`domain.bo`、`domain.vo`、`mapper`、`service`、`controller`
 4. 新增工具类或通用辅助方法前，先读取 `.claude/agents/backend-engineering.md` 的“已有能力复用”规则，按能力类别检索、确认模块依赖可用性并核对业务语义；满足需求时直接复用，不添加无业务语义的包装。
 
 ## 结构约定
@@ -21,7 +21,7 @@ description: 标准后端 CRUD 专家。用于当前项目中的新增单表 CRU
 - BO 使用 `@AutoMapper(target = Entity.class, reverseConvertGenerate = false)`
 - VO 使用 `@AutoMapper(target = Entity.class)`
 - BO/VO/Entity 职责分离：请求、查询扩展字段放 BO；展示派生字段和 `@Translation` 放 VO
-- 代码生成器模板按类名首字母小写命名 Mapper 字段，例如 `SysRoleMapper` -> `sysRoleMapper`；手写业务代码可使用具体业务短名
+- Mapper 字段使用具体业务短名，模块内直接注入具体 Service，跨模块使用 marvel-api 契约。
 
 ## 默认方法集合
 
@@ -34,7 +34,7 @@ description: 标准后端 CRUD 专家。用于当前项目中的新增单表 CRU
 
 ## 查询规则
 
-- 单表查询优先返回 `LambdaQueryWrapper`，新增 generator 风格代码优先用 `QueryBuilder.lambda(Entity.class).build()`
+- 单表查询优先返回 `LambdaQueryWrapper`，新增代码优先用 `QueryBuilder.lambda(Entity.class).build()`
 - 项目公共链式查询可使用 `QueryBuilder.lambda(...)`、`BaseMapperPlus#lambda()`、`LambdaCrudChainWrapper`、`LambdaQueryCondition` 的 `IfPresent` / `IfText` / `IfNotEmpty` 风格
 - 日期范围默认从 `bo.getParams()` 中读取 begin/end
 - 分页优先返回 `PageResult<Vo>`
@@ -62,5 +62,5 @@ description: 标准后端 CRUD 专家。用于当前项目中的新增单表 CRU
 - CRUD 链路是否完整
 - BO / VO / Entity 是否职责分离
 - 导出、分页、删除前校验是否齐全
-- 是否只是 generator 裸产物，如果是要继续补齐项目约定
+- 是否补齐权限、校验、事务和缓存处理
 - 前端 `api/types` 和 Vue `index.vue` 或 React `index.tsx` 如需同步，接口路径、返回结构、日期范围参数要与后端一致

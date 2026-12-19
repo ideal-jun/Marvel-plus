@@ -102,7 +102,6 @@ public class SysClientService {
         return QueryBuilder.lambda(SysClient.class)
             .eqIfText(SysClient::getClientId, bo.getClientId())
             .eqIfText(SysClient::getClientKey, bo.getClientKey())
-            .eqIfText(SysClient::getClientSecret, bo.getClientSecret())
             .eqIfText(SysClient::getStatus, bo.getStatus())
             .orderByAsc(SysClient::getId)
             .build();
@@ -139,6 +138,9 @@ public class SysClientService {
     @CacheEvict(cacheNames = CacheNames.SYS_CLIENT, key = "#bo.clientId")
     public Boolean updateByBo(SysClientBo bo) {
         SysClient update = MapstructUtils.convert(bo, SysClient.class);
+        if (StringUtils.isBlank(update.getClientSecret())) {
+            update.setClientSecret(null);
+        }
         update.setGrantType(StringUtils.joinComma(bo.getGrantTypeList()));
         update.setAccessPath(resolveRuleValue(bo.getAccessPath(), bo.getAccessPathList(), this::normalizeAccessPath));
         update.setIpWhitelist(resolveRuleValue(bo.getIpWhitelist(), bo.getIpWhitelistList(), UnaryOperator.identity()));

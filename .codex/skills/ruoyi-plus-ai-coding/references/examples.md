@@ -6,12 +6,12 @@
 
 ```text
 使用 $ruoyi-plus-ai-coding 在 system 模块新增一个 client 管理的标准 CRUD。
-请参考 generator 模板和现有 system 模块写法，补齐 entity、bo、vo、mapper、service、controller。
+请参考 现有 system 模块写法，补齐 entity、bo、vo、mapper、service、controller。
 ```
 
 ### 期望执行方式
 
-- 先读 generator 的 `domain/bo/vo/service/serviceImpl/controller` 模板。
+- 先读 SysClientController、SysClientService 和 SysClientMapper。
 - 再读 `system` 模块里最接近的现有管理模块。
 - 先生成骨架，再补权限、日志、校验、导出等细节。
 
@@ -34,7 +34,7 @@
 ### 用户提问示例
 
 ```text
-使用 $ruoyi-plus-ai-coding 为 demo/demo 模块补充新增和修改时的唯一性校验，并补充删除前校验。
+使用 $ruoyi-plus-ai-coding 为 system/post 模块补充新增和修改时的唯一性校验，并补充删除前校验。
 ```
 
 ### 期望执行方式
@@ -57,45 +57,6 @@
 - 判断需要 `BaseMapperPlus` 重写还是 MPJ 联表。
 - 保持权限注解和联表风格一致。
 
-## 案例 5：新增后端接口并同步前端骨架
+## 案例 5 同步修改前端
 
-### 用户提问示例
-
-```text
-使用 $ruoyi-plus-ai-coding 为 monitor/cache 新增一个导出接口，并同步补齐 Vue 或 React 前端 api/types 调用骨架。
-```
-
-### 期望执行方式
-
-- 先补后端 `controller/service`。
-- 再根据后端路由和目标前端类型补 `src/api` 或 generator 风格的前端骨架。
-- 保证导出接口路径和前端下载调用一致。
-
-## 案例 6：推荐的高质量任务描述
-
-下面这种描述最容易得到稳定结果：
-
-```text
-使用 $ruoyi-plus-ai-coding 在 workflow 模块新增一个标准列表管理功能：
-1. 需要分页、导出、详情、增删改
-2. 查询包含状态和创建时间范围
-3. 保持现有 workflow 模块风格
-4. 参考 generator 模板生成基础骨架
-5. 删除前需要做业务校验
-```
-
-## 不推荐的任务描述
-
-下面这种描述太模糊，容易导致产物偏离项目：
-
-```text
-帮我加个后端接口
-```
-
-更好的写法至少要补充：
-
-- 模块名
-- 表或业务名
-- 是新增还是修改
-- 是否需要分页、导出、权限、数据范围、联表
-- 想参考哪个现有模块
+修改客户端或文件配置时，同时检查 SysClientController、SysOssConfigController 和前端 src/views/system/modules。确认新增必填、编辑留空保留原值、列表与导出不包含密钥。核对菜单权限和非管理员可见性。

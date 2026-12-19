@@ -583,36 +583,6 @@ public class SysUserService implements UserService {
     }
 
     /**
-     * 通过用户ID查询用户手机号
-     *
-     * @param userId 用户id
-     * @return 用户手机号
-     */
-    @Override
-    public String selectPhonenumberById(Long userId) {
-        SysUser sysUser = userMapper.lambda()
-            .select(SysUser::getPhoneNumber)
-            .eq(SysUser::getUserId, userId)
-            .one();
-        return ObjectUtils.notNullGetter(sysUser, SysUser::getPhoneNumber);
-    }
-
-    /**
-     * 通过用户ID查询用户邮箱
-     *
-     * @param userId 用户id
-     * @return 用户邮箱
-     */
-    @Override
-    public String selectEmailById(Long userId) {
-        SysUser sysUser = userMapper.lambda()
-            .select(SysUser::getEmail)
-            .eq(SysUser::getUserId, userId)
-            .one();
-        return ObjectUtils.notNullGetter(sysUser, SysUser::getEmail);
-    }
-
-    /**
      * 通过用户ID查询用户
      *
      * @param userId 用户id
@@ -673,37 +643,6 @@ public class SysUserService implements UserService {
     }
 
     /**
-     * 通过角色ID查询用户
-     *
-     * @param roleIds 角色ids
-     * @return 用户
-     */
-    @Override
-    public List<UserDTO> selectUsersByRoleIds(Collection<Long> roleIds) {
-        List<Long> userIds = this.selectUserIdsByRoleIds(roleIds);
-        return this.selectListByIds(userIds);
-    }
-
-    /**
-     * 通过部门ID查询用户
-     *
-     * @param deptIds 部门ids
-     * @return 用户
-     */
-    @Override
-    public List<UserDTO> selectUsersByDeptIds(Collection<Long> deptIds) {
-        if (CollUtil.isEmpty(deptIds)) {
-            return List.of();
-        }
-        List<SysUser> list = userMapper.lambda()
-            .select(SysUser::getUserId, SysUser::getUserName, SysUser::getNickName, SysUser::getEmail, SysUser::getPhoneNumber)
-            .eq(SysUser::getStatus, SystemConstants.NORMAL)
-            .in(SysUser::getDeptId, deptIds)
-            .list();
-        return BeanUtil.copyToList(list, UserDTO.class);
-    }
-
-    /**
      * 通过部门ID查询用户ID
      *
      * @param deptIds 部门ids
@@ -720,18 +659,6 @@ public class SysUserService implements UserService {
             .in(SysUser::getDeptId, deptIds)
             .list();
         return StreamUtils.toList(list, SysUser::getUserId);
-    }
-
-    /**
-     * 通过岗位ID查询用户
-     *
-     * @param postIds 岗位ids
-     * @return 用户
-     */
-    @Override
-    public List<UserDTO> selectUsersByPostIds(Collection<Long> postIds) {
-        List<Long> userIds = this.selectUserIdsByPostIds(postIds);
-        return this.selectListByIds(userIds);
     }
 
     /**

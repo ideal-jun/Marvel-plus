@@ -35,16 +35,6 @@ public class SysOssConfigVo implements Serializable {
     private String configKey;
 
     /**
-     * accessKey
-     */
-    private String accessKey;
-
-    /**
-     * 秘钥
-     */
-    private String secretKey;
-
-    /**
      * 桶名称
      */
     private String bucketName;

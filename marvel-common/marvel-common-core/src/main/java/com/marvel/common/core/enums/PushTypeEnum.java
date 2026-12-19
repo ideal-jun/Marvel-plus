@@ -23,11 +23,6 @@ public enum PushTypeEnum {
     NOTICE("notice"),
 
     /**
-     * 大模型消息
-     */
-    LLM("llm"),
-
-    /**
      * 自定义消息
      */
     CUSTOM("custom");

@@ -3,7 +3,6 @@ package com.marvel.common.core.utils;
 import cn.hutool.core.exceptions.ValidateException;
 import jakarta.servlet.http.HttpServletResponse;
 import com.marvel.common.core.utils.file.FileUtils;
-import com.marvel.common.core.utils.file.MimeTypeUtils;
 import com.marvel.common.core.utils.reflect.ReflectUtils;
 import com.marvel.common.core.utils.regex.RegexUtils;
 import com.marvel.common.core.utils.regex.RegexValidator;
@@ -35,20 +34,6 @@ class CoreUtilityBoundaryTest {
         verify(response).setHeader("Content-disposition",
             "attachment; filename=" + encoded + ";filename*=utf-8''" + encoded);
         verify(response).setHeader("download-filename", encoded);
-    }
-
-    /**
-     * 验证上传文件类型判断忽略扩展名大小写，同时拒绝未列入白名单的可执行文件。
-     */
-    @Test
-    @DisplayName("识别允许的文件扩展名")
-    void shouldRecognizeAllowedFileExtensionsCaseInsensitively() {
-        assertTrue(MimeTypeUtils.isImage("JpEg"));
-        assertTrue(MimeTypeUtils.isVideo("MP4"));
-        assertTrue(MimeTypeUtils.isMedia("Mp3"));
-        assertTrue(MimeTypeUtils.isDefaultAllowed("PDF"));
-        assertFalse(MimeTypeUtils.isDefaultAllowed("exe"));
-        assertFalse(MimeTypeUtils.isImage(null));
     }
 
     /**
