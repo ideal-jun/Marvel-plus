@@ -1,0 +1,17 @@
+--- # 统一消息推送配置
+message:
+  enabled: true
+  # 统一访问路径
+  path: /resource/message
+  # SSE 连接超时时间，单位毫秒
+  sse-timeout: 86400000
+  # 本地连接心跳检测间隔，单位秒
+  heartbeat-interval: 60
+
+# 业务短信默认关闭，启用前需配置 SMS4J 供应商和已审核模板。
+resource:
+  sms:
+    enabled: false
+    config-id: config1
+    template-id:
+    message-param: message

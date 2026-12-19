@@ -1,0 +1,4 @@
+com.marvel.common.web.config.CaptchaConfig
+com.marvel.common.web.config.FilterConfig
+com.marvel.common.web.config.I18nConfig
+com.marvel.common.web.config.ResourcesConfig

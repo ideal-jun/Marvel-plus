@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <parent>
+        <groupId>com.marvel</groupId>
+        <artifactId>marvel-modules</artifactId>
+        <version>${revision}</version>
+    </parent>
+    <modelVersion>4.0.0</modelVersion>
+
+    <artifactId>marvel-resource</artifactId>
+
+    <description>资源管理、站内消息、邮件和短信</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.marvel</groupId>
+            <artifactId>marvel-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.marvel</groupId>
+            <artifactId>marvel-common-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.marvel</groupId>
+            <artifactId>marvel-common-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.marvel</groupId>
+            <artifactId>marvel-common-doc</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.marvel</groupId>
+            <artifactId>marvel-common-mybatis</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.marvel</groupId>
+            <artifactId>marvel-common-log</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.marvel</groupId>
+            <artifactId>marvel-common-security</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.marvel</groupId>
+            <artifactId>marvel-common-translation</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.marvel</groupId>
+            <artifactId>marvel-common-oss</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.marvel</groupId>
+            <artifactId>marvel-common-mail</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.marvel</groupId>
+            <artifactId>marvel-common-sms</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.marvel</groupId>
+            <artifactId>marvel-common-excel</artifactId>
+        </dependency>
+    </dependencies>
+</project>

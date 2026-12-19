@@ -1,0 +1,2 @@
+com.marvel.common.security.handler.AllUrlHandler
+com.marvel.common.security.config.SecurityConfig

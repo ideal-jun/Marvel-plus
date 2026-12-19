@@ -1,0 +1,3 @@
+com.marvel.common.encrypt.config.EncryptorAutoConfiguration
+com.marvel.common.encrypt.config.ApiDecryptAutoConfiguration
+

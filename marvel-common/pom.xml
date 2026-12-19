@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <parent>
+        <artifactId>marvel-plus</artifactId>
+        <groupId>com.marvel</groupId>
+        <version>${revision}</version>
+    </parent>
+    <modelVersion>4.0.0</modelVersion>
+    <artifactId>marvel-common</artifactId>
+    <packaging>pom</packaging>
+
+    <description>
+        common 通用模块
+    </description>
+
+    <modules>
+        <module>marvel-common-bom</module>
+        <module>marvel-common-core</module>
+        <module>marvel-common-doc</module>
+        <module>marvel-common-excel</module>
+        <module>marvel-common-log</module>
+        <module>marvel-common-mail</module>
+        <module>marvel-common-mybatis</module>
+        <module>marvel-common-oss</module>
+        <module>marvel-common-redis</module>
+        <module>marvel-common-satoken</module>
+        <module>marvel-common-security</module>
+        <module>marvel-common-sms</module>
+        <module>marvel-common-web</module>
+        <module>marvel-common-translation</module>
+        <module>marvel-common-sensitive</module>
+        <module>marvel-common-json</module>
+        <module>marvel-common-encrypt</module>
+        <module>marvel-common-liteflow</module>
+    </modules>
+
+</project>

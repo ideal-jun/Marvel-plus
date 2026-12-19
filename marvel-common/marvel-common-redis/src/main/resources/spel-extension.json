@@ -1,0 +1,7 @@
+{
+  "com.marvel.common.ratelimiter.annotation.RateLimiter@key": {
+    "method": {
+      "parameters": true
+    }
+  }
+}
