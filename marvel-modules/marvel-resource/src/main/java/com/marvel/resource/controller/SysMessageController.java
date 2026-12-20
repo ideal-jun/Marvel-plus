@@ -40,8 +40,9 @@ public class SysMessageController extends BaseController {
 
     @GetMapping("/inbox")
     public R<PageResult<SysMessageVo>> inbox(@RequestParam(defaultValue = "all") String filter,
+                                              @RequestParam(required = false) String category,
                                               @RequestParam(defaultValue = "1") int page) {
-        return R.ok(messageService.inbox(LoginHelper.getUserId(), filter, page));
+        return R.ok(messageService.inbox(LoginHelper.getUserId(), category, filter, page));
     }
 
     @GetMapping("/unread")
@@ -60,9 +61,9 @@ public class SysMessageController extends BaseController {
         return R.ok();
     }
 
-    @PutMapping("/read-all")
-    public R<Void> readAll() {
-        messageService.readAll(LoginHelper.getUserId());
+    @PutMapping({"/read-all", "/read-all/{category}"})
+    public R<Void> readAll(@PathVariable(required = false) String category) {
+        messageService.readAll(LoginHelper.getUserId(), category);
         return R.ok();
     }
 }

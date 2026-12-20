@@ -60,6 +60,15 @@ class SysMessageServiceTest {
     }
 
     @Test
+    void invalidCategoryNeverMarksAllMessages() {
+        for (String category : List.of("", "all", "unknown")) {
+            assertThrows(ServiceException.class, () -> service.readAll(1L, category));
+            assertThrows(ServiceException.class, () -> service.inbox(1L, category, "unread", 1));
+        }
+        verifyNoInteractions(mapper);
+    }
+
+    @Test
     void emptyRecipientsDoNotBroadcast() {
         service.publishMessage(List.of(), payload);
         verifyNoInteractions(mapper, sse);

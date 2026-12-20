@@ -18,9 +18,9 @@ public interface SysMessageService extends MessageApi {
      */
     SysMessageBoxVo queryMessageBox(Long userId);
 
-    PageResult<SysMessageVo> inbox(Long userId, String filter, int page);
+    PageResult<SysMessageVo> inbox(Long userId, String category, String filter, int page);
     long unread(Long userId);
     Map<String, Long> unreadByCategory(Long userId);
     void mark(Long userId, Long messageId, boolean hide);
-    void readAll(Long userId);
+    void readAll(Long userId, String category);
 }

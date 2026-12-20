@@ -138,7 +138,7 @@ public class SysMessageServiceImpl implements SysMessageService {
      * @return 消息VO列表
      */
     private List<SysMessageVo> selectMessageList(String category, Long userId) {
-        return List.copyOf(inbox(userId, category, 1, BOX_LIMIT).getRows());
+        return List.copyOf(inbox(userId, category, "all", 1, BOX_LIMIT).getRows());
     }
 
     private static final String STATE = "select 1 from sys_message_state s "
@@ -152,18 +152,29 @@ public class SysMessageServiceImpl implements SysMessageService {
             .notExists(STATE + " and s.hidden=1", userId);
     }
 
-    @Override
-    public PageResult<SysMessageVo> inbox(Long userId, String filter, int page) {
-        return inbox(userId, filter, Math.max(1, page), 10);
+    private LambdaQueryWrapper<SysMessage> visible(Long userId, String category) {
+        if (category != null && !StringUtils.equalsAny(category, CATEGORY_SYSTEM, CATEGORY_NOTICE, CATEGORY_WORKFLOW)) {
+            throw new ServiceException("消息分类无效");
+        }
+        return visible(userId).eq(category != null, SysMessage::getCategory, category);
     }
 
-    private PageResult<SysMessageVo> inbox(Long userId, String filter, int page, int size) {
-        var query = visible(userId);
+    @Override
+    public PageResult<SysMessageVo> inbox(Long userId, String category, String filter, int page) {
+        // 兼容旧客户端直接用 filter 指定分类。
+        if (category == null && StringUtils.equalsAny(filter, CATEGORY_SYSTEM, CATEGORY_NOTICE, CATEGORY_WORKFLOW)) {
+            return inbox(userId, filter, "all", Math.max(1, page), 10);
+        }
+        return inbox(userId, category, filter, Math.max(1, page), 10);
+    }
+
+    private PageResult<SysMessageVo> inbox(Long userId, String category, String filter, int page, int size) {
+        var query = visible(userId, category);
         switch (filter) {
             case "unread" -> query.notExists(STATE, userId);
             case "read" -> query.exists(STATE, userId);
             case "all" -> { }
-            default -> query.eq(SysMessage::getCategory, filter);
+            default -> throw new ServiceException("消息阅读状态无效");
         }
         var result = messageMapper.selectPage(new Page<SysMessage>(page, size, size != BOX_LIMIT),
             query.orderByDesc(SysMessage::getCreateTime, SysMessage::getMessageId));
@@ -213,10 +224,10 @@ public class SysMessageServiceImpl implements SysMessageService {
     }
 
     @Override
-    public void readAll(Long userId) {
+    public void readAll(Long userId, String category) {
         Long cursor = null;
         while (true) {
-            var query = visible(userId).select(SysMessage::getMessageId).notExists(STATE, userId)
+            var query = visible(userId, category).select(SysMessage::getMessageId).notExists(STATE, userId)
                 .lt(cursor != null, SysMessage::getMessageId, cursor).orderByDesc(SysMessage::getMessageId);
             var rows = messageMapper.selectPage(new Page<SysMessage>(1, 100, false), query).getRecords();
             if (rows.isEmpty()) {
