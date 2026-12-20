@@ -8,15 +8,6 @@ import jakarta.servlet.ServletRequest;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
-import lombok.AccessLevel;
-import lombok.NoArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.MediaType;
-import org.springframework.util.LinkedCaseInsensitiveMap;
-import org.springframework.web.context.request.RequestAttributes;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
-
 import java.io.IOException;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
@@ -25,6 +16,14 @@ import java.util.Collections;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.Map;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.MediaType;
+import org.springframework.util.LinkedCaseInsensitiveMap;
+import org.springframework.web.context.request.RequestAttributes;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 /**
  * 客户端工具类，提供获取请求参数、响应处理、头部信息等常用操作
@@ -304,4 +303,10 @@ public class ServletUtils extends JakartaServletUtil {
         return URLDecoder.decode(str, StandardCharsets.UTF_8);
     }
 
+
+    /** 设备下线路径末段包含令牌，日志中只保留模板。 */
+    public static String logPath(HttpServletRequest request) {
+        String path = request.getRequestURI();
+        return path == null ? "" : path.replaceFirst("(/monitor/online/(?:myself/)?)[^/]+$", "$1{device}");
+    }
 }

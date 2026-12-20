@@ -4,11 +4,12 @@ import cn.dev33.satoken.exception.NotLoginException;
 import cn.dev33.satoken.exception.NotPermissionException;
 import cn.dev33.satoken.exception.NotRoleException;
 import cn.hutool.http.HttpStatus;
+import com.marvel.common.core.domain.R;
+import com.marvel.common.core.utils.ServletUtils;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
-import com.marvel.common.core.domain.R;
-import org.springframework.http.ResponseEntity;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -33,7 +34,7 @@ public class SaTokenExceptionHandler {
      */
     @ExceptionHandler({NotPermissionException.class, NotRoleException.class})
     public R<Void> handleNotAccessException(RuntimeException e, HttpServletRequest request) {
-        String requestURI = request.getRequestURI();
+        String requestURI = ServletUtils.logPath(request);
         String reason = e instanceof NotRoleException ? "角色权限校验失败" : "权限码校验失败";
         log.error("请求地址'{}',{}'{}'", requestURI, reason, e.getMessage());
         return R.fail(HttpStatus.HTTP_FORBIDDEN, "没有访问权限，请联系管理员授权");
@@ -48,7 +49,7 @@ public class SaTokenExceptionHandler {
      */
     @ExceptionHandler(NotLoginException.class)
     public ResponseEntity<?> handleNotLoginException(NotLoginException e, HttpServletRequest request) {
-        String requestURI = request.getRequestURI();
+        String requestURI = ServletUtils.logPath(request);
         log.warn("请求地址'{}',认证失败,类型'{}'", requestURI, e.getType());
         if (request.getServletPath().equals(messagePath)) {
             return ResponseEntity.status(HttpStatus.HTTP_UNAUTHORIZED).build();

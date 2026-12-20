@@ -10,12 +10,12 @@ import com.marvel.auth.service.impl.LoginServiceImpl;
 import com.marvel.auth.service.impl.SessionServiceImpl;
 import com.marvel.common.core.constant.SystemConstants;
 import com.marvel.common.core.exception.user.UserException;
+import com.marvel.common.security.model.LoginUser;
+import com.marvel.common.security.utils.LoginHelper;
 import com.marvel.system.api.AccountApi;
 import com.marvel.system.api.dto.AccountDTO;
-import org.junit.jupiter.api.Test;
-
 import java.util.List;
-
+import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -66,6 +66,26 @@ class AuthenticationTest {
             sessions.forceLogout("selected");
             tokens.verify(() -> StpUtil.kickoutByTokenValue("selected"));
             tokens.verifyNoMoreInteractions();
+        }
+    }
+
+    @Test
+    void revocationOnlyTargetsOlderSessionsOfTheChangedAccount() {
+        var old = new LoginUser();
+        old.setUserId(42L);
+        old.setLoginTime(100L);
+        var fresh = new LoginUser();
+        fresh.setUserId(42L);
+        fresh.setLoginTime(102L);
+        try (var tokens = mockStatic(StpUtil.class);
+             var users = mockStatic(LoginHelper.class)) {
+            tokens.when(() -> StpUtil.getTokenValueListByLoginId("sys_user-42"))
+                .thenReturn(List.of("old", "fresh"));
+            users.when(() -> LoginHelper.getLoginUser("old")).thenReturn(old);
+            users.when(() -> LoginHelper.getLoginUser("fresh")).thenReturn(fresh);
+            new SessionServiceImpl().logoutByUsers(List.of(42L), 101L);
+            tokens.verify(() -> StpUtil.logoutByTokenValue("old"));
+            tokens.verify(() -> StpUtil.logoutByTokenValue("fresh"), never());
         }
     }
 }

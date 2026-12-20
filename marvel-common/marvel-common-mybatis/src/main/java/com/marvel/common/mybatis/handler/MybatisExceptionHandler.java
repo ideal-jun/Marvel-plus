@@ -3,9 +3,10 @@ package com.marvel.common.mybatis.handler;
 import cn.dev33.satoken.exception.NotLoginException;
 import cn.hutool.http.HttpStatus;
 import com.baomidou.dynamic.datasource.exception.CannotFindDataSourceException;
+import com.marvel.common.core.domain.R;
+import com.marvel.common.core.utils.ServletUtils;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
-import com.marvel.common.core.domain.R;
 import org.mybatis.spring.MyBatisSystemException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -29,8 +30,8 @@ public class MybatisExceptionHandler {
      */
     @ExceptionHandler(DuplicateKeyException.class)
     public R<Void> handleDuplicateKeyException(DuplicateKeyException e, HttpServletRequest request) {
-        String requestURI = request.getRequestURI();
-        log.error("请求地址'{}',数据库中已存在记录'{}'", requestURI, e.getMessage());
+        String requestURI = ServletUtils.logPath(request);
+        log.error("请求地址'{}',数据库中已存在记录", requestURI);
         return R.fail(HttpStatus.HTTP_CONFLICT, "数据库中已存在该记录，请联系管理员确认");
     }
 
@@ -43,7 +44,7 @@ public class MybatisExceptionHandler {
      */
     @ExceptionHandler(MyBatisSystemException.class)
     public R<Void> handleCannotFindDataSourceException(MyBatisSystemException e, HttpServletRequest request) {
-        String requestURI = request.getRequestURI();
+        String requestURI = ServletUtils.logPath(request);
         Throwable root = getRootCause(e);
         if (root instanceof NotLoginException) {
             log.error("请求地址'{}',认证失败'{}',无法访问系统资源", requestURI, root.getMessage());
@@ -53,8 +54,8 @@ public class MybatisExceptionHandler {
             log.error("请求地址'{}', 未找到数据源", requestURI);
             return R.fail(HttpStatus.HTTP_INTERNAL_ERROR, "未找到数据源，请联系管理员确认");
         }
-        log.error("请求地址'{}', Mybatis系统异常", requestURI, e);
-        return R.fail(HttpStatus.HTTP_INTERNAL_ERROR, e.getMessage());
+        log.error("请求地址'{}', Mybatis系统异常，类型 {}", requestURI, root.getClass().getSimpleName());
+        return R.fail(HttpStatus.HTTP_INTERNAL_ERROR, "数据库操作失败，请联系管理员");
     }
 
     /**

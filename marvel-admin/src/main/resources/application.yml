@@ -195,3 +195,15 @@ liteflow:
   rule-source: classpath:liteflow/*.el.xml
   # 开启虚拟线程
   enable-virtual-thread: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+  health:
+    mail:
+      enabled: false

@@ -21,16 +21,18 @@ import com.marvel.resource.domain.bo.SysOssConfigBo;
 import com.marvel.resource.domain.vo.SysOssConfigVo;
 import com.marvel.resource.event.OssConfigChangeEvent;
 import com.marvel.resource.infrastructure.oss.constant.OssConstant;
+import com.marvel.resource.infrastructure.oss.factory.OssFactory;
 import com.marvel.resource.mapper.SysOssConfigMapper;
 import com.marvel.resource.service.SysOssConfigService;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.Collection;
-import java.util.List;
 
 /**
  * 对象存储配置Service业务层处理
@@ -49,12 +51,18 @@ public class SysOssConfigServiceImpl implements SysOssConfigService {
     private final SysOssConfigMapper ossConfigMapper;
 
     @Override
+    @Lock4j(name = "oss:config", keys = "'write'")
+    @Scheduled(initialDelay = 60000, fixedDelay = 60000)
     public void init() {
         try {
             List<SysOssConfig> list = ossConfigMapper.selectList();
-            if (CollUtil.isEmpty(list)) {
-                log.warn("OSS配置初始化未查询到配置数据");
-                return;
+            // 只清理已从配置表移除的键。保留其他配置，避免刷新时出现空窗。
+            var cached = RedisUtils.getClient().<String, String>getMap(CacheNames.SYS_OSS_CONFIG);
+            var stale = new HashSet<>(cached.readAllKeySet());
+            list.forEach(config -> stale.remove(config.getConfigKey()));
+            for (String key : stale) {
+                CacheUtils.evict(CacheNames.SYS_OSS_CONFIG, key);
+                OssFactory.remove(key);
             }
 
             boolean hasDefaultConfig = false;
@@ -62,15 +70,19 @@ public class SysOssConfigServiceImpl implements SysOssConfigService {
             for (SysOssConfig config : list) {
                 String configKey = config.getConfigKey();
                 if (SystemConstants.YES.equals(config.getStatus())) {
-                    RedisUtils.setCacheObject(OssConstant.DEFAULT_CONFIG_KEY, configKey);
+                    if (!configKey.equals(RedisUtils.getCacheObject(OssConstant.DEFAULT_CONFIG_KEY))) {
+                        RedisUtils.setCacheObject(OssConstant.DEFAULT_CONFIG_KEY, configKey);
+                    }
                     hasDefaultConfig = true;
                 }
-                CacheUtils.put(CacheNames.SYS_OSS_CONFIG, configKey, JsonUtils.toJsonString(config));
+                String json = JsonUtils.toJsonString(config);
+                if (!json.equals(cached.get(configKey))) {
+                    CacheUtils.put(CacheNames.SYS_OSS_CONFIG, configKey, json);
+                    OssFactory.remove(configKey);
+                }
             }
             if (!hasDefaultConfig) {
-                log.warn("OSS配置初始化未找到启用的默认配置");
-            } else {
-                log.info("初始化OSS配置成功");
+                RedisUtils.deleteObject(OssConstant.DEFAULT_CONFIG_KEY);
             }
         } catch (RuntimeException e) {
             log.error("OSS配置初始化失败", e);

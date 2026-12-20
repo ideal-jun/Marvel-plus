@@ -75,6 +75,7 @@ public class ResourcesConfig implements WebMvcConfigurer {
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowCredentials(corsProperties.getAllowCredentials());
         config.setAllowedOriginPatterns(corsProperties.getAllowedOriginPatterns());
+        config.addExposedHeader("X-Trace-Id");
         config.setAllowedHeaders(corsProperties.getAllowedHeaders());
         config.setAllowedMethods(corsProperties.getAllowedMethods());
         config.setMaxAge(corsProperties.getMaxAge());

@@ -5,11 +5,15 @@ import com.marvel.common.core.exception.ServiceException;
 import com.marvel.common.security.utils.LoginHelper;
 import com.marvel.resource.domain.bo.SysOssConfigBo;
 import com.marvel.resource.event.OssConfigChangeEvent;
+import com.marvel.resource.mapper.AsyncTaskMapper;
+import com.marvel.resource.service.AsyncTaskService;
 import com.marvel.resource.service.SysOssConfigService;
+import com.marvel.resource.service.impl.AsyncTaskServiceImpl;
 import com.marvel.system.api.event.OnlineUserCleanEvent;
 import com.marvel.system.domain.bo.SysNoticeBo;
 import com.marvel.system.domain.bo.SysRoleBo;
 import com.marvel.system.service.*;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -18,9 +22,8 @@ import org.springframework.test.context.event.ApplicationEvents;
 import org.springframework.test.context.event.RecordApplicationEvents;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
-
-import java.util.List;
-
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mockStatic;
 
@@ -117,5 +120,35 @@ class TransactionIntegrationTest {
         assertEquals(4, jdbc.queryForObject("select count(*) from sys_menu", Integer.class));
         menus.deleteMenuById(List.of(12L, 13L));
         assertEquals(2, jdbc.queryForObject("select count(*) from sys_menu", Integer.class));
+    }
+
+    @Test
+    void queueSharesRollbackAndClaimsEachAttemptOnce(@Autowired org.mybatis.spring.SqlSessionTemplate sql,
+            @Autowired PlatformTransactionManager manager) {
+        var tasks = new AsyncTaskServiceImpl(
+            sql.getMapper(AsyncTaskMapper.class));
+        var payload = new AsyncTaskService.Payload("store", null, "object");
+        new TransactionTemplate(manager).executeWithoutResult(status -> {
+            tasks.enqueue("OSS_DELETE", "1", payload);
+            status.setRollbackOnly();
+        });
+        assertTrue(tasks.candidates().isEmpty());
+        tasks.enqueue("OSS_DELETE", "1", payload);
+        var first = tasks.candidates().getFirst();
+        var duplicate = tasks.candidates().getFirst();
+        assertTrue(tasks.claim(first));
+        assertFalse(tasks.claim(duplicate));
+        tasks.finish(first, "Timeout");
+        assertTrue(tasks.candidates().isEmpty());
+        jdbc.update("update sys_async_task set next_retry_time=0,retry_count=4");
+        var last = tasks.candidates().getFirst();
+        assertTrue(tasks.claim(last));
+        tasks.finish(last, "Timeout");
+        tasks.retry(last.getTaskId());
+        var manual = tasks.candidates().getFirst();
+        assertTrue(tasks.claim(manual));
+        tasks.finish(manual, null);
+        assertNull(jdbc.queryForObject("select payload from sys_async_task", String.class));
+        assertEquals(1, tasks.clean(Long.MAX_VALUE));
     }
 }

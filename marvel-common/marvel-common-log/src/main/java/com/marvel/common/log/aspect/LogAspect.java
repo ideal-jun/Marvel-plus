@@ -3,14 +3,6 @@ package com.marvel.common.log.aspect;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.ObjectUtil;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.time.StopWatch;
-import org.aspectj.lang.JoinPoint;
-import org.aspectj.lang.ProceedingJoinPoint;
-import org.aspectj.lang.annotation.Around;
-import org.aspectj.lang.annotation.Aspect;
 import com.marvel.common.core.constant.SystemConstants;
 import com.marvel.common.core.utils.ServletUtils;
 import com.marvel.common.core.utils.SpringUtils;
@@ -19,15 +11,22 @@ import com.marvel.common.json.utils.JsonUtils;
 import com.marvel.common.log.annotation.Log;
 import com.marvel.common.log.enums.BusinessStatus;
 import com.marvel.common.log.event.OperLogEvent;
-import com.marvel.common.security.utils.LoginHelper;
 import com.marvel.common.security.model.LoginUser;
+import com.marvel.common.security.utils.LoginHelper;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.lang.reflect.Array;
+import java.util.*;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.time.StopWatch;
+import org.aspectj.lang.JoinPoint;
+import org.aspectj.lang.ProceedingJoinPoint;
+import org.aspectj.lang.annotation.Around;
+import org.aspectj.lang.annotation.Aspect;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.http.HttpMethod;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.multipart.MultipartFile;
-
-import java.lang.reflect.Array;
-import java.util.*;
 
 /**
  * 操作日志记录处理
@@ -94,7 +93,7 @@ public class LogAspect {
             // 请求的地址
             String ip = ServletUtils.getClientIP();
             operLog.setOperIp(ip);
-            operLog.setOperUrl(limit(request.getRequestURI(), MAX_URL_LENGTH));
+            operLog.setOperUrl(limit(ServletUtils.logPath(request), MAX_URL_LENGTH));
             LoginUser loginUser = LoginHelper.getLoginUser();
             if (ObjectUtil.isNotNull(loginUser)) {
                 operLog.setOperName(loginUser.getUsername());
@@ -108,7 +107,7 @@ public class LogAspect {
 
             if (e != null) {
                 operLog.setStatus(BusinessStatus.FAIL.ordinal());
-                operLog.setErrorMsg(limit(e.getMessage(), MAX_CONTENT_LENGTH));
+                operLog.setErrorMsg(e.getClass().getSimpleName());
             }
             // 设置方法名称
             String className = joinPoint.getTarget().getClass().getName();

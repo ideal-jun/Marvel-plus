@@ -25,14 +25,13 @@ import com.marvel.system.api.AccountApi;
 import com.marvel.system.api.dto.AccountDTO;
 import com.marvel.system.api.dto.AccountPermissionDTO;
 import jakarta.servlet.http.HttpServletRequest;
+import java.time.Duration;
+import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
-
-import java.time.Duration;
-import java.util.function.Supplier;
 
 /**
  * 登录校验方法
@@ -156,10 +155,12 @@ public class LoginServiceImpl implements LoginService {
             recordLoginInfo(username, Constants.LOGIN_FAIL, MessageUtils.message(key));
             throw ex;
         }
+        long started = System.currentTimeMillis();
         AccountDTO user = loadUserByUsername(username);
         checkLogin(username, () -> !BCrypt.checkpw(password, user.passwordHash()));
         // 此处可根据登录用户的数据不同 自行创建 loginUser
         LoginUser loginUser = buildLoginUser(user);
+        loginUser.setLoginTime(started);
         SaLoginParameter model = new SaLoginParameter();
         model.setDeviceType("pc");
         // 生成token

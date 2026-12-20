@@ -14,7 +14,7 @@ import com.marvel.common.core.utils.file.FileUtils;
 import com.marvel.common.json.utils.JsonUtils;
 import com.marvel.common.mybatis.core.page.PageQuery;
 import com.marvel.common.mybatis.core.query.QueryBuilder;
-import com.marvel.common.mybatis.utils.TransactionUtils;
+import com.marvel.resource.service.AsyncTaskService;
 import com.marvel.common.redis.utils.CacheUtils;
 import com.marvel.resource.api.dto.OssDTO;
 import com.marvel.resource.domain.SysOss;
@@ -60,6 +60,7 @@ import java.util.function.Supplier;
 public class SysOssServiceImpl implements SysOssService {
 
     private final SysOssMapper ossMapper;
+    private final AsyncTaskService tasks;
 
     @Override
     public PageResult<SysOssVo> queryPageList(SysOssBo bo, PageQuery pageQuery) {
@@ -269,7 +270,8 @@ public class SysOssServiceImpl implements SysOssService {
         }
         for (SysOss file : list) {
             CacheUtils.evict(CacheNames.SYS_OSS, file.getOssId());
-            TransactionUtils.afterCommit(() -> OssFactory.instance(file.getService()).delete(file.getFileName()));
+            tasks.enqueue("OSS_DELETE", file.getOssId().toString(),
+                new AsyncTaskService.Payload(file.getService(), null, file.getFileName()));
         }
         return true;
     }

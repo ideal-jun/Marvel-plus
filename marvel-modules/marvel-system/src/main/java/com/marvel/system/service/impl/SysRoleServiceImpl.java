@@ -434,7 +434,11 @@ public class SysRoleServiceImpl implements SysRoleService {
         if (rows < 1) {
             throw new ServiceException("修改角色失败，请联系管理员");
         }
-        events.publishEvent(OnlineUserCleanEvent.byRole(roleId));
+        List<Long> affected = userRoleMapper.lambda()
+            .select(SysUserRole::getUserId)
+            .eq(SysUserRole::getRoleId, roleId)
+            .list().stream().map(SysUserRole::getUserId).distinct().toList();
+        events.publishEvent(OnlineUserCleanEvent.byUsers(affected));
         return rows;
     }
 }

@@ -37,7 +37,7 @@ class WorkflowNotificationTest {
     }
 
     @Test
-    void rollbackSuppressesExternalDeliveryButInboxUsesCallerTransaction() throws Exception {
+    void queuesDeliveryInsideCallerTransaction() throws Exception {
         DataSource source = mock(DataSource.class);
         when(source.getConnection()).thenReturn(mock(Connection.class));
         TransactionTemplate tx = new TransactionTemplate(new DataSourceTransactionManager(source));
@@ -55,11 +55,7 @@ class WorkflowNotificationTest {
             verify(inbox).publishMessage(eq(List.of(1L)), any());
             status.setRollbackOnly();
         });
-        verifyNoInteractions(mail, sms);
-        tx.executeWithoutResult(status -> {
-            send.run();
-            verifyNoInteractions(mail, sms);
-        });
+        // 资源契约在业务事务内入队，资源模块负责事务回滚与提交后投递。
         verify(mail).send(Set.of("test@example.invalid"), "subject", "text");
         verify(sms).send(Set.of("test"), "text");
     }

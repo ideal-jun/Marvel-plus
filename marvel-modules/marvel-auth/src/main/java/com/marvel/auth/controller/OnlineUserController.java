@@ -43,7 +43,7 @@ public class OnlineUserController {
      * @return 操作结果
      */
     @SaCheckPermission("monitor:online:forceLogout")
-    @Log(title = "在线用户", businessType = BusinessType.FORCE)
+    @Log(title = "在线用户", businessType = BusinessType.FORCE, isSaveRequestData = false)
     @RepeatSubmit()
     @DeleteMapping("/{tokenId}")
     public R<Void> forceLogout(@PathVariable String tokenId) {
@@ -67,7 +67,7 @@ public class OnlineUserController {
      * @param tokenId token值
      * @return 操作结果
      */
-    @Log(title = "在线设备", businessType = BusinessType.FORCE)
+    @Log(title = "在线设备", businessType = BusinessType.FORCE, isSaveRequestData = false)
     @RepeatSubmit()
     @DeleteMapping("/myself/{tokenId}")
     public R<Void> remove(@PathVariable("tokenId") String tokenId) {

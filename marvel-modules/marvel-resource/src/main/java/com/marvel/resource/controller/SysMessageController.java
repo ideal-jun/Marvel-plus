@@ -1,13 +1,18 @@
 package com.marvel.resource.controller;
 
-import lombok.RequiredArgsConstructor;
+import com.marvel.common.core.domain.PageResult;
 import com.marvel.common.core.domain.R;
 import com.marvel.common.security.utils.LoginHelper;
 import com.marvel.common.web.core.BaseController;
 import com.marvel.resource.domain.vo.SysMessageBoxVo;
+import com.marvel.resource.domain.vo.SysMessageVo;
 import com.marvel.resource.service.SysMessageService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -30,5 +35,28 @@ public class SysMessageController extends BaseController {
     @GetMapping("/box")
     public R<SysMessageBoxVo> getBox() {
         return R.ok(messageService.queryMessageBox(LoginHelper.getUserId()));
+    }
+
+    @GetMapping("/inbox")
+    public R<PageResult<SysMessageVo>> inbox(@RequestParam(defaultValue = "all") String filter,
+                                              @RequestParam(defaultValue = "1") int page) {
+        return R.ok(messageService.inbox(LoginHelper.getUserId(), filter, page));
+    }
+
+    @GetMapping("/unread")
+    public R<Long> unread() {
+        return R.ok(messageService.unread(LoginHelper.getUserId()));
+    }
+
+    @PutMapping("/{id}/read")
+    public R<Void> mark(@PathVariable Long id, @RequestParam(defaultValue = "false") boolean hide) {
+        messageService.mark(LoginHelper.getUserId(), id, hide);
+        return R.ok();
+    }
+
+    @PutMapping("/read-all")
+    public R<Void> readAll() {
+        messageService.readAll(LoginHelper.getUserId());
+        return R.ok();
     }
 }

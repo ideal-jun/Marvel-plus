@@ -2,13 +2,17 @@ package com.marvel.resource.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.marvel.common.core.domain.PageResult;
 import com.marvel.common.core.enums.PushSourceEnum;
 import com.marvel.common.core.enums.PushTypeEnum;
 import com.marvel.common.core.exception.ServiceException;
 import com.marvel.common.core.utils.MapstructUtils;
 import com.marvel.common.core.utils.StringUtils;
 import com.marvel.common.json.utils.JsonUtils;
+import com.marvel.common.mybatis.helper.DataBaseHelper;
 import com.marvel.common.mybatis.utils.IdGeneratorUtil;
 import com.marvel.common.mybatis.utils.TransactionUtils;
 import com.marvel.resource.api.dto.PushPayloadDTO;
@@ -18,13 +22,13 @@ import com.marvel.resource.domain.vo.SysMessageVo;
 import com.marvel.resource.mapper.SysMessageMapper;
 import com.marvel.resource.service.SysMessageService;
 import com.marvel.resource.sse.SseEmitterSessionManager;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.stereotype.Service;
 
 /**
  * 消息记录服务实现
@@ -185,20 +189,81 @@ public class SysMessageServiceImpl implements SysMessageService {
      * @return 消息VO列表
      */
     private List<SysMessageVo> selectMessageList(String category, Long userId) {
-        List<SysMessage> list = messageMapper.lambda()
-            .eq(SysMessage::getCategory, category)
-            // 仅查询30天内消息
+        return List.copyOf(inbox(userId, category, 1, BOX_LIMIT).getRows());
+    }
+
+    private static final String STATE = "select 1 from sys_message_state s "
+        + "where s.message_id=sys_message.message_id and s.user_id={0}";
+
+    private LambdaQueryWrapper<SysMessage> visible(Long userId) {
+        return Wrappers.<SysMessage>lambdaQuery()
             .ge(SysMessage::getCreateTime, LocalDateTime.now().minusDays(BOX_DAYS))
-            // 全局消息 或 当前用户在接收人范围内
-            .and(wrapper ->
-                wrapper.eq(SysMessage::getSendUserIds, GLOBAL_USER_IDS)
-                    .or()
-                    .findInSet(userId, SysMessage::getSendUserIds)
-            )
-            .orderByDesc(SysMessage::getCreateTime, SysMessage::getMessageId)
-            // 分页查询（只查第一页，最多100条）
-            .list(new Page<>(1, BOX_LIMIT, false));
-        return list.stream().map(this::buildVo).toList();
+            .and(q -> q.eq(SysMessage::getSendUserIds, GLOBAL_USER_IDS).or()
+                .apply(DataBaseHelper.findInSet(userId, "send_user_ids")))
+            .notExists(STATE + " and s.hidden=1", userId);
+    }
+
+    @Override
+    public PageResult<SysMessageVo> inbox(Long userId, String filter, int page) {
+        return inbox(userId, filter, Math.max(1, page), 10);
+    }
+
+    private PageResult<SysMessageVo> inbox(Long userId, String filter, int page, int size) {
+        var query = visible(userId);
+        switch (filter) {
+            case "unread" -> query.notExists(STATE, userId);
+            case "read" -> query.exists(STATE, userId);
+            case "all" -> { }
+            default -> query.eq(SysMessage::getCategory, filter);
+        }
+        var result = messageMapper.selectPage(new Page<SysMessage>(page, size, size != BOX_LIMIT),
+            query.orderByDesc(SysMessage::getCreateTime, SysMessage::getMessageId));
+        List<SysMessageVo> rows = result.getRecords().stream().map(this::buildVo).toList();
+        if (!rows.isEmpty()) {
+            var ids = messageMapper.readIds(userId, rows.stream().map(SysMessageVo::getMessageId).toList());
+            rows.forEach(row -> row.setViewed(ids.contains(row.getMessageId())));
+        }
+        return PageResult.build(rows, result.getTotal());
+    }
+
+    @Override
+    public long unread(Long userId) {
+        return messageMapper.selectCount(visible(userId).notExists(STATE, userId));
+    }
+
+    @Override
+    public void mark(Long userId, Long messageId, boolean hide) {
+        if (messageMapper.selectCount(visible(userId).eq(SysMessage::getMessageId, messageId)) == 0) {
+            throw new ServiceException("消息不存在或已不可见");
+        }
+        saveState(userId, messageId, hide);
+    }
+
+    private void saveState(Long userId, Long messageId, boolean hide) {
+        try {
+            messageMapper.mark(userId, messageId, hide ? 1 : 0);
+        } catch (DuplicateKeyException alreadyRead) {
+            if (hide) {
+                messageMapper.hide(userId, messageId);
+            }
+        }
+    }
+
+    @Override
+    public void readAll(Long userId) {
+        Long cursor = null;
+        while (true) {
+            var query = visible(userId).select(SysMessage::getMessageId).notExists(STATE, userId)
+                .lt(cursor != null, SysMessage::getMessageId, cursor).orderByDesc(SysMessage::getMessageId);
+            var rows = messageMapper.selectPage(new Page<SysMessage>(1, 100, false), query).getRecords();
+            if (rows.isEmpty()) {
+                return;
+            }
+            for (SysMessage row : rows) {
+                saveState(userId, row.getMessageId(), false);
+                cursor = row.getMessageId();
+            }
+        }
     }
 
     /**

@@ -219,4 +219,8 @@ public class SseEmitterSessionManager {
         sendMessage(JsonUtils.toJsonString(payload));
     }
 
+
+    public int connectionCount() {
+        return sessions.values().stream().mapToInt(Map::size).sum();
+    }
 }

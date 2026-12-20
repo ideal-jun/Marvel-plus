@@ -1,12 +1,11 @@
 package com.marvel.resource.domain.vo;
 
-import io.github.linpeilie.annotations.AutoMapper;
-import lombok.Data;
 import com.marvel.resource.domain.SysMessage;
-
+import io.github.linpeilie.annotations.AutoMapper;
 import java.io.Serial;
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import lombok.Data;
 
 /**
  * 消息记录视图对象 sys_message
@@ -24,6 +23,8 @@ public class SysMessageVo implements Serializable {
      * 消息ID
      */
     private Long messageId;
+
+    private boolean viewed;
 
     /**
      * 消息分组

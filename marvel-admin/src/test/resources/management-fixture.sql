@@ -50,3 +50,19 @@ CREATE TABLE sys_dept (
     create_dept BIGINT, create_by BIGINT, create_time TIMESTAMP, update_by BIGINT, update_time TIMESTAMP
 );
 INSERT INTO sys_dept (dept_id,parent_id,dept_name,ancestors) VALUES (42,0,'root','0'), (43,42,'child','0,42');
+
+DROP TABLE IF EXISTS sys_async_task;
+CREATE TABLE sys_async_task (
+    task_id VARCHAR(36) NOT NULL PRIMARY KEY,
+    task_type VARCHAR(16) NOT NULL,
+    business_key VARCHAR(100) NOT NULL UNIQUE,
+    payload TEXT,
+    status VARCHAR(16) NOT NULL,
+    retry_count INT NOT NULL,
+    next_retry_time BIGINT NOT NULL,
+    locked_until BIGINT NOT NULL,
+    error_message VARCHAR(200),
+    create_time BIGINT NOT NULL,
+    finish_time BIGINT
+);
+CREATE INDEX idx_async_ready ON sys_async_task(status,next_retry_time);

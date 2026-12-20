@@ -40,6 +40,7 @@ import com.marvel.system.service.SysDeptService;
 import com.marvel.system.service.SysPostService;
 import com.marvel.system.service.SysRoleService;
 import com.marvel.system.service.SysUserService;
+import java.util.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.CacheEvict;
@@ -48,8 +49,6 @@ import org.springframework.cache.annotation.Caching;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.*;
 
 /**
  * 用户 业务层处理
@@ -248,6 +247,14 @@ public class SysUserServiceImpl implements SysUserService {
     public int updateUser(SysUserBo user) {
         checkEditable(user.getUserId());
         validateUser(user, "修改");
+        SysUser original = userMapper.selectById(user.getUserId());
+        if (original == null) {
+            throw new ServiceException("用户不存在");
+        }
+        if (SystemConstants.DISABLE.equals(user.getStatus())
+            || user.getDeptId() != null && !Objects.equals(original.getDeptId(), user.getDeptId())) {
+            events.publishEvent(OnlineUserCleanEvent.byUsers(List.of(user.getUserId())));
+        }
         // 新增用户与角色管理
         insertUserRole(user, true);
         // 新增用户与岗位管理
@@ -306,6 +313,7 @@ public class SysUserServiceImpl implements SysUserService {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public int resetUserPwd(Long userId, String password) {
         checkEditable(userId);
         return savePassword(userId, password);
@@ -713,6 +721,7 @@ public class SysUserServiceImpl implements SysUserService {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void changeOwnPassword(String oldPassword, String newPassword) {
         Long userId = LoginHelper.getUserId();
         SysUserVo user = selectUserById(userId);
@@ -736,6 +745,7 @@ public class SysUserServiceImpl implements SysUserService {
         if (rows < 1) {
             throw new ServiceException("修改密码异常，请联系管理员");
         }
+        events.publishEvent(OnlineUserCleanEvent.byUsers(List.of(userId)));
         return rows;
     }
 }

@@ -649,3 +649,39 @@ create table sys_oss_config (
     remark          varchar(500)            default null    comment '备注',
     primary key (oss_config_id)
 ) engine=innodb comment='对象存储配置表';
+
+CREATE TABLE sys_session_revocation (
+    event_id VARCHAR(36) NOT NULL PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    cutoff_ms BIGINT NOT NULL
+);
+
+CREATE TABLE sys_async_task (
+    task_id VARCHAR(36) NOT NULL PRIMARY KEY,
+    task_type VARCHAR(16) NOT NULL,
+    business_key VARCHAR(100) NOT NULL UNIQUE,
+    payload TEXT,
+    status VARCHAR(16) NOT NULL,
+    retry_count INT NOT NULL,
+    next_retry_time BIGINT NOT NULL,
+    locked_until BIGINT NOT NULL,
+    error_message VARCHAR(200),
+    create_time BIGINT NOT NULL,
+    finish_time BIGINT
+);
+CREATE INDEX idx_async_ready ON sys_async_task(status,next_retry_time);
+insert into sys_menu values(1761400000000000890, '异步任务', 1761400000000000002, 5, 'task', 'monitor/task/index', '', 'N', 'Y', 'C', '0', '0', 'monitor:task:list', 'online', '', '', 1761000000000000103, 1761100000000000001, CURRENT_TIMESTAMP, null, null, '异步任务');
+insert into sys_menu values(1761400000000000891, '重试任务', 1761400000000000890, 6, '#', '', '', 'N', 'Y', 'F', '0', '0', 'monitor:task:retry', 'online', '', '', 1761000000000000103, 1761100000000000001, CURRENT_TIMESTAMP, null, null, '重试任务');
+insert into sys_menu values(1761400000000000892, '清理任务', 1761400000000000890, 7, '#', '', '', 'N', 'Y', 'F', '0', '0', 'monitor:task:clean', 'online', '', '', 1761000000000000103, 1761100000000000001, CURRENT_TIMESTAMP, null, null, '清理任务');
+
+CREATE TABLE sys_message_state (
+    user_id BIGINT NOT NULL,
+    message_id BIGINT NOT NULL,
+    hidden INT NOT NULL,
+    PRIMARY KEY(user_id,message_id)
+);
+
+CREATE TABLE sys_schema_history (version_id VARCHAR(32) NOT NULL PRIMARY KEY, checksum_sha VARCHAR(64) NOT NULL, applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);
+INSERT INTO sys_schema_history(version_id,checksum_sha) VALUES ('V1.1.0','521475d8742ca71bd8a6fe1bc224c626aa43912baf5bf651a9a0329194316edb');
+INSERT INTO sys_schema_history(version_id,checksum_sha) VALUES ('V1.2.0','30061ac66b018f09ee2c771b9e5200b5191fe579f96f5ee0a35e492366d3ca0f');
+INSERT INTO sys_schema_history(version_id,checksum_sha) VALUES ('V1.3.0','60666a17ab067807a2350af886b11a8fe46e8ec4b4621160753361ff46fbd337');

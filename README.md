@@ -38,7 +38,7 @@ Controller 负责 HTTP 参数绑定、权限注解、表单校验和响应包装
 ## 事务与通知
 
 - 业务写入由 Service 实现类声明本地事务。公告、审批及其站内信在调用线程中写入，消息保存失败会回滚业务。流程抄送和业务事件仍在事务内同步处理。
-- SSE、工作流邮件和短信在提交后投递，无事务时直接执行。提交后的外部操作失败会记录日志，当前没有持久化重试队列。删除文件时先提交元数据删除，再清理存储对象。
+- SSE 在提交后投递。工作流邮件、短信按收件人入队，删除文件时在删除元数据的同一事务中写入对象清理任务。任务执行与恢复见[第十阶段运维说明](docs/operations.md)。
 - OSS 配置的写入使用同一把 Lock4j 锁。新增配置默认为非默认，编辑保留原状态。使用 `PUT /resource/oss/config/changeStatus` 传入 `ossConfigId` 和 `status=Y` 切换默认项。服务端从数据库读取配置键，提交成功后更新 Redis 和客户端缓存。先切换默认项再删除旧项。
 - Spring Cache 沿用事务感知的缓存管理器。保留 Redis 键、有效期、序列化类型，以及缓存查询通过代理调用的方式。升级本批无需清空 Redis。
 
@@ -47,7 +47,7 @@ Controller 负责 HTTP 参数绑定、权限注解、表单校验和响应包装
 - `marvel-common` 不依赖 `marvel-api`。Sa-Token 会话模型位于 `com.marvel.common.security.model`。当前用户的角色和权限优先从会话读取，查询其他用户时使用本地权限服务。升级后请重新登录。
 - 数据权限和字典由系统模块查询并缓存。字段翻译的批量处理框架由 `marvel-common-translation` 提供，用户、部门和字典翻译在系统模块实现，文件地址翻译在资源模块实现。
 - `marvel-auth` 随主应用启动，沿用 `/auth` 和 `/monitor/online` 路径。[认证配置](marvel-modules/marvel-auth/src/main/resources/auth.yml) 管理验证码和密码重试策略。认证通过 `AccountApi` 查询账户、加载权限并更新登录记录。密码摘要仅供本地认证，不能直接用作远程接口响应。
-- 系统模块发布角色或用户权限变更事件，认证模块在事务提交后异步清理对应会话。系统模块通过 `SessionApi` 解锁账户。
+- 系统模块发布角色或用户权限变更事件，认证模块在事务内登记清理记录，提交后按登录标识清理旧会话并定时复查。系统模块通过 `SessionApi` 解锁账户。
 - 登录日志与操作日志由系统模块异步监听 Spring 事件并写入数据库。跨模块数据库写入使用 Spring 本地事务。
 - SSE 由 `marvel-resource` 在当前进程内投递，适用于单实例部署。定向发布传入空收件人列表时跳过，广播使用 `publishAll`。关闭 `message.enabled` 后仍保存符合消息盒子条件的消息。
 
@@ -58,6 +58,10 @@ Controller 负责 HTTP 参数绑定、权限注解、表单校验和响应包装
 - [架构测试](marvel-admin/src/test/java/com/marvel/architecture) 检查公共模块、跨模块依赖、循环依赖、Controller 分层、构造器注入和 API 实现。新增业务模块时在 `ProductionClasses.MODULES` 中登记。
 - 菜单权限检查对比 Controller 权限标识集合与四种数据库初始化脚本中的 `sys_menu.perms`。未按菜单鉴权的接口在 `ControllerConventionTest` 中逐项列出。检查不代替用户级授权测试。
 - [集成测试](marvel-admin/src/test/java/com/marvel/integration) 通过 Spring 和 MyBatis-Plus 在内存 H2 中验证写入、缓存和事务回滚。登录计数与验证码使用模拟的 Redisson 客户端。测试不读写开发库和实际 Redis。
+
+## 版本升级
+
+从第九阶段升级时，先停后端并备份，按[第十阶段运维说明](docs/operations.md)执行三份数据库迁移。首次安装使用最新初始化脚本，无需重复迁移。
 
 ## 本地启动
 
@@ -72,7 +76,7 @@ Windows 可在同级目录放置前端仓库 `marvel-admin-vuetify`，先在前�
 ./stop.ps1
 ```
 
-`init.ps1` 仅首次执行，在当前目录生成独立的 `.env`。`start.ps1` 通过 Docker 启动 MySQL 13306、Redis 16379 和 MinIO 9000/9001，本地运行 Java 8080 和 Vite 9527。修改 Java 后使用 `./restart.ps1 -Build`。脚本将公钥传给 Vite，无需另外复制私钥。开发环境使用独立卷，首次创建自动导入 MySQL 基础与工作流数据。启动前确保端口空闲，已有环境继续使用原来的连接配置和数据卷。MinIO 需在控制台创建私有桶并在系统文件存储配置中添加，管理员用户名为 `marveladmin`。`backup.ps1` 只备份 MySQL，MinIO 文件须单独备份。日志在 `.runtime`，备份在 `backups`。
+`init.ps1` 仅首次执行，在当前目录生成独立的 `.env`。`start.ps1` 通过 Docker 启动 MySQL 13306、Redis 16379 和 MinIO 9000/9001，本地运行 Java 8080 和 Vite 9527。修改 Java 后使用 `./restart.ps1 -Build`。脚本将公钥传给 Vite，无需另外复制私钥。开发环境使用独立卷，首次创建自动导入 MySQL 基础与工作流数据。启动前确保端口空闲，已有环境继续使用原来的连接配置和数据卷。MinIO 需在控制台创建私有桶并在系统文件存储配置中添加，管理员用户名为 `marveladmin`。`backup.ps1` 默认备份 MySQL，传入 `-Bucket` 可同时备份指定 MinIO 桶的当前文件。日志在 `.runtime`，备份在 `backups`。
 
 ### 从第八阶段前两批升级
 

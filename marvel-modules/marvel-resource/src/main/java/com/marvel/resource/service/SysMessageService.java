@@ -1,7 +1,9 @@
 package com.marvel.resource.service;
 
+import com.marvel.common.core.domain.PageResult;
 import com.marvel.resource.api.MessageApi;
 import com.marvel.resource.domain.vo.SysMessageBoxVo;
+import com.marvel.resource.domain.vo.SysMessageVo;
 
 /** 消息中心服务。 */
 public interface SysMessageService extends MessageApi {
@@ -14,4 +16,9 @@ public interface SysMessageService extends MessageApi {
      * @return 分类消息盒子数据
      */
     SysMessageBoxVo queryMessageBox(Long userId);
+
+    PageResult<SysMessageVo> inbox(Long userId, String filter, int page);
+    long unread(Long userId);
+    void mark(Long userId, Long messageId, boolean hide);
+    void readAll(Long userId);
 }

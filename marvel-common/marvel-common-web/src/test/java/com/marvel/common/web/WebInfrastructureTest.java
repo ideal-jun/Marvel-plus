@@ -147,7 +147,7 @@ class WebInfrastructureTest {
     }
 
     /**
-     * 验证参数类型不匹配异常会返回包含参数名、目标类型和原始值的可诊断消息。
+     * 验证参数类型不匹配异常会返回包含参数名、目标类型的可诊断消息。
      */
     @Test
     @DisplayName("映射参数类型不匹配异常")
@@ -161,7 +161,7 @@ class WebInfrastructureTest {
             exception, request("GET", "/users/abc", null));
 
         assertEquals(HttpStatus.ERROR, result.getCode());
-        assertEquals("请求参数类型不匹配，参数[userId]要求类型为：'java.lang.Long'，但输入值为：'abc'", result.getMsg());
+        assertEquals("请求参数类型不匹配，参数[userId]要求类型为：'java.lang.Long'", result.getMsg());
     }
 
     /**
@@ -193,7 +193,7 @@ class WebInfrastructureTest {
         assertEquals(400, bodyResult.getCode());
         assertEquals("请求参数格式错误", bodyResult.getMsg());
         assertEquals(500, spelResult.getCode());
-        assertEquals("SpEL解析失败：bad expression", spelResult.getMsg());
+        assertEquals("表达式解析失败", spelResult.getMsg());
     }
 
     /**

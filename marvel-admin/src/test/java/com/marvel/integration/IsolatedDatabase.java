@@ -1,10 +1,5 @@
 package com.marvel.integration;
 
-import org.springframework.cache.CacheManager;
-import org.springframework.cache.concurrent.ConcurrentMapCacheManager;
-import org.springframework.cache.transaction.TransactionAwareCacheManagerProxy;
-import org.springframework.cache.annotation.EnableCaching;
-import org.redisson.api.RedissonClient;
 import cn.hutool.extra.spring.SpringUtil;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.MybatisSqlSessionFactoryBuilder;
@@ -16,6 +11,7 @@ import com.marvel.auth.api.SessionApi;
 import com.marvel.common.core.service.DictService;
 import com.marvel.resource.api.MessageApi;
 import com.marvel.resource.mapper.*;
+import com.marvel.resource.mapper.AsyncTaskMapper;
 import com.marvel.resource.service.SysOssConfigService;
 import com.marvel.resource.service.impl.SysMessageServiceImpl;
 import com.marvel.resource.service.impl.SysOssConfigServiceImpl;
@@ -23,9 +19,18 @@ import com.marvel.system.mapper.*;
 import com.marvel.system.service.*;
 import com.marvel.system.service.impl.*;
 import io.github.linpeilie.Converter;
+import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.atomic.AtomicLong;
+import javax.sql.DataSource;
 import org.apache.ibatis.mapping.Environment;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.mybatis.spring.transaction.SpringManagedTransactionFactory;
+import org.redisson.api.RedissonClient;
+import org.springframework.cache.CacheManager;
+import org.springframework.cache.annotation.EnableCaching;
+import org.springframework.cache.concurrent.ConcurrentMapCacheManager;
+import org.springframework.cache.transaction.TransactionAwareCacheManagerProxy;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -36,12 +41,6 @@ import org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseType;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 import tools.jackson.databind.json.JsonMapper;
-
-import javax.sql.DataSource;
-import java.util.List;
-import java.util.Optional;
-import java.util.concurrent.atomic.AtomicLong;
-
 import static org.mockito.Mockito.*;
 
 /** 只装配被测 Service、真实 Mapper 和内存数据库，不读取应用数据源配置。 */
@@ -70,7 +69,7 @@ class IsolatedDatabase {
         config.setEnvironment(new Environment("test", new SpringManagedTransactionFactory(), source));
         GlobalConfigUtils.setGlobalConfig(config, new GlobalConfig()
             .setDbConfig(new GlobalConfig.DbConfig()).setSqlInjector(new MPJSqlInjector()));
-        List.of(SysOssConfigMapper.class, SysNoticeMapper.class, SysMessageMapper.class,
+        List.of(AsyncTaskMapper.class, SysOssConfigMapper.class, SysNoticeMapper.class, SysMessageMapper.class,
             SysUserMapper.class, SysUserRoleMapper.class, SysUserPostMapper.class, SysRoleMapper.class,
             SysRoleMenuMapper.class, SysRoleDeptMapper.class, SysMenuMapper.class, SysDeptMapper.class, SysConfigMapper.class).forEach(config::addMapper);
         return new SqlSessionTemplate(new MybatisSqlSessionFactoryBuilder().build(config));
@@ -132,9 +131,9 @@ class IsolatedDatabase {
     }
 
     @Bean
-    SysDeptService departments(SqlSessionTemplate sql) {
+    SysDeptService departments(SqlSessionTemplate sql, ApplicationEventPublisher events) {
         return new SysDeptServiceImpl(mock(SysPostService.class), sql.getMapper(SysDeptMapper.class),
-            sql.getMapper(SysRoleMapper.class), sql.getMapper(SysUserMapper.class));
+            sql.getMapper(SysRoleMapper.class), sql.getMapper(SysUserMapper.class), events);
     }
 
     @Bean

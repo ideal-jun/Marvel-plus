@@ -20,6 +20,7 @@ import com.marvel.common.mybatis.core.query.QueryBuilder;
 import com.marvel.common.redis.utils.CacheUtils;
 import com.marvel.common.security.utils.LoginHelper;
 import com.marvel.system.api.dto.DeptDTO;
+import com.marvel.system.api.event.OnlineUserCleanEvent;
 import com.marvel.system.domain.SysDept;
 import com.marvel.system.domain.SysRole;
 import com.marvel.system.domain.SysUser;
@@ -30,14 +31,14 @@ import com.marvel.system.mapper.SysRoleMapper;
 import com.marvel.system.mapper.SysUserMapper;
 import com.marvel.system.service.SysDeptService;
 import com.marvel.system.service.SysPostService;
+import java.util.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.Caching;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.*;
 
 /**
  * 部门管理 服务实现
@@ -52,6 +53,7 @@ public class SysDeptServiceImpl implements SysDeptService {
     private final SysDeptMapper deptMapper;
     private final SysRoleMapper roleMapper;
     private final SysUserMapper userMapper;
+    private final ApplicationEventPublisher events;
 
     @Override
     public PageResult<SysDeptVo> selectPageDeptList(SysDeptBo dept, PageQuery pageQuery) {
@@ -301,6 +303,15 @@ public class SysDeptServiceImpl implements SysDeptService {
         int result = deptMapper.updateById(dept);
         if (result != 1) {
             throw new ServiceException("更新部门失败");
+        }
+        if (!Objects.equals(oldDept.getParentId(), dept.getParentId())
+            || !Objects.equals(oldDept.getDeptName(), dept.getDeptName())
+            || !Objects.equals(oldDept.getDeptCategory(), dept.getDeptCategory())) {
+            List<Long> ids = userMapper.lambda().select(SysUser::getUserId)
+                .eq(SysUser::getDeptId, dept.getDeptId()).list().stream().map(SysUser::getUserId).toList();
+            if (!ids.isEmpty()) {
+                events.publishEvent(OnlineUserCleanEvent.byUsers(ids));
+            }
         }
         // 如果部门状态为启用，且部门祖级列表不为空，且部门祖级列表不等于根部门祖级列表（如果部门祖级列表不等于根部门祖级列表，则说明存在上级部门）
         if (SystemConstants.NORMAL.equals(dept.getStatus())

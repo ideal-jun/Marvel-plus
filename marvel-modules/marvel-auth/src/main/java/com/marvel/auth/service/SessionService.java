@@ -16,7 +16,5 @@ public interface SessionService extends SessionApi {
 
     void removeMyDevice(String tokenId);
 
-    void logoutByRole(Long roleId);
-
-    void logoutByUsers(Collection<Long> userIds);
+    void logoutByUsers(Collection<Long> userIds, long cutoff);
 }

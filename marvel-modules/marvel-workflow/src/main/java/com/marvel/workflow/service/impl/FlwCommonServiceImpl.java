@@ -7,7 +7,6 @@ import com.marvel.common.core.enums.PushTypeEnum;
 import com.marvel.common.core.exception.ServiceException;
 import com.marvel.common.core.utils.StreamUtils;
 import com.marvel.common.core.utils.StringUtils;
-import com.marvel.common.mybatis.utils.TransactionUtils;
 import com.marvel.resource.api.MailApi;
 import com.marvel.resource.api.MessageApi;
 import com.marvel.resource.api.SmsApi;
@@ -68,16 +67,16 @@ public class FlwCommonServiceImpl implements FlwCommonService {
         Set<String> phones = StreamUtils.toSet(userList, UserDTO::getPhoneNumber);
         phones.removeIf(StringUtils::isBlank);
 
-        // 站内信与审批写入共享事务。外部渠道只在提交成功后发送。
+        // 站内信与审批写入共享事务。投递任务与业务一起提交。
         if (messageType.contains(MessageTypeEnum.SYSTEM_MESSAGE.getCode())) {
             messageApi.publishMessage(userIds, PushPayloadDTO.of(
                 PushTypeEnum.MESSAGE, PushSourceEnum.WORKFLOW, message, null, path));
         }
         if (!emails.isEmpty() && messageType.contains(MessageTypeEnum.EMAIL_MESSAGE.getCode())) {
-            TransactionUtils.afterCommit(() -> mailApi.send(emails, subject, message));
+            mailApi.send(emails, subject, message);
         }
         if (!phones.isEmpty() && messageType.contains(MessageTypeEnum.SMS_MESSAGE.getCode())) {
-            TransactionUtils.afterCommit(() -> smsApi.send(phones, message));
+            smsApi.send(phones, message);
         }
     }
 
