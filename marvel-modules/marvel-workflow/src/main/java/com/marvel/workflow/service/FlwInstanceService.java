@@ -124,6 +124,9 @@ public interface FlwInstanceService {
      */
     Map<String, Object> flowHisTaskList(Long instanceId, String businessId);
 
+    /** 当前申请人的审批记录及可重新提交的申请任务。 */
+    Map<String, Object> myHistory(Long instanceId);
+
     /**
      * 按照实例id更新状态
      *

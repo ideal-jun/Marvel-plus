@@ -40,6 +40,13 @@ public class FlwInstanceController extends BaseController {
     private final InsService insService;
     private final FlwInstanceService flwInstanceService;
 
+    /** 申请人只能读取本人发起的实例。 */
+    @GetMapping("/myHistory/{instanceId}")
+    @SaCheckPermission("workflow:instance:currentList")
+    public R<Map<String, Object>> myHistory(@PathVariable Long instanceId) {
+        return R.ok(flwInstanceService.myHistory(instanceId));
+    }
+
     /**
      * 分页查询正在运行的流程实例。
      *

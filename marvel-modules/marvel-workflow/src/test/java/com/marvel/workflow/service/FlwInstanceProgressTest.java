@@ -1,6 +1,7 @@
 package com.marvel.workflow.service;
 
 import com.marvel.common.core.exception.ServiceException;
+import com.marvel.common.security.utils.LoginHelper;
 import com.marvel.workflow.mapper.FlwCategoryMapper;
 import com.marvel.workflow.mapper.FlwInstanceMapper;
 import com.marvel.workflow.service.impl.FlwInstanceServiceImpl;
@@ -18,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -71,10 +73,31 @@ class FlwInstanceProgressTest {
         verify(instanceMapper).selectById(12L);
     }
 
+    @Test
+    void applicantHistoryChecksOwnerBeforeLoadingTasks() {
+        FlowInstanceMapper instances = mock(FlowInstanceMapper.class);
+        FlowHisTaskMapper history = mock(FlowHisTaskMapper.class);
+        FlwTaskService tasks = mock(FlwTaskService.class);
+        FlwInstanceService service = service(instances, history, tasks);
+        FlowInstance instance = mock(FlowInstance.class);
+        when(instance.getId()).thenReturn(12L);
+        when(instance.getCreateBy()).thenReturn("101");
+        when(instances.selectById(12L)).thenReturn(instance);
+
+        try (var login = mockStatic(LoginHelper.class)) {
+            login.when(LoginHelper::getUserIdStr).thenReturn("102");
+            assertThrows(ServiceException.class, () -> service.myHistory(12L));
+            assertThrows(ServiceException.class, () -> service.myHistory(13L));
+            verifyNoInteractions(tasks, history);
+            login.when(LoginHelper::getUserIdStr).thenReturn("101");
+            assertEquals(12L, service.myHistory(12L).get("instanceId"));
+        }
+    }
+
     private FlwInstanceService service(FlowInstanceMapper instanceMapper,
                                            FlowHisTaskMapper historyMapper, FlwTaskService taskService) {
         return new FlwInstanceServiceImpl(mock(InsService.class), mock(DefService.class),
             mock(TaskService.class), historyMapper, instanceMapper, taskService,
-            mock(FlwInstanceMapper.class), mock(FlwCategoryMapper.class));
+            mock(FlwCommonService.class), mock(FlwInstanceMapper.class), mock(FlwCategoryMapper.class));
     }
 }

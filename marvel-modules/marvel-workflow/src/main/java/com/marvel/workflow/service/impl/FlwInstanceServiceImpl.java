@@ -29,6 +29,7 @@ import com.marvel.workflow.liteflow.utils.LiteFlowUtils;
 import com.marvel.workflow.mapper.FlwCategoryMapper;
 import com.marvel.workflow.mapper.FlwInstanceMapper;
 import com.marvel.workflow.service.FlwInstanceService;
+import com.marvel.workflow.service.FlwCommonService;
 import com.marvel.workflow.service.FlwTaskService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -75,6 +76,7 @@ public class FlwInstanceServiceImpl implements FlwInstanceService {
     private final FlowHisTaskMapper flowHisTaskMapper;
     private final FlowInstanceMapper flowInstanceMapper;
     private final FlwTaskService flwTaskService;
+    private final FlwCommonService flwCommonService;
     private final FlwInstanceMapper flwInstanceMapper;
     private final FlwCategoryMapper flwCategoryMapper;
 
@@ -242,6 +244,19 @@ public class FlwInstanceServiceImpl implements FlwInstanceService {
             || (StringUtils.isNotBlank(businessId) && !businessId.equals(flowInstance.getBusinessId()))) {
             throw new ServiceException(ExceptionCons.NOT_FOUNT_INSTANCE);
         }
+        return buildHistory(flowInstance, false);
+    }
+
+    @Override
+    public Map<String, Object> myHistory(Long instanceId) {
+        FlowInstance instance = selectInstById(instanceId);
+        if (instance == null || !LoginHelper.getUserIdStr().equals(instance.getCreateBy())) {
+            throw new ServiceException(ExceptionCons.NOT_FOUNT_INSTANCE);
+        }
+        return buildHistory(instance, true);
+    }
+
+    private Map<String, Object> buildHistory(FlowInstance flowInstance, boolean applicant) {
         Long resolvedInstanceId = flowInstance.getId();
 
         // 先组装待审批任务（运行中的任务）
@@ -285,6 +300,14 @@ public class FlwInstanceServiceImpl implements FlwInstanceService {
         combinedList.addAll(runningTaskVos);
         combinedList.addAll(hisTaskVos);
 
+        String status = flowInstance.getFlowStatus();
+        if (applicant && runningTasks.size() == 1 && Integer.valueOf(1).equals(flowInstance.getActivityStatus())
+            && (BusinessStatusEnum.BACK.getStatus().equals(status) || BusinessStatusEnum.CANCEL.getStatus().equals(status))) {
+            FlowTask task = runningTasks.get(0);
+            if (task.getNodeCode().equals(flwCommonService.applyNodeCode(flowInstance.getDefinitionId()))) {
+                return Map.of("list", combinedList, "instanceId", resolvedInstanceId, "resubmitTaskId", task.getId());
+            }
+        }
         return Map.of("list", combinedList, "instanceId", resolvedInstanceId);
     }
 
