@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.toolkit.Constants;
 import com.marvel.common.mybatis.core.mapper.BaseMapperPlus;
 import com.marvel.resource.domain.SysMessage;
+import com.marvel.resource.domain.vo.SysMessageCountVo;
 import com.marvel.resource.domain.vo.SysMessageVo;
 import java.util.List;
 import java.util.Set;
@@ -26,6 +27,15 @@ public interface SysMessageMapper extends BaseMapperPlus<SysMessage, SysMessageV
         ${ew.customSqlSegment} group by category
         """)
     List<UnreadCount> countUnreadByCategory(@Param(Constants.WRAPPER) Wrapper<SysMessage> query);
+
+    @Select("""
+        select category, count(*) as total, count(*) - count(ms.message_id) as unread,
+               max(sys_message.message_id) as last_id
+        from sys_message
+        left join sys_message_state ms on ms.message_id=sys_message.message_id and ms.user_id=#{userId}
+        ${ew.customSqlSegment} group by category
+        """)
+    List<SysMessageCountVo> summary(@Param("userId") Long userId, @Param(Constants.WRAPPER) Wrapper<SysMessage> query);
 
     @Insert("""
         insert into sys_message_state(user_id,message_id,hidden)

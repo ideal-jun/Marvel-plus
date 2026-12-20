@@ -69,6 +69,20 @@ class SysMessageServiceTest {
     }
 
     @Test
+    void invalidClearScopeOrCountsNeverTouchMessages() {
+        for (String scope : List.of("", "unknown")) {
+            assertThrows(ServiceException.class, () -> service.clear(1L, scope, "all", 10L, 3, 1));
+        }
+        assertThrows(ServiceException.class, () -> service.clear(1L, null, "all", 10L, 3, 1));
+        assertThrows(ServiceException.class, () -> service.clear(1L, "all", "all", 10L, 1, 2));
+        assertThrows(ServiceException.class, () -> service.clear(1L, "system", "all", 0L, 1, 0));
+        assertThrows(ServiceException.class, () -> service.clear(1L, "all", "unknown", 10L, 1, 0));
+        assertThrows(ServiceException.class, () -> service.clear(1L, "all", "read", 10L, 1, 1));
+        assertThrows(ServiceException.class, () -> service.clear(1L, "all", "unread", 10L, 1, 0));
+        verifyNoInteractions(mapper);
+    }
+
+    @Test
     void emptyRecipientsDoNotBroadcast() {
         service.publishMessage(List.of(), payload);
         verifyNoInteractions(mapper, sse);

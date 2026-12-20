@@ -18,6 +18,7 @@ import com.marvel.common.mybatis.utils.TransactionUtils;
 import com.marvel.resource.api.dto.PushPayloadDTO;
 import com.marvel.resource.domain.SysMessage;
 import com.marvel.resource.domain.vo.SysMessageBoxVo;
+import com.marvel.resource.domain.vo.SysMessageCountVo;
 import com.marvel.resource.domain.vo.SysMessageVo;
 import com.marvel.resource.mapper.SysMessageMapper;
 import com.marvel.resource.service.SysMessageService;
@@ -30,6 +31,7 @@ import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 消息记录服务实现
@@ -168,7 +170,7 @@ public class SysMessageServiceImpl implements SysMessageService {
         return inbox(userId, category, filter, Math.max(1, page), 10);
     }
 
-    private PageResult<SysMessageVo> inbox(Long userId, String category, String filter, int page, int size) {
+    private LambdaQueryWrapper<SysMessage> filtered(Long userId, String category, String filter) {
         var query = visible(userId, category);
         switch (filter) {
             case "unread" -> query.notExists(STATE, userId);
@@ -176,6 +178,11 @@ public class SysMessageServiceImpl implements SysMessageService {
             case "all" -> { }
             default -> throw new ServiceException("消息阅读状态无效");
         }
+        return query;
+    }
+
+    private PageResult<SysMessageVo> inbox(Long userId, String category, String filter, int page, int size) {
+        var query = filtered(userId, category, filter);
         var result = messageMapper.selectPage(new Page<SysMessage>(page, size, size != BOX_LIMIT),
             query.orderByDesc(SysMessage::getCreateTime, SysMessage::getMessageId));
         List<SysMessageVo> rows = result.getRecords().stream().map(this::buildVo).toList();
@@ -220,6 +227,50 @@ public class SysMessageServiceImpl implements SysMessageService {
             if (hide) {
                 messageMapper.hide(userId, messageId);
             }
+        }
+    }
+
+    @Override
+    public List<SysMessageCountVo> summary(Long userId) {
+        return messageMapper.summary(userId, visible(userId));
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void clear(Long userId, String scope, String filter, long lastId, long total, long unread) {
+        if (scope == null || lastId <= 0 || total <= 0 || unread < 0 || unread > total
+            || !StringUtils.equalsAny(filter, "all", "read", "unread")
+            || ("read".equals(filter) && unread != 0) || ("unread".equals(filter) && unread != total)) {
+            throw new ServiceException("清空消息参数无效");
+        }
+        String category = "all".equals(scope) ? null : scope;
+        // 只处理确认时可见的消息。并发已读或隐藏导致计数变化时回滚整次操作。
+        Long cursor = null;
+        long processed = 0;
+        long unviewed = 0;
+        while (true) {
+            var query = filtered(userId, category, filter).select(SysMessage::getMessageId)
+                .le(SysMessage::getMessageId, lastId).lt(cursor != null, SysMessage::getMessageId, cursor)
+                .orderByDesc(SysMessage::getMessageId);
+            var rows = messageMapper.selectPage(new Page<SysMessage>(1, 100, false), query).getRecords();
+            if (rows.isEmpty()) {
+                break;
+            }
+            var ids = rows.stream().map(SysMessage::getMessageId).toList();
+            var viewed = messageMapper.readIds(userId, ids);
+            processed += ids.size();
+            unviewed += ids.size() - viewed.size();
+            for (Long id : ids) {
+                if (viewed.contains(id)) {
+                    messageMapper.hide(userId, id);
+                } else {
+                    saveState(userId, id, true);
+                }
+            }
+            cursor = ids.getLast();
+        }
+        if (processed != total || unviewed != unread) {
+            throw new ServiceException("消息状态已变化，请重新确认清空范围");
         }
     }
 

@@ -37,7 +37,7 @@ class ControllerConventionTest {
             "IndexController.index", "AuthController.login", "AuthController.logout", "CaptchaController.getCode",
             "OnlineUserController.getInfo", "OnlineUserController.remove", "SysMessageController.getBox",
             "SysMessageController.inbox", "SysMessageController.unread", "SysMessageController.unreadByCategory",
-            "SysMessageController.mark", "SysMessageController.readAll",
+            "SysMessageController.mark", "SysMessageController.readAll", "SysMessageController.summary", "SysMessageController.clear",
             "SseController.connect", "SseController.close", "SysConfigController.getConfigKey",
             "SysDictDataController.dictType", "SysDictTypeController.optionselect", "SysMenuController.getRouters",
             "SysProfileController.profile", "SysProfileController.updateProfile", "SysProfileController.updatePwd",
