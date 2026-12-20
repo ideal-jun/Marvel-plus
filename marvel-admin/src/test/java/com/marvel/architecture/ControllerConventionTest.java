@@ -41,6 +41,7 @@ class ControllerConventionTest {
             "SseController.connect", "SseController.close", "SysConfigController.getConfigKey",
             "SysDictDataController.dictType", "SysDictTypeController.optionselect", "SysMenuController.getRouters",
             "SysProfileController.profile", "SysProfileController.updateProfile", "SysProfileController.updatePwd",
+            "SysProfileController.shortcuts", "SysProfileController.saveShortcuts", "SysProfileController.resetShortcuts",
             "SysUserController.importTemplate", "SysUserController.getInfo", "FlwCategoryController.categoryTree",
             "FlwTaskController.startWorkFlow", "FlwTaskController.completeTask", "FlwTaskController.pageByTaskWait",
             "FlwTaskController.pageByTaskFinish", "FlwTaskController.pageByTaskCopy", "FlwTaskController.getTask",

@@ -674,6 +674,15 @@ insert into sys_menu values(1761400000000000890, '异步任务', 176140000000000
 insert into sys_menu values(1761400000000000891, '重试任务', 1761400000000000890, 6, '#', '', '', 'N', 'Y', 'F', '0', '0', 'monitor:task:retry', 'online', '', '', 1761000000000000103, 1761100000000000001, CURRENT_TIMESTAMP, null, null, '重试任务');
 insert into sys_menu values(1761400000000000892, '清理任务', 1761400000000000890, 7, '#', '', '', 'N', 'Y', 'F', '0', '0', 'monitor:task:clean', 'online', '', '', 1761000000000000103, 1761100000000000001, CURRENT_TIMESTAMP, null, null, '清理任务');
 
+CREATE TABLE sys_user_preference (
+    user_id BIGINT NOT NULL,
+    preference_key VARCHAR(64) NOT NULL,
+    preference_value TEXT NOT NULL,
+    create_time DATETIME NOT NULL,
+    update_time DATETIME NOT NULL,
+    PRIMARY KEY(user_id, preference_key)
+);
+
 CREATE TABLE sys_message_state (
     user_id BIGINT NOT NULL,
     message_id BIGINT NOT NULL,
@@ -685,3 +694,4 @@ CREATE TABLE sys_schema_history (version_id VARCHAR(32) NOT NULL PRIMARY KEY, ch
 INSERT INTO sys_schema_history(version_id,checksum_sha) VALUES ('V1.1.0','521475d8742ca71bd8a6fe1bc224c626aa43912baf5bf651a9a0329194316edb');
 INSERT INTO sys_schema_history(version_id,checksum_sha) VALUES ('V1.2.0','30061ac66b018f09ee2c771b9e5200b5191fe579f96f5ee0a35e492366d3ca0f');
 INSERT INTO sys_schema_history(version_id,checksum_sha) VALUES ('V1.3.0','60666a17ab067807a2350af886b11a8fe46e8ec4b4621160753361ff46fbd337');
+INSERT INTO sys_schema_history(version_id,checksum_sha) VALUES ('V1.4.0','56fc8cc86a7fe5f27bcdac2dd4640f7afc3781416f9f3e6bfa521c99459acc50');

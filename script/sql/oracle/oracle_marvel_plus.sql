@@ -949,6 +949,15 @@ insert into sys_menu values(1761400000000000890, '异步任务', 176140000000000
 insert into sys_menu values(1761400000000000891, '重试任务', 1761400000000000890, 6, '#', '', '', 'N', 'Y', 'F', '0', '0', 'monitor:task:retry', 'online', '', '', 1761000000000000103, 1761100000000000001, CURRENT_TIMESTAMP, null, null, '重试任务');
 insert into sys_menu values(1761400000000000892, '清理任务', 1761400000000000890, 7, '#', '', '', 'N', 'Y', 'F', '0', '0', 'monitor:task:clean', 'online', '', '', 1761000000000000103, 1761100000000000001, CURRENT_TIMESTAMP, null, null, '清理任务');
 
+CREATE TABLE sys_user_preference (
+    user_id NUMBER(19) NOT NULL,
+    preference_key VARCHAR2(64) NOT NULL,
+    preference_value CLOB NOT NULL,
+    create_time TIMESTAMP NOT NULL,
+    update_time TIMESTAMP NOT NULL,
+    PRIMARY KEY(user_id, preference_key)
+);
+
 CREATE TABLE sys_message_state (
     user_id NUMBER(19) NOT NULL,
     message_id NUMBER(19) NOT NULL,

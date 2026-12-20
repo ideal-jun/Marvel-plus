@@ -13,10 +13,13 @@ import com.marvel.system.domain.bo.SysUserProfileBo;
 import com.marvel.system.domain.vo.ProfileUserVo;
 import com.marvel.system.domain.vo.SysUserVo;
 import com.marvel.system.service.SysUserService;
+import com.marvel.system.service.SysUserPreferenceService;
 import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 /**
  * 个人信息 业务处理
@@ -30,6 +33,25 @@ import org.springframework.web.bind.annotation.*;
 public class SysProfileController extends BaseController {
 
     private final SysUserService userService;
+    private final SysUserPreferenceService preferenceService;
+
+    /** 当前账号首页快捷入口，未配置时返回 null。 */
+    @GetMapping("/shortcuts")
+    public R<List<String>> shortcuts() {
+        return R.ok(preferenceService.getShortcuts(LoginHelper.getUserId()));
+    }
+
+    @PutMapping("/shortcuts")
+    public R<Void> saveShortcuts(@RequestBody List<String> keys) {
+        preferenceService.saveShortcuts(LoginHelper.getUserId(), keys);
+        return R.ok();
+    }
+
+    @DeleteMapping("/shortcuts")
+    public R<Void> resetShortcuts() {
+        preferenceService.resetShortcuts(LoginHelper.getUserId());
+        return R.ok();
+    }
 
     /**
      * 获取当前登录用户的个人中心信息。
