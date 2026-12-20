@@ -38,40 +38,25 @@ public class SmsServiceImpl implements SmsService {
     public void send(Set<String> phones, String message) {
         if (settings.enabled()) {
             for (String recipient : phones) {
-                tasks.enqueue("SMS", null,
-                    new AsyncTaskService.Payload(recipient, null, message));
+                tasks.enqueue(null, new AsyncTaskService.Sms(recipient, message));
             }
         }
     }
 
     @Override
-    public void deliver(Set<String> phones, String message) {
-        if (!(settings.enabled())) {
+    public void deliver(String recipient, String message) {
+        if (!settings.enabled()) {
             throw new IllegalStateException("通知渠道已关闭");
-        }
-        if (!settings.enabled() || phones.isEmpty()) {
-            return;
         }
         SmsBlend sender = SmsFactory.getSmsBlend(settings.configId());
         if (sender == null) {
             throw new ServiceException("业务短信供应商未配置");
         }
-        int failed = 0;
-        for (String phone : phones) {
-            LinkedHashMap<String, String> params = new LinkedHashMap<>();
-            params.put(settings.messageParam(), message);
-            try {
-                SmsResponse response = sender.sendMessage(phone, settings.templateId(), params);
-                if (response == null || !response.isSuccess()) {
-                    failed++;
-                }
-            } catch (RuntimeException ex) {
-                // 单个号码投递异常时继续处理其他收件人，不记录手机号和消息正文。
-                failed++;
-            }
-        }
-        if (failed > 0) {
-            throw new ServiceException("业务短信投递失败，失败数量为 " + failed);
+        LinkedHashMap<String, String> params = new LinkedHashMap<>();
+        params.put(settings.messageParam(), message);
+        SmsResponse response = sender.sendMessage(recipient, settings.templateId(), params);
+        if (response == null || !response.isSuccess()) {
+            throw new ServiceException("业务短信投递失败");
         }
     }
 }

@@ -5,5 +5,5 @@ import java.util.Set;
 
 /** 短信发送服务。 */
 public interface SmsService extends SmsApi {
-    void deliver(Set<String> recipients, String message);
+    void deliver(String recipient, String message);
 }

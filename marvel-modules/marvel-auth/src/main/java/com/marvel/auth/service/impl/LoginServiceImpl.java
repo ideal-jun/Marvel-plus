@@ -1,5 +1,7 @@
 package com.marvel.auth.service.impl;
 
+import com.marvel.auth.session.LoginWindow;
+import com.marvel.common.core.exception.ServiceException;
 import cn.dev33.satoken.exception.NotLoginException;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.dev33.satoken.stp.parameter.SaLoginParameter;
@@ -58,6 +60,7 @@ public class LoginServiceImpl implements LoginService {
     private Integer lockTime;
 
     private final AccountApi accountApi;
+    private final LoginWindow window;
     private final CaptchaService captchaService;
 
     @Override
@@ -155,16 +158,21 @@ public class LoginServiceImpl implements LoginService {
             recordLoginInfo(username, Constants.LOGIN_FAIL, MessageUtils.message(key));
             throw ex;
         }
-        long started = System.currentTimeMillis();
-        AccountDTO user = loadUserByUsername(username);
-        checkLogin(username, () -> !BCrypt.checkpw(password, user.passwordHash()));
-        // 此处可根据登录用户的数据不同 自行创建 loginUser
-        LoginUser loginUser = buildLoginUser(user);
-        loginUser.setLoginTime(started);
-        SaLoginParameter model = new SaLoginParameter();
-        model.setDeviceType("pc");
-        // 生成token
-        LoginHelper.login(loginUser, model);
+        try (var attempt = window.begin()) {
+            AccountDTO user = loadUserByUsername(username);
+            checkLogin(username, () -> !BCrypt.checkpw(password, user.passwordHash()));
+            // 此处可根据登录用户的数据不同 自行创建 loginUser
+            LoginUser loginUser = buildLoginUser(user);
+            loginUser.setLoginTime(attempt.start());
+            SaLoginParameter model = new SaLoginParameter();
+            model.setDeviceType("pc");
+            // 生成token
+            LoginHelper.login(loginUser, model);
+            if (attempt.invalidated(user.getUserId())) {
+                StpUtil.logout();
+                throw new ServiceException("登录期间权限发生变化，请重新登录");
+            }
+        }
 
         LoginVo loginVo = new LoginVo();
         loginVo.setAccessToken(StpUtil.getTokenValue());

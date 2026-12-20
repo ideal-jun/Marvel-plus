@@ -1,5 +1,9 @@
 package com.marvel.resource.service;
 
+import com.marvel.auth.api.event.SessionClosedEvent;
+import com.marvel.resource.sse.MessageProperties;
+import java.util.concurrent.ScheduledExecutorService;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import cn.hutool.extra.spring.SpringUtil;
 import com.marvel.common.core.exception.ServiceException;
 import com.marvel.common.json.utils.JsonUtils;
@@ -26,6 +30,18 @@ class SysMessageServiceTest {
     private final SseEmitterSessionManager sse = mock(SseEmitterSessionManager.class);
     private final SysMessageService service = new SysMessageServiceImpl(mapper, Optional.of(sse));
     private final PushPayloadDTO payload = PushPayloadDTO.of("message", "backend", "test", null);
+
+    @Test
+    void closesOnlyTheRevokedStream() {
+        var manager = new SseEmitterSessionManager(mock(ScheduledExecutorService.class), new MessageProperties());
+        manager.connect(1L, "first");
+        manager.connect(1L, "second");
+        manager.closeSession(new SessionClosedEvent(1L, "first"));
+        manager.closeSession(new SessionClosedEvent(1L, "first"));
+        assertEquals(1, manager.connectionCount());
+        manager.closeSession(new SessionClosedEvent(1L, "second"));
+        assertEquals(0, manager.connectionCount());
+    }
 
     @BeforeAll
     static void initializeJsonMapper() {

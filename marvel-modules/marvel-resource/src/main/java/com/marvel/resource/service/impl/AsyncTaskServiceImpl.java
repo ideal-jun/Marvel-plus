@@ -22,7 +22,12 @@ public class AsyncTaskServiceImpl implements AsyncTaskService {
     private static final int MAX_ATTEMPTS = 5;
 
     @Override
-    public void enqueue(String type, String businessKey, Payload payload) {
+    public void enqueue(String businessKey, Payload payload) {
+        String type = switch (payload) {
+            case Mail ignored -> "MAIL";
+            case Sms ignored -> "SMS";
+            case OssDelete ignored -> "OSS_DELETE";
+        };
         AsyncTask task = new AsyncTask();
         task.setTaskId(UUID.randomUUID().toString());
         LoggerFactory.getLogger(AsyncTaskServiceImpl.class).info("登记任务 {} {}", type, task.getTaskId());
@@ -57,13 +62,20 @@ public class AsyncTaskServiceImpl implements AsyncTaskService {
 
     @Override
     public boolean claim(AsyncTask task) {
-        long until = System.currentTimeMillis() + 300_000;
+        long now = System.currentTimeMillis();
+        if ("WAITING".equals(task.getStatus()) ? task.getNextRetryTime() > now
+            : !"RUNNING".equals(task.getStatus()) || task.getLockedUntil() >= now) {
+            return false;
+        }
+        long until = now + 300_000;
         int changed = mapper.update(null, Wrappers.<AsyncTask>lambdaUpdate()
             .eq(AsyncTask::getTaskId, task.getTaskId()).eq(AsyncTask::getStatus, task.getStatus())
             .eq(AsyncTask::getLockedUntil, task.getLockedUntil())
             .eq(AsyncTask::getNextRetryTime, task.getNextRetryTime())
             .set(AsyncTask::getStatus, "RUNNING").set(AsyncTask::getLockedUntil, until));
-        task.setLockedUntil(until);
+        if (changed == 1) {
+            task.setLockedUntil(until);
+        }
         return changed == 1;
     }
 
@@ -71,8 +83,10 @@ public class AsyncTaskServiceImpl implements AsyncTaskService {
     public void finish(AsyncTask task, String error) {
         long now = System.currentTimeMillis();
         int count = task.getRetryCount() + (error == null ? 0 : 1);
-        String state = error == null ? "SUCCESS" : count >= MAX_ATTEMPTS ? "FAILED" : "WAITING";
-        mapper.update(null, Wrappers.<AsyncTask>lambdaUpdate()
+        // 外部通知超时可能已送达，交由人工核实后重试。
+        boolean retryable = "OSS_DELETE".equals(task.getTaskType()) && count < MAX_ATTEMPTS;
+        String state = error == null ? "SUCCESS" : retryable ? "WAITING" : "FAILED";
+        int changed = mapper.update(null, Wrappers.<AsyncTask>lambdaUpdate()
             .eq(AsyncTask::getTaskId, task.getTaskId()).eq(AsyncTask::getStatus, "RUNNING")
             .eq(AsyncTask::getLockedUntil, task.getLockedUntil())
             .set(AsyncTask::getStatus, state).set(AsyncTask::getRetryCount, count)
@@ -80,6 +94,9 @@ public class AsyncTaskServiceImpl implements AsyncTaskService {
             .set(AsyncTask::getNextRetryTime, now + (5000L << count))
             .set(error == null, AsyncTask::getPayload, null)
             .set(!"WAITING".equals(state), AsyncTask::getFinishTime, now));
+        if (changed != 1) {
+            throw new ServiceException("任务执行权已变更，无法更新结果");
+        }
     }
 
     @Override

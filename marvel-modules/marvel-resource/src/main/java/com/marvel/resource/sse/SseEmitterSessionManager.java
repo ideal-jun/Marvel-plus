@@ -1,5 +1,7 @@
 package com.marvel.resource.sse;
 
+import com.marvel.auth.api.event.SessionClosedEvent;
+import org.springframework.context.event.EventListener;
 import cn.hutool.core.map.MapUtil;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -191,7 +193,7 @@ public class SseEmitterSessionManager {
         if (payload == null) {
             return;
         }
-        sendMessage(userId, JsonUtils.toJsonString(payload));
+        sendMessage(userId, change(payload));
     }
 
     /**
@@ -216,9 +218,20 @@ public class SseEmitterSessionManager {
         if (payload == null) {
             return;
         }
-        sendMessage(JsonUtils.toJsonString(payload));
+        sendMessage(change(payload));
     }
 
+
+    private record Change(String type, Long messageId) {}
+
+    private String change(PushPayloadDTO payload) {
+        return JsonUtils.toJsonString(new Change(payload.getSource(), payload.getMessageId()));
+    }
+
+    @EventListener
+    public void closeSession(SessionClosedEvent event) {
+        disconnect(event.userId(), event.token());
+    }
 
     public int connectionCount() {
         return sessions.values().stream().mapToInt(Map::size).sum();

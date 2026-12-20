@@ -1,7 +1,6 @@
 package com.marvel.resource.service.impl;
 
-import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.convert.Convert;
+import com.marvel.resource.mapper.SysOssConfigMapper;
 import cn.hutool.core.io.IoUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -16,7 +15,6 @@ import com.marvel.common.mybatis.core.page.PageQuery;
 import com.marvel.common.mybatis.core.query.QueryBuilder;
 import com.marvel.resource.service.AsyncTaskService;
 import com.marvel.common.redis.utils.CacheUtils;
-import com.marvel.resource.api.dto.OssDTO;
 import com.marvel.resource.domain.SysOss;
 import com.marvel.resource.domain.SysOssExt;
 import com.marvel.resource.domain.bo.SysOssBo;
@@ -60,6 +58,7 @@ import java.util.function.Supplier;
 public class SysOssServiceImpl implements SysOssService {
 
     private final SysOssMapper ossMapper;
+    private final SysOssConfigMapper configs;
     private final AsyncTaskService tasks;
 
     @Override
@@ -87,61 +86,6 @@ public class SysOssServiceImpl implements SysOssService {
             return null;
         }).toList();
         List<SysOssVo> list = ThreadUtils.virtualSubmitAll(suppliers);
-        list.removeAll(Collections.singleton(null));
-        return list;
-    }
-
-    /**
-     * 根据一组 ossIds 获取对应文件的 URL 列表
-     *
-     * @param ossIds 以逗号分隔的 ossId 字符串
-     * @return 以逗号分隔的文件 URL 字符串
-     */
-    @Override
-    public String selectUrlByIds(String ossIds) {
-        List<Long> ids = StringUtils.splitTo(ossIds, Convert::toLong);
-        SysOssService ossService = SpringUtils.getAopProxy(this);
-        List<Supplier<String>> suppliers = ids.stream().map(id -> (Supplier<String>) () -> {
-            SysOssVo vo = ossService.getById(id);
-            if (ObjectUtil.isNotNull(vo)) {
-                try {
-                    return this.matchingUrl(vo).getUrl();
-                } catch (Exception ignored) {
-                    // 如果oss异常无法连接则将数据直接返回
-                    return vo.getUrl();
-                }
-            }
-            return null;
-        }).toList();
-        List<String> list = ThreadUtils.virtualSubmitAll(suppliers);
-        list.removeAll(Collections.singleton(null));
-        return StringUtils.joinComma(list);
-    }
-
-    /**
-     * 根据逗号分隔的文件主键列表查询文件传输对象集合。
-     *
-     * @param ossIds 逗号分隔的文件主键字符串
-     * @return 文件传输对象列表
-     */
-    @Override
-    public List<OssDTO> selectByIds(String ossIds) {
-        List<Long> ids = StringUtils.splitTo(ossIds, Convert::toLong);
-        var ossService = SpringUtils.getAopProxy(this);
-        List<Supplier<OssDTO>> suppliers = ids.stream().map(id -> (Supplier<OssDTO>) () -> {
-            SysOssVo vo = ossService.getById(id);
-            if (ObjectUtil.isNotNull(vo)) {
-                try {
-                    vo.setUrl(this.matchingUrl(vo).getUrl());
-                    return BeanUtil.toBean(vo, OssDTO.class);
-                } catch (Exception ignored) {
-                    // 如果oss异常无法连接则将数据直接返回
-                    return BeanUtil.toBean(vo, OssDTO.class);
-                }
-            }
-            return null;
-        }).toList();
-        List<OssDTO> list = ThreadUtils.virtualSubmitAll(suppliers);
         list.removeAll(Collections.singleton(null));
         return list;
     }
@@ -270,8 +214,9 @@ public class SysOssServiceImpl implements SysOssService {
         }
         for (SysOss file : list) {
             CacheUtils.evict(CacheNames.SYS_OSS, file.getOssId());
-            tasks.enqueue("OSS_DELETE", file.getOssId().toString(),
-                new AsyncTaskService.Payload(file.getService(), null, file.getFileName()));
+            var target = AsyncTaskService.Target.of(configs.requireByKey(file.getService()));
+            tasks.enqueue(file.getOssId().toString(),
+                new AsyncTaskService.OssDelete(file.getService(), file.getFileName(), target));
         }
         return true;
     }

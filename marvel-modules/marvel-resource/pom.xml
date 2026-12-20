@@ -15,6 +15,10 @@
 
     <dependencies>
         <dependency>
+            <groupId>com.marvel</groupId>
+            <artifactId>marvel-api-auth</artifactId>
+        </dependency>
+        <dependency>
             <groupId>io.micrometer</groupId>
             <artifactId>micrometer-core</artifactId>
         </dependency>

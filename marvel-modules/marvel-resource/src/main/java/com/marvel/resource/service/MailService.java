@@ -5,5 +5,5 @@ import java.util.Set;
 
 /** 邮件发送服务。 */
 public interface MailService extends MailApi {
-    void deliver(Set<String> recipients, String subject, String message);
+    void deliver(String recipient, String subject, String message);
 }

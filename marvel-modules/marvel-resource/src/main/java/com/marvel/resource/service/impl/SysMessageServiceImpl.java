@@ -88,53 +88,11 @@ public class SysMessageServiceImpl implements SysMessageService {
      * @param message 文本消息内容
      */
     @Override
-    public void sendMessage(Long userId, String message) {
-        sendMessage(userId, buildDefaultMessage(message));
-    }
-
-    /**
-     * 全局广播文本消息
-     *
-     * @param message 文本消息内容
-     */
-    @Override
-    public void sendMessage(String message) {
-        sendMessage(buildDefaultMessage(message));
-    }
-
-    /**
-     * 发送指定用户自定义消息体
-     *
-     * @param userId  目标用户ID
-     * @param payload 消息推送体
-     */
-    @Override
-    public void sendMessage(Long userId, PushPayloadDTO payload) {
-        sse.ifPresent(manager -> TransactionUtils.afterCommit(() -> manager.sendMessage(userId, payload)));
-    }
-
-    /**
-     * 全局广播自定义消息体
-     *
-     * @param payload 消息推送体
-     */
-    @Override
-    public void sendMessage(PushPayloadDTO payload) {
-        sse.ifPresent(manager -> TransactionUtils.afterCommit(() -> manager.sendMessage(payload)));
-    }
-
-    /**
-     * 批量发布消息给指定用户列表
-     *
-     * @param userIds 用户ID集合
-     * @param payload 消息推送体
-     */
-    @Override
     public void publishMessage(List<Long> userIds, PushPayloadDTO payload) {
         if (CollUtil.isEmpty(userIds)) {
             return;
         }
-        List<Long> recipients = List.copyOf(userIds);
+        List<Long> recipients = userIds.stream().distinct().toList();
         storeMessage(recipients, payload);
         sse.ifPresent(manager -> TransactionUtils.afterCommit(() ->
             recipients.forEach(id -> manager.sendMessage(id, payload))));
@@ -146,19 +104,9 @@ public class SysMessageServiceImpl implements SysMessageService {
      * @param message 文本消息内容
      */
     @Override
-    public void publishAll(String message) {
-        publishAll(buildDefaultMessage(message));
-    }
-
-    /**
-     * 发布全局广播自定义消息体
-     *
-     * @param payload 消息推送体
-     */
-    @Override
     public void publishAll(PushPayloadDTO payload) {
         storeMessage(null, payload);
-        sendMessage(payload);
+        sse.ifPresent(manager -> TransactionUtils.afterCommit(() -> manager.sendMessage(payload)));
     }
 
     /**
@@ -235,6 +183,10 @@ public class SysMessageServiceImpl implements SysMessageService {
     public void mark(Long userId, Long messageId, boolean hide) {
         if (messageMapper.selectCount(visible(userId).eq(SysMessage::getMessageId, messageId)) == 0) {
             throw new ServiceException("消息不存在或已不可见");
+        }
+        if (hide ? messageMapper.hide(userId, messageId) > 0
+            : messageMapper.readIds(userId, List.of(messageId)).contains(messageId)) {
+            return;
         }
         saveState(userId, messageId, hide);
     }
@@ -373,15 +325,5 @@ public class SysMessageServiceImpl implements SysMessageService {
             return null;
         }
         return JsonUtils.parseObject(dataJson, Object.class);
-    }
-
-    /**
-     * 构建默认格式的消息体
-     *
-     * @param message 消息内容
-     * @return 默认消息体
-     */
-    private PushPayloadDTO buildDefaultMessage(String message) {
-        return PushPayloadDTO.of(PushTypeEnum.MESSAGE, PushSourceEnum.BACKEND, message, null);
     }
 }

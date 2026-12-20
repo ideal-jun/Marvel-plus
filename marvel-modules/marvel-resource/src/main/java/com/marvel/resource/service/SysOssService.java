@@ -3,7 +3,6 @@ package com.marvel.resource.service;
 import com.marvel.common.core.domain.PageResult;
 import com.marvel.common.core.exception.ServiceException;
 import com.marvel.common.mybatis.core.page.PageQuery;
-import com.marvel.resource.api.OssApi;
 import com.marvel.resource.domain.SysOssExt;
 import com.marvel.resource.domain.bo.SysOssBo;
 import com.marvel.resource.domain.vo.SysOssVo;
@@ -15,7 +14,7 @@ import java.util.Collection;
 import java.util.List;
 
 /** 文件存储服务。 */
-public interface SysOssService extends OssApi {
+public interface SysOssService {
 
     /**
      * 查询OSS对象存储列表

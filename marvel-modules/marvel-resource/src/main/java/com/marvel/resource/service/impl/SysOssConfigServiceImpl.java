@@ -1,5 +1,12 @@
 package com.marvel.resource.service.impl;
 
+import com.marvel.resource.mapper.SysOssMapper;
+import com.marvel.resource.mapper.AsyncTaskMapper;
+import com.marvel.resource.domain.SysOss;
+import com.marvel.resource.domain.AsyncTask;
+import com.marvel.resource.service.AsyncTaskService.Target;
+import com.marvel.resource.service.AsyncTaskService.OssDelete;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.lock.annotation.Lock4j;
@@ -21,16 +28,13 @@ import com.marvel.resource.domain.bo.SysOssConfigBo;
 import com.marvel.resource.domain.vo.SysOssConfigVo;
 import com.marvel.resource.event.OssConfigChangeEvent;
 import com.marvel.resource.infrastructure.oss.constant.OssConstant;
-import com.marvel.resource.infrastructure.oss.factory.OssFactory;
 import com.marvel.resource.mapper.SysOssConfigMapper;
 import com.marvel.resource.service.SysOssConfigService;
 import java.util.Collection;
-import java.util.HashSet;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -49,44 +53,19 @@ public class SysOssConfigServiceImpl implements SysOssConfigService {
     private final ApplicationEventPublisher events;
 
     private final SysOssConfigMapper ossConfigMapper;
+    private final SysOssMapper files;
+    private final AsyncTaskMapper tasks;
 
     @Override
     @Lock4j(name = "oss:config", keys = "'write'")
-    @Scheduled(initialDelay = 60000, fixedDelay = 60000)
     public void init() {
-        try {
-            List<SysOssConfig> list = ossConfigMapper.selectList();
-            // 只清理已从配置表移除的键。保留其他配置，避免刷新时出现空窗。
-            var cached = RedisUtils.getClient().<String, String>getMap(CacheNames.SYS_OSS_CONFIG);
-            var stale = new HashSet<>(cached.readAllKeySet());
-            list.forEach(config -> stale.remove(config.getConfigKey()));
-            for (String key : stale) {
-                CacheUtils.evict(CacheNames.SYS_OSS_CONFIG, key);
-                OssFactory.remove(key);
+        CacheUtils.clear(CacheNames.SYS_OSS_CONFIG);
+        RedisUtils.deleteObject(OssConstant.DEFAULT_CONFIG_KEY);
+        for (SysOssConfig config : ossConfigMapper.selectList()) {
+            publishOssConfigSaved(config, null);
+            if (SystemConstants.YES.equals(config.getStatus())) {
+                events.publishEvent(OssConfigChangeEvent.useDefault(config.getConfigKey()));
             }
-
-            boolean hasDefaultConfig = false;
-            // 加载OSS初始化配置
-            for (SysOssConfig config : list) {
-                String configKey = config.getConfigKey();
-                if (SystemConstants.YES.equals(config.getStatus())) {
-                    if (!configKey.equals(RedisUtils.getCacheObject(OssConstant.DEFAULT_CONFIG_KEY))) {
-                        RedisUtils.setCacheObject(OssConstant.DEFAULT_CONFIG_KEY, configKey);
-                    }
-                    hasDefaultConfig = true;
-                }
-                String json = JsonUtils.toJsonString(config);
-                if (!json.equals(cached.get(configKey))) {
-                    CacheUtils.put(CacheNames.SYS_OSS_CONFIG, configKey, json);
-                    OssFactory.remove(configKey);
-                }
-            }
-            if (!hasDefaultConfig) {
-                RedisUtils.deleteObject(OssConstant.DEFAULT_CONFIG_KEY);
-            }
-        } catch (RuntimeException e) {
-            log.error("OSS配置初始化失败", e);
-            throw e;
         }
     }
 
@@ -157,6 +136,10 @@ public class SysOssConfigServiceImpl implements SysOssConfigService {
         if (flag) {
             // 从数据库查询完整的数据做缓存
             config = ossConfigMapper.selectById(config.getOssConfigId());
+            if (!oldConfig.getConfigKey().equals(config.getConfigKey())
+                || !Target.of(oldConfig).equals(Target.of(config))) {
+                checkUnused(oldConfig);
+            }
             publishOssConfigSaved(config, oldConfig.getConfigKey());
             if (SystemConstants.YES.equals(config.getStatus())) {
                 events.publishEvent(OssConfigChangeEvent.useDefault(config.getConfigKey()));
@@ -170,6 +153,21 @@ public class SysOssConfigServiceImpl implements SysOssConfigService {
      *
      * @param entity 待保存的对象存储配置实体
      */
+    private void checkUnused(SysOssConfig config) {
+        String key = config.getConfigKey();
+        if (files.lambda().eq(SysOss::getService, key).exists()) {
+            throw new ServiceException("存储配置仍有关联文件，不能删除或变更存储目标");
+        }
+        var pending = tasks.selectList(Wrappers.<AsyncTask>lambdaQuery()
+            .select(AsyncTask::getPayload).eq(AsyncTask::getTaskType, "OSS_DELETE")
+            .ne(AsyncTask::getStatus, "SUCCESS"));
+        for (AsyncTask task : pending) {
+            if (key.equals(JsonUtils.parseObject(task.getPayload(), OssDelete.class).destination())) {
+                throw new ServiceException("请先处理该配置未完成的文件删除任务");
+            }
+        }
+    }
+
     private void validEntityBeforeSave(SysOssConfig entity) {
         if (ossConfigMapper.lambda()
             .eq(SysOssConfig::getConfigKey, entity.getConfigKey())
@@ -195,6 +193,7 @@ public class SysOssConfigServiceImpl implements SysOssConfigService {
         if (list.stream().anyMatch(config -> SystemConstants.YES.equals(config.getStatus()))) {
             throw new ServiceException("请先切换默认存储配置");
         }
+        list.forEach(this::checkUnused);
         if (ossConfigMapper.deleteByIds(ids) != list.size()) {
             throw new ServiceException("删除存储配置失败");
         }

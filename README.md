@@ -26,9 +26,9 @@ Controller 负责 HTTP 参数绑定、权限注解、表单校验和响应包装
 
 | 契约 | 提供能力 |
 | --- | --- |
-| `marvel-api-auth` | `SessionApi` 解锁账号、在线会话 DTO，由 `marvel-auth` 提供会话服务 |
+| `marvel-api-auth` | `SessionApi` 解锁账号、在线会话 DTO、会话关闭事件，由 `marvel-auth` 提供会话服务 |
 | `marvel-api-system` | 认证账户与权限、用户、部门、岗位、角色、任务候选人及会话清理事件 |
-| `marvel-api-resource` | 文件、消息、邮件、短信 |
+| `marvel-api-resource` | 消息、邮件、短信 |
 | `marvel-api-workflow` | 业务流程发起、办理和状态查询 |
 
 跨模块调用时，提供方的 Service 接口继承 `XxxApi`，实现类只实现 Service 接口。例如 `SysUserService extends UserApi`，`SysUserServiceImpl implements SysUserService`。用户管理注入 `SysUserService`，工作流注入 `UserApi`，两者使用同一个 Spring Bean。无外部调用需求的业务只需本地 Service 接口与实现。
@@ -39,7 +39,7 @@ Controller 负责 HTTP 参数绑定、权限注解、表单校验和响应包装
 
 - 业务写入由 Service 实现类声明本地事务。公告、审批及其站内信在调用线程中写入，消息保存失败会回滚业务。流程抄送和业务事件仍在事务内同步处理。
 - SSE 在提交后投递。工作流邮件、短信按收件人入队，删除文件时在删除元数据的同一事务中写入对象清理任务。任务执行与恢复见[第十阶段运维说明](docs/operations.md)。
-- OSS 配置的写入使用同一把 Lock4j 锁。新增配置默认为非默认，编辑保留原状态。使用 `PUT /resource/oss/config/changeStatus` 传入 `ossConfigId` 和 `status=Y` 切换默认项。服务端从数据库读取配置键，提交成功后更新 Redis 和客户端缓存。先切换默认项再删除旧项。
+- OSS 配置的写入使用同一把 Lock4j 锁。新增配置默认为非默认，编辑保留原状态。使用 `PUT /resource/oss/config/changeStatus` 传入 `ossConfigId` 和 `status=Y` 切换默认项。服务端从数据库读取配置键，提交成功后更新 Redis 和客户端缓存。删除旧配置前需切换默认项，并处理关联文件和未完成的删除任务。文件查询直接调用资源模块内的 `SysOssService`。
 - Spring Cache 沿用事务感知的缓存管理器。保留 Redis 键、有效期、序列化类型，以及缓存查询通过代理调用的方式。升级本批无需清空 Redis。
 
 ## 公共模块与单体运行
@@ -49,7 +49,7 @@ Controller 负责 HTTP 参数绑定、权限注解、表单校验和响应包装
 - `marvel-auth` 随主应用启动，沿用 `/auth` 和 `/monitor/online` 路径。[认证配置](marvel-modules/marvel-auth/src/main/resources/auth.yml) 管理验证码和密码重试策略。认证通过 `AccountApi` 查询账户、加载权限并更新登录记录。密码摘要仅供本地认证，不能直接用作远程接口响应。
 - 系统模块发布角色或用户权限变更事件，认证模块在事务内登记清理记录，提交后按登录标识清理旧会话并定时复查。系统模块通过 `SessionApi` 解锁账户。
 - 登录日志与操作日志由系统模块异步监听 Spring 事件并写入数据库。跨模块数据库写入使用 Spring 本地事务。
-- SSE 由 `marvel-resource` 在当前进程内投递，适用于单实例部署。定向发布传入空收件人列表时跳过，广播使用 `publishAll`。关闭 `message.enabled` 后仍保存符合消息盒子条件的消息。
+- SSE 由 `marvel-resource` 在当前进程内投递，适用于单实例部署。仅推送来源类型和消息 ID，客户端通过消息接口获取详情。会话退出、被踢或被替换时关闭对应连接。定向发布传入空收件人列表时跳过，广播使用 `publishAll`。关闭 `message.enabled` 后仍保存符合消息盒子条件的消息。
 
 ## 架构和业务回归测试
 
@@ -115,7 +115,7 @@ IDE 启动类为 [com.marvel.MarvelApplication](marvel-admin/src/main/java/com/m
 
 `marvel-resource` 随 `marvel-admin` 启动，使用同一个数据源。文件、配置、消息盒子和 SSE 继续使用 `/resource/oss`、`/resource/oss/config`、`/resource/message/box` 和 `/resource/message`。
 
-系统通知和工作流通过 `marvel-api` 中的 `com.marvel.resource.api` 接口调用本地 Bean。`MessageApi` 负责站内消息，`OssApi` 提供文件查询，`MailApi` 和 `SmsApi` 负责业务通知投递。工作流选择接收人和渠道，资源模块处理具体发送。
+系统通知和工作流通过 `marvel-api` 中的 `com.marvel.resource.api` 接口调用本地 Bean。`MessageApi` 负责站内消息，`MailApi` 和 `SmsApi` 负责业务通知投递。工作流选择接收人和渠道，资源模块处理具体发送。
 
 - [资源公共配置](marvel-modules/marvel-resource/src/main/resources/resource.yml) 管理 SSE 以及业务短信开关。
 - [开发配置](marvel-modules/marvel-resource/src/main/resources/resource-dev.yml) 和 [生产配置](marvel-modules/marvel-resource/src/main/resources/resource-prod.yml) 管理邮件和 SMS4J 供应商参数，由对应的应用配置导入。

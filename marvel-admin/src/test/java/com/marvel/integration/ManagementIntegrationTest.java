@@ -43,6 +43,7 @@ class ManagementIntegrationTest {
             Long id = jdbc.queryForObject("select user_id from sys_user", Long.class);
             String initial = password();
             assertTrue(BCrypt.checkpw("fixture-only", initial));
+            jdbc.update("insert into sys_user_post values (?,9)", id);
             row.setNickName("Updated");
             importRow(row, true);
             assertEquals("Updated", jdbc.queryForObject("select nick_name from sys_user", String.class));
@@ -62,6 +63,12 @@ class ManagementIntegrationTest {
             other.setUserId(id);
             other.setUserName("alice");
             users.updateUser(other);
+            assertEquals(9L, jdbc.queryForObject("select post_id from sys_user_post", Long.class));
+            other.setPostIds(new Long[0]);
+            users.updateUser(other);
+            assertEquals(0, jdbc.queryForObject("select count(*) from sys_user_post", Integer.class));
+            other.setRoleIds(new Long[0]);
+            assertThrows(ServiceException.class, () -> users.updateUser(other));
             assertEquals(initial, password());
             users.resetUserPwd(id, "changed-for-test");
             assertTrue(BCrypt.checkpw("changed-for-test", password()));

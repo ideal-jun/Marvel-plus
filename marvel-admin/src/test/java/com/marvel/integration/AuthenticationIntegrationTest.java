@@ -1,5 +1,6 @@
 package com.marvel.integration;
 
+import com.marvel.auth.session.LoginWindow;
 import cn.hutool.crypto.digest.BCrypt;
 import com.marvel.auth.config.properties.CaptchaProperties;
 import com.marvel.auth.domain.bo.PasswordLoginBo;
@@ -32,7 +33,7 @@ class AuthenticationIntegrationTest {
     @Autowired RedissonClient redis;
     private final AccountApi accounts = mock(AccountApi.class);
     private final CaptchaProperties properties = new CaptchaProperties();
-    private final LoginServiceImpl service = new LoginServiceImpl(event -> {}, accounts, new CaptchaServiceImpl(properties));
+    private final LoginServiceImpl service = new LoginServiceImpl(event -> {}, accounts, new LoginWindow(), new CaptchaServiceImpl(properties));
     private final PasswordLoginBo body = new PasswordLoginBo();
 
     @BeforeEach

@@ -1,5 +1,8 @@
 package com.marvel.resource.infrastructure.oss.factory;
 
+import com.marvel.common.core.utils.SpringUtils;
+import com.marvel.resource.service.SysOssConfigService;
+import com.marvel.resource.domain.SysOssConfig;
 import lombok.extern.slf4j.Slf4j;
 import com.marvel.common.core.constant.CacheNames;
 import com.marvel.common.core.utils.StringUtils;
@@ -35,6 +38,10 @@ public class OssFactory {
         // 获取redis 默认类型
         String configKey = RedisUtils.getCacheObject(OssConstant.DEFAULT_CONFIG_KEY);
         if (StringUtils.isEmpty(configKey)) {
+            SpringUtils.getBean(SysOssConfigService.class).init();
+            configKey = RedisUtils.getCacheObject(OssConstant.DEFAULT_CONFIG_KEY);
+        }
+        if (StringUtils.isEmpty(configKey)) {
             throw S3StorageException.form("文件存储服务类型无法找到!");
         }
         return instance(configKey);
@@ -49,8 +56,20 @@ public class OssFactory {
         }
         String json = CacheUtils.get(CacheNames.SYS_OSS_CONFIG, configKey);
         if (json == null) {
+            SpringUtils.getBean(SysOssConfigService.class).init();
+            json = CacheUtils.get(CacheNames.SYS_OSS_CONFIG, configKey);
+        }
+        if (json == null) {
             throw S3StorageException.form("系统异常, '" + configKey + "'配置信息不存在!");
         }
+        return client(configKey, json);
+    }
+
+    public static OssClient forDeletion(SysOssConfig verified) {
+        return client(verified.getConfigKey(), JsonUtils.toJsonString(verified));
+    }
+
+    private static OssClient client(String configKey, String json) {
         OssProperties properties = JsonUtils.parseObject(json, OssProperties.class);
         OssClientConfig config = OssClientConfig.formProperties(properties);
         ReentrantLock lock = getClientLock(configKey);

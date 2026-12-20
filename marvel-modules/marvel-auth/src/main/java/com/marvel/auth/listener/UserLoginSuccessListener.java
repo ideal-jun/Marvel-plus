@@ -8,17 +8,11 @@ import com.marvel.auth.event.UserLoginSuccessEvent;
 import com.marvel.auth.service.LoginService;
 import com.marvel.common.core.constant.CacheNames;
 import com.marvel.common.core.constant.Constants;
-import com.marvel.common.core.enums.PushSourceEnum;
-import com.marvel.common.core.enums.PushTypeEnum;
-import com.marvel.common.core.utils.DateUtils;
 import com.marvel.common.core.utils.MessageUtils;
 import com.marvel.common.core.utils.ServletUtils;
-import com.marvel.common.core.utils.StringUtils;
 import com.marvel.common.core.utils.ip.AddressUtils;
 import com.marvel.common.redis.utils.RedisUtils;
 import com.marvel.common.security.utils.LoginHelper;
-import com.marvel.resource.api.MessageApi;
-import com.marvel.resource.api.dto.PushPayloadDTO;
 import com.marvel.system.api.AccountApi;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -26,10 +20,6 @@ import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
 import java.time.Duration;
-import java.util.Date;
-import java.util.List;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.TimeUnit;
 
 /**
  * 用户登录成功监听器。
@@ -49,9 +39,6 @@ public class UserLoginSuccessListener {
      *
      * @param event 用户登录成功事件
      */
-    private final ScheduledExecutorService scheduledExecutorService;
-    private final MessageApi messageApi;
-
     @EventListener
     public void handleLoginSuccess(UserLoginSuccessEvent event) {
         SaLoginParameter loginParameter = event.loginParameter();
@@ -79,21 +66,6 @@ public class UserLoginSuccessListener {
         loginService.recordLoginInfo(username, Constants.LOGIN_SUCCESS, MessageUtils.message("user.login.success"));
         Long userId = (Long) loginParameter.getExtra(LoginHelper.USER_KEY);
         accountApi.updateLastLoginInfo(userId, ip);
-        sendWelcomeMessage(userId);
-        log.info("user doLogin, userId:{}, token:***{}", event.loginId(), StringUtils.right(tokenValue, 8));
-    }
-
-    private void sendWelcomeMessage(Long userId) {
-        scheduledExecutorService.schedule(() -> {
-            messageApi.publishMessage(
-                List.of(userId),
-                PushPayloadDTO.of(
-                    PushTypeEnum.MESSAGE,
-                    PushSourceEnum.BACKEND,
-                    DateUtils.getTodayHour(new Date()) + "好，欢迎登录 Marvel-Plus 后台管理系统",
-                    null
-                )
-            );
-        }, 5, TimeUnit.SECONDS);
+        log.info("user doLogin, userId:{}", event.loginId());
     }
 }

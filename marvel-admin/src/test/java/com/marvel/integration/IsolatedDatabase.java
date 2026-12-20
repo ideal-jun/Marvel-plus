@@ -69,7 +69,7 @@ class IsolatedDatabase {
         config.setEnvironment(new Environment("test", new SpringManagedTransactionFactory(), source));
         GlobalConfigUtils.setGlobalConfig(config, new GlobalConfig()
             .setDbConfig(new GlobalConfig.DbConfig()).setSqlInjector(new MPJSqlInjector()));
-        List.of(AsyncTaskMapper.class, SysOssConfigMapper.class, SysNoticeMapper.class, SysMessageMapper.class,
+        List.of(SysOssMapper.class, AsyncTaskMapper.class, SysOssConfigMapper.class, SysNoticeMapper.class, SysMessageMapper.class,
             SysUserMapper.class, SysUserRoleMapper.class, SysUserPostMapper.class, SysRoleMapper.class,
             SysRoleMenuMapper.class, SysRoleDeptMapper.class, SysMenuMapper.class, SysDeptMapper.class, SysConfigMapper.class).forEach(config::addMapper);
         return new SqlSessionTemplate(new MybatisSqlSessionFactoryBuilder().build(config));
@@ -103,7 +103,8 @@ class IsolatedDatabase {
 
     @Bean
     SysOssConfigService storage(SqlSessionTemplate sql, ApplicationEventPublisher events) {
-        return new SysOssConfigServiceImpl(events, sql.getMapper(SysOssConfigMapper.class));
+        return new SysOssConfigServiceImpl(events, sql.getMapper(SysOssConfigMapper.class),
+            sql.getMapper(SysOssMapper.class), sql.getMapper(AsyncTaskMapper.class));
     }
 
     @Bean

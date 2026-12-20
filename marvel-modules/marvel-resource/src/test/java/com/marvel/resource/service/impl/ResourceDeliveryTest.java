@@ -1,6 +1,5 @@
 package com.marvel.resource.service.impl;
 
-import com.marvel.common.core.exception.ServiceException;
 import com.marvel.resource.infrastructure.mail.config.properties.MailProperties;
 import com.marvel.resource.infrastructure.mail.core.MailBuilder;
 import org.dromara.sms4j.api.SmsBlend;
@@ -36,8 +35,7 @@ class ResourceDeliveryTest {
         try (var mail = mockStatic(MailBuilder.class)) {
             MailBuilder builder = mock(MailBuilder.class, RETURNS_SELF);
             mail.when(MailBuilder::of).thenReturn(builder);
-            service.deliver(Set.of(), "subject", "text");
-            service.deliver(Set.of("test@example.invalid"), "subject", "text");
+            service.deliver("test@example.invalid", "subject", "text");
             verify(builder).to(Set.of("test@example.invalid"));
             verify(builder).subject("subject");
             verify(builder).text("text");
@@ -61,7 +59,8 @@ class ResourceDeliveryTest {
             var params = new LinkedHashMap<>(Map.of("notice", "text"));
             when(sender.sendMessage(anyString(), eq("template"), eq(params)))
                 .thenThrow(new IllegalStateException()).thenReturn(ok);
-            assertThrows(ServiceException.class, () -> service.deliver(Set.of("a", "b"), "text"));
+            assertThrows(IllegalStateException.class, () -> service.deliver("a", "text"));
+            service.deliver("b", "text");
             verify(sender).sendMessage("a", "template", params);
             verify(sender).sendMessage("b", "template", params);
         }

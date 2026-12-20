@@ -1,5 +1,6 @@
 package com.marvel.auth.service;
 
+import com.marvel.auth.session.LoginWindow;
 import cn.dev33.satoken.stp.StpUtil;
 import com.marvel.auth.config.properties.CaptchaProperties;
 import com.marvel.auth.controller.CaptchaController;
@@ -35,7 +36,7 @@ class AuthenticationTest {
     void missingOrDisabledAccountCannotLoadPermissions() {
         AccountApi accounts = mock(AccountApi.class);
         CaptchaService captcha = mock(CaptchaService.class);
-        LoginService service = new LoginServiceImpl(event -> {}, accounts, captcha);
+        LoginService service = new LoginServiceImpl(event -> {}, accounts, new LoginWindow(), captcha);
         PasswordLoginBo body = new PasswordLoginBo();
         body.setUsername("test");
         when(accounts.getAccountByUsername("test")).thenReturn(null,

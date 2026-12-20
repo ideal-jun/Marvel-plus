@@ -224,8 +224,20 @@ public class SysRoleServiceImpl implements SysRoleService {
         if (SystemConstants.DISABLE.equals(role.getStatus()) && this.countUserRoleByRoleId(role.getRoleId()) > 0) {
             throw new ServiceException("角色已分配，不能禁用!");
         }
-        // 仅更新角色基础字段，避免影响权限分配。
-        return roleChanged(role.getRoleId(), roleMapper.updateById(role));
+        SysRole old = roleMapper.selectById(role.getRoleId());
+        int rows = roleMapper.lambda()
+            .set(SysRole::getRoleKey, role.getRoleKey())
+            .set(SysRole::getRoleName, role.getRoleName())
+            .setIfPresent(SysRole::getRoleSort, role.getRoleSort())
+            .setIfPresent(SysRole::getRemark, role.getRemark())
+            .setIfPresent(SysRole::getStatus, role.getStatus())
+            .eq(SysRole::getRoleId, role.getRoleId()).updateCount();
+        boolean changed = !Objects.equals(old.getRoleKey(), role.getRoleKey())
+            || role.getStatus() != null && !Objects.equals(old.getStatus(), role.getStatus());
+        if (rows < 1) {
+            throw new ServiceException("修改角色失败，请联系管理员");
+        }
+        return changed ? roleChanged(role.getRoleId(), rows) : rows;
     }
 
     @CacheEvict(cacheNames = CacheNames.SYS_ROLE_CUSTOM, key = "#bo.roleId")
@@ -234,8 +246,11 @@ public class SysRoleServiceImpl implements SysRoleService {
     public int updateRolePermission(SysRoleBo bo) {
         checkRoleAccess(bo.getRoleId());
         checkRoleAllowed(bo);
-        SysRole role = MapstructUtils.convert(bo, SysRole.class);
-        // 更新权限相关配置字段（数据范围、树联动）。
+        SysRole role = new SysRole();
+        role.setRoleId(bo.getRoleId());
+        role.setDataScope(bo.getDataScope());
+        role.setMenuCheckStrictly(bo.getMenuCheckStrictly());
+        role.setDeptCheckStrictly(bo.getDeptCheckStrictly());
         if (roleMapper.updateById(role) < 1) {
             throw new ServiceException("修改角色权限失败");
         }

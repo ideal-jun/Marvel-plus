@@ -22,20 +22,16 @@ public class MailServiceImpl implements MailService {
     public void send(Set<String> emails, String subject, String message) {
         if (Boolean.TRUE.equals(properties.getEnabled())) {
             for (String recipient : emails) {
-                tasks.enqueue("MAIL", null,
-                    new AsyncTaskService.Payload(recipient, subject, message));
+                tasks.enqueue(null, new AsyncTaskService.Mail(recipient, subject, message));
             }
         }
     }
 
     @Override
-    public void deliver(Set<String> emails, String subject, String message) {
-        if (!(Boolean.TRUE.equals(properties.getEnabled()))) {
+    public void deliver(String recipient, String subject, String message) {
+        if (!Boolean.TRUE.equals(properties.getEnabled())) {
             throw new IllegalStateException("通知渠道已关闭");
         }
-        if (!Boolean.TRUE.equals(properties.getEnabled()) || emails.isEmpty()) {
-            return;
-        }
-        MailBuilder.of().to(emails).subject(subject).text(message).send();
+        MailBuilder.of().to(Set.of(recipient)).subject(subject).text(message).send();
     }
 }

@@ -52,6 +52,25 @@ class TransactionIntegrationTest {
     }
 
     @Test
+    void storageCannotLoseItsFilesOrPendingDeletions(@Autowired org.mybatis.spring.SqlSessionTemplate sql) {
+        jdbc.update("insert into sys_oss values (10, 'new')");
+        assertThrows(ServiceException.class, () -> storage.deleteWithValidByIds(List.of(2L), false));
+        var update = target(2);
+        update.setConfigKey("new");
+        update.setBucketName("another");
+        assertThrows(ServiceException.class, () -> storage.updateByBo(update));
+        assertNull(jdbc.queryForObject("select bucket_name from sys_oss_config where oss_config_id=2", String.class));
+        jdbc.update("delete from sys_oss");
+        var tasks = new AsyncTaskServiceImpl(sql.getMapper(AsyncTaskMapper.class));
+        tasks.enqueue("10", new AsyncTaskService.OssDelete("new", "file", null));
+        assertThrows(ServiceException.class, () -> storage.deleteWithValidByIds(List.of(2L), false));
+        var task = tasks.candidates().getFirst();
+        assertTrue(tasks.claim(task));
+        tasks.finish(task, null);
+        assertTrue(storage.deleteWithValidByIds(List.of(2L), false));
+    }
+
+    @Test
     void missingOrRejectedTargetKeepsPreviousDefault() {
         assertThrows(ServiceException.class, () -> storage.updateOssConfigStatus(target(99)));
         assertEquals("old", defaultKey());
@@ -96,6 +115,13 @@ class TransactionIntegrationTest {
         edit.setMenuIds(new Long[0]);
         try (var login = mockStatic(LoginHelper.class)) {
             login.when(LoginHelper::isSuperAdmin).thenReturn(true);
+            edit.setRoleName("Reader");
+            edit.setRoleSort(5);
+            edit.setRemark("sort only");
+            roles.updateRoleBaseInfo(edit);
+            assertEquals("1", jdbc.queryForObject("select data_scope from sys_role", String.class));
+            assertEquals(0, events.stream(OnlineUserCleanEvent.class).count());
+            edit.setRoleName("Unrelated");
             var error = assertThrows(ServiceException.class, () -> roles.updateRolePermission(edit));
             assertEquals("部门授权列表不能为空", error.getMessage());
             assertEquals("1", jdbc.queryForObject("select data_scope from sys_role", String.class));
@@ -104,6 +130,7 @@ class TransactionIntegrationTest {
             assertEquals(0, events.stream(OnlineUserCleanEvent.class).count());
             edit.setDeptIds(new Long[0]);
             roles.updateRolePermission(edit);
+            assertEquals("Reader", jdbc.queryForObject("select role_name from sys_role", String.class));
             assertEquals("2", jdbc.queryForObject("select data_scope from sys_role", String.class));
             assertEquals(1, events.stream(OnlineUserCleanEvent.class).count());
         }
@@ -127,18 +154,20 @@ class TransactionIntegrationTest {
             @Autowired PlatformTransactionManager manager) {
         var tasks = new AsyncTaskServiceImpl(
             sql.getMapper(AsyncTaskMapper.class));
-        var payload = new AsyncTaskService.Payload("store", null, "object");
+        var payload = new AsyncTaskService.OssDelete("store", "object", new AsyncTaskService.Target("host", "bucket", "", "N"));
         new TransactionTemplate(manager).executeWithoutResult(status -> {
-            tasks.enqueue("OSS_DELETE", "1", payload);
+            tasks.enqueue("1", payload);
             status.setRollbackOnly();
         });
         assertTrue(tasks.candidates().isEmpty());
-        tasks.enqueue("OSS_DELETE", "1", payload);
+        tasks.enqueue("1", payload);
         var first = tasks.candidates().getFirst();
         var duplicate = tasks.candidates().getFirst();
         assertTrue(tasks.claim(first));
         assertFalse(tasks.claim(duplicate));
         tasks.finish(first, "Timeout");
+        assertThrows(ServiceException.class, () -> tasks.finish(first, null));
+        assertFalse(tasks.claim(first));
         assertTrue(tasks.candidates().isEmpty());
         jdbc.update("update sys_async_task set next_retry_time=0,retry_count=4");
         var last = tasks.candidates().getFirst();
@@ -150,5 +179,14 @@ class TransactionIntegrationTest {
         tasks.finish(manual, null);
         assertNull(jdbc.queryForObject("select payload from sys_async_task", String.class));
         assertEquals(1, tasks.clean(Long.MAX_VALUE));
+        tasks.enqueue("event", new AsyncTaskService.Mail("address", "title", "text"));
+        var mail = tasks.candidates().getFirst();
+        assertTrue(tasks.claim(mail));
+        jdbc.update("update sys_async_task set locked_until=0");
+        var expired = tasks.candidates().getFirst();
+        assertTrue(tasks.claim(expired));
+        tasks.finish(expired, "unknown");
+        assertEquals(1, tasks.count("FAILED"));
+        assertTrue(tasks.candidates().isEmpty());
     }
 }

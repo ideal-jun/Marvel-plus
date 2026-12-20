@@ -27,10 +27,6 @@
         </dependency>
         <dependency>
             <groupId>com.marvel</groupId>
-            <artifactId>marvel-api-resource</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.marvel</groupId>
             <artifactId>marvel-common-core</artifactId>
         </dependency>
         <dependency>

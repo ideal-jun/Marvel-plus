@@ -7,14 +7,13 @@ import com.marvel.common.translation.annotation.TranslationType;
 import com.marvel.common.translation.constant.TransConstant;
 import com.marvel.common.translation.core.TranslationInterface;
 import com.marvel.resource.service.SysOssService;
-import com.marvel.resource.api.dto.OssDTO;
+import com.marvel.resource.domain.vo.SysOssVo;
 
 import org.springframework.stereotype.Component;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * OSS翻译实现
@@ -37,10 +36,8 @@ public class OssUrlTranslationImpl implements TranslationInterface<String> {
      */
     @Override
     public String translation(Object key, String other) {
-        if (key instanceof String ids) {
-            return ossService.selectUrlByIds(ids);
-        } else if (key instanceof Long id) {
-            return ossService.selectUrlByIds(id.toString());
+        if (key instanceof String || key instanceof Long) {
+            return translationBatch(Set.of(key), other).get(key);
         }
         return null;
     }
@@ -58,8 +55,7 @@ public class OssUrlTranslationImpl implements TranslationInterface<String> {
         if (ossIds.isEmpty()) {
             return Map.of();
         }
-        String idText = ossIds.stream().map(String::valueOf).collect(Collectors.joining(","));
-        Map<Long, String> ossUrls = new LinkedHashMap<>(StreamUtils.toMap(ossService.selectByIds(idText), OssDTO::getOssId, OssDTO::getUrl));
+        Map<Long, String> ossUrls = new LinkedHashMap<>(StreamUtils.toMap(ossService.listByIds(ossIds), SysOssVo::getOssId, SysOssVo::getUrl));
         Map<Object, String> result = new LinkedHashMap<>(keys.size());
         for (Object key : keys) {
             result.put(key, buildValue(key, ossUrls));

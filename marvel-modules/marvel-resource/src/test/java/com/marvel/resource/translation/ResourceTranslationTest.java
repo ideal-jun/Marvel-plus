@@ -1,6 +1,7 @@
 package com.marvel.resource.translation;
 
-import com.marvel.resource.api.dto.OssDTO;
+import java.util.Set;
+import com.marvel.resource.domain.vo.SysOssVo;
 import com.marvel.resource.service.SysOssService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -22,8 +23,8 @@ class ResourceTranslationTest {
     @DisplayName("批量翻译 OSS 地址")
     void shouldTranslateOssUrlsInBatch() {
         SysOssService service = mock(SysOssService.class);
-        when(service.selectUrlByIds("1")).thenReturn("https://file/1");
-        when(service.selectByIds("2,1")).thenReturn(List.of(
+        when(service.listByIds(Set.of(1L))).thenReturn(List.of(oss(1L, "https://file/1")));
+        when(service.listByIds(Set.of(2L, 1L))).thenReturn(List.of(
             oss(1L, "https://file/1"), oss(2L, "https://file/2")));
         OssUrlTranslationImpl translation = new OssUrlTranslationImpl(service);
 
@@ -31,11 +32,11 @@ class ResourceTranslationTest {
         assertNull(translation.translation(1, null));
         assertEquals(Map.of("2,1", "https://file/2,https://file/1", 1L, "https://file/1"),
             translation.translationBatch(new LinkedHashSet<>(List.of("2,1", 1L)), null));
-        verify(service).selectByIds("2,1");
+        verify(service).listByIds(Set.of(2L, 1L));
     }
 
-    private static OssDTO oss(Long id, String url) {
-        OssDTO oss = new OssDTO();
+    private static SysOssVo oss(Long id, String url) {
+        SysOssVo oss = new SysOssVo();
         oss.setOssId(id);
         oss.setUrl(url);
         return oss;

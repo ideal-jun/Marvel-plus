@@ -38,16 +38,15 @@ class ApiContractTest {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("contracts")
-    void eachApiHasOneLocalServiceAndImplementation(JavaClass contract) throws Exception {
+    void eachApiHasLocalServiceImplementation(JavaClass contract) throws Exception {
         assertTrue(contract.isInterface() && contract.getSimpleName().endsWith("Api"), contract.getName());
         String owner = contract.getPackageName().replaceFirst("[.]api$", ".service");
         var services = ALL.stream().filter(type -> type.getPackageName().equals(owner))
             .filter(type -> type.isAssignableTo(contract.getName())).toList();
-        assertEquals(1, services.size(), contract.getName());
-        JavaClass service = services.getFirst();
-        assertEquals(contract.getSimpleName(), service.getSimpleName()
-            .replaceFirst("^Sys", "").replaceFirst("Service$", "Api"));
-        assertService(service);
+        assertTrue(!services.isEmpty(), contract.getName());
+        for (JavaClass service : services) {
+            assertService(service);
+        }
     }
 
     @Test

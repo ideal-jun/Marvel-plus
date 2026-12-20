@@ -1,5 +1,6 @@
-DROP TABLE IF EXISTS sys_config, sys_dept, sys_oss_config, sys_role, sys_role_menu, sys_role_dept, sys_menu,
+DROP TABLE IF EXISTS sys_config, sys_dept, sys_oss, sys_oss_config, sys_role, sys_role_menu, sys_role_dept, sys_menu,
     sys_notice, sys_message, sys_user, sys_user_role, sys_user_post;
+CREATE TABLE sys_oss (oss_id BIGINT PRIMARY KEY, service VARCHAR);
 CREATE TABLE sys_oss_config (
     oss_config_id BIGINT PRIMARY KEY, config_key VARCHAR(30), status CHAR(1),
     access_key VARCHAR, secret_key VARCHAR, bucket_name VARCHAR, prefix VARCHAR, endpoint VARCHAR,

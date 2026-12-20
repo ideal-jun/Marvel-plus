@@ -337,19 +337,29 @@ public class SysUserServiceImpl implements SysUserService {
      */
     private void insertUserPost(SysUserBo user, boolean clear) {
         Long[] postIdArr = user.getPostIds();
-        if (ArrayUtil.isEmpty(postIdArr)) {
+        // 导入未提供岗位时保留原关联，页面显式传空数组时解除绑定。
+        if (postIdArr == null) {
             return;
         }
-        List<Long> postIds = Arrays.asList(postIdArr);
+        List<Long> postIds = Arrays.stream(postIdArr).distinct().toList();
 
         // 校验是否有权限操作这些岗位（含数据权限控制）
-        if (postMapper.selectPostCount(postIds) != postIds.size()) {
+        if (!postIds.isEmpty() && postMapper.selectPostCount(postIds) != postIds.size()) {
             throw new ServiceException("没有权限访问岗位的数据");
         }
 
         // 是否清除旧的用户岗位绑定
         if (clear) {
+            List<Long> previous = userPostMapper.lambda().select(SysUserPost::getPostId)
+                .eq(SysUserPost::getUserId, user.getUserId()).objs(Convert::toLong);
+            if (previous.size() == postIds.size() && new HashSet<>(previous).containsAll(postIds)) {
+                return;
+            }
             userPostMapper.lambda().eq(SysUserPost::getUserId, user.getUserId()).delete();
+            events.publishEvent(OnlineUserCleanEvent.byUsers(List.of(user.getUserId())));
+        }
+        if (postIds.isEmpty()) {
+            return;
         }
 
         // 构建用户岗位关联列表并批量插入
@@ -373,8 +383,11 @@ public class SysUserServiceImpl implements SysUserService {
      * @param clear   清除已存在的关联数据
      */
     private void insertUserRole(Long userId, Long[] roleIds, boolean clear) {
-        if (ArrayUtil.isEmpty(roleIds)) {
+        if (roleIds == null) {
             return;
+        }
+        if (roleIds.length == 0) {
+            throw new ServiceException("用户角色不能为空");
         }
 
         Set<Long> roleList = new LinkedHashSet<>(Arrays.asList(roleIds));

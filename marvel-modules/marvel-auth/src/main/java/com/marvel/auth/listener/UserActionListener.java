@@ -1,5 +1,6 @@
 package com.marvel.auth.listener;
 
+import com.marvel.auth.api.event.SessionClosedEvent;
 import cn.dev33.satoken.listener.SaTokenListener;
 import cn.dev33.satoken.stp.parameter.SaLoginParameter;
 import com.marvel.auth.event.UserLoginSuccessEvent;
@@ -35,7 +36,7 @@ public class UserActionListener implements SaTokenListener {
      */
     @Override
     public void doLogout(String loginType, Object loginId, String tokenValue) {
-        RedisUtils.deleteObject(CacheNames.ONLINE_TOKEN_KEY + tokenValue);
+        closeSession(loginId, tokenValue);
         log.info("user doLogout, userId:{}", loginId);
     }
 
@@ -44,7 +45,7 @@ public class UserActionListener implements SaTokenListener {
      */
     @Override
     public void doKickout(String loginType, Object loginId, String tokenValue) {
-        RedisUtils.deleteObject(CacheNames.ONLINE_TOKEN_KEY + tokenValue);
+        closeSession(loginId, tokenValue);
         log.info("user doKickout, userId:{}", loginId);
     }
 
@@ -53,7 +54,7 @@ public class UserActionListener implements SaTokenListener {
      */
     @Override
     public void doReplaced(String loginType, Object loginId, String tokenValue) {
-        RedisUtils.deleteObject(CacheNames.ONLINE_TOKEN_KEY + tokenValue);
+        closeSession(loginId, tokenValue);
         log.info("user doReplaced, userId:{}", loginId);
     }
 
@@ -104,5 +105,15 @@ public class UserActionListener implements SaTokenListener {
      */
     @Override
     public void doRenewTimeout(String loginType, Object loginId, String tokenValue, long timeout) {
+    }
+
+    private void closeSession(Object loginId, String token) {
+        String id = String.valueOf(loginId);
+        int start = Math.max(id.lastIndexOf('-'), id.lastIndexOf(':')) + 1;
+        String userId = id.substring(start);
+        if (userId.matches("[0-9]{1,19}")) {
+            events.publishEvent(new SessionClosedEvent(Long.valueOf(userId), token));
+        }
+        RedisUtils.deleteObject(CacheNames.ONLINE_TOKEN_KEY + token);
     }
 }
