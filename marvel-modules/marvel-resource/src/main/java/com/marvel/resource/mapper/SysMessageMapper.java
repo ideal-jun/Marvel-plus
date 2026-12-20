@@ -1,11 +1,14 @@
 package com.marvel.resource.mapper;
 
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
+import com.baomidou.mybatisplus.core.toolkit.Constants;
 import com.marvel.common.mybatis.core.mapper.BaseMapperPlus;
 import com.marvel.resource.domain.SysMessage;
 import com.marvel.resource.domain.vo.SysMessageVo;
 import java.util.List;
 import java.util.Set;
 import org.apache.ibatis.annotations.Insert;
+import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 
@@ -15,6 +18,14 @@ import org.apache.ibatis.annotations.Update;
  * @author Lion Li
  */
 public interface SysMessageMapper extends BaseMapperPlus<SysMessage, SysMessageVo> {
+
+    record UnreadCount(String category, long amount) {}
+
+    @Select("""
+        select category, count(*) as amount from sys_message
+        ${ew.customSqlSegment} group by category
+        """)
+    List<UnreadCount> countUnreadByCategory(@Param(Constants.WRAPPER) Wrapper<SysMessage> query);
 
     @Insert("""
         insert into sys_message_state(user_id,message_id,hidden)

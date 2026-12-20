@@ -36,7 +36,7 @@ class ControllerConventionTest {
         Set<String> expected = Set.of(
             "IndexController.index", "AuthController.login", "AuthController.logout", "CaptchaController.getCode",
             "OnlineUserController.getInfo", "OnlineUserController.remove", "SysMessageController.getBox",
-            "SysMessageController.inbox", "SysMessageController.unread",
+            "SysMessageController.inbox", "SysMessageController.unread", "SysMessageController.unreadByCategory",
             "SysMessageController.mark", "SysMessageController.readAll",
             "SseController.connect", "SseController.close", "SysConfigController.getConfigKey",
             "SysDictDataController.dictType", "SysDictTypeController.optionselect", "SysMenuController.getRouters",

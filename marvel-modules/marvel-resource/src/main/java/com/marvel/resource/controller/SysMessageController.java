@@ -7,6 +7,7 @@ import com.marvel.common.web.core.BaseController;
 import com.marvel.resource.domain.vo.SysMessageBoxVo;
 import com.marvel.resource.domain.vo.SysMessageVo;
 import com.marvel.resource.service.SysMessageService;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -46,6 +47,11 @@ public class SysMessageController extends BaseController {
     @GetMapping("/unread")
     public R<Long> unread() {
         return R.ok(messageService.unread(LoginHelper.getUserId()));
+    }
+
+    @GetMapping("/unreadByCategory")
+    public R<Map<String, Long>> unreadByCategory() {
+        return R.ok(messageService.unreadByCategory(LoginHelper.getUserId()));
     }
 
     @PutMapping("/{id}/read")

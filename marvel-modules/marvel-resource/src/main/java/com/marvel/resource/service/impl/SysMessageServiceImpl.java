@@ -23,6 +23,7 @@ import com.marvel.resource.mapper.SysMessageMapper;
 import com.marvel.resource.service.SysMessageService;
 import com.marvel.resource.sse.SseEmitterSessionManager;
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -177,6 +178,16 @@ public class SysMessageServiceImpl implements SysMessageService {
     @Override
     public long unread(Long userId) {
         return messageMapper.selectCount(visible(userId).notExists(STATE, userId));
+    }
+
+    @Override
+    public Map<String, Long> unreadByCategory(Long userId) {
+        var counts = new HashMap<>(Map.of(CATEGORY_SYSTEM, 0L, CATEGORY_NOTICE, 0L, CATEGORY_WORKFLOW, 0L));
+        var query = visible(userId).notExists(STATE, userId);
+        for (var row : messageMapper.countUnreadByCategory(query)) {
+            counts.put(row.category(), row.amount());
+        }
+        return counts;
     }
 
     @Override
