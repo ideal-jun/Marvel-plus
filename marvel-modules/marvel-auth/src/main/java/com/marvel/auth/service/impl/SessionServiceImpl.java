@@ -23,38 +23,37 @@ public class SessionServiceImpl implements SessionService {
 
     @Override
     public List<UserOnlineDTO> listOnlineUsers(String ipaddr, String userName) {
-        List<String> tokens = RedisUtils.keys(CacheNames.ONLINE_TOKEN_KEY + "*").stream()
-            .map(key -> StringUtils.substringAfterLast(key, StringUtils.COLON))
-            .toList();
-        return activeDevices(tokens).stream()
-            .filter(user -> StringUtils.isEmpty(ipaddr) || ipaddr.equals(user.getIpaddr()))
-            .filter(user -> StringUtils.isEmpty(userName) || userName.equals(user.getUserName()))
-            .toList();
+        Collection<String> keys = RedisUtils.keys(CacheNames.ONLINE_TOKEN_KEY + "*");
+        return activeDevices(new ArrayList<>(new LinkedHashSet<>(keys)), ipaddr, userName);
     }
 
     @Override
     public List<UserOnlineDTO> listMyDevices() {
-        return activeDevices(myTokens());
+        return activeDevices(myTokens().stream().map(token -> CacheNames.ONLINE_TOKEN_KEY + token).toList(), null, null);
     }
 
     private List<String> myTokens() {
         return StpUtil.getTokenValueListByLoginId(StpUtil.getLoginIdAsString());
     }
 
-    private List<UserOnlineDTO> activeDevices(List<String> tokens) {
+    private List<UserOnlineDTO> activeDevices(List<String> keys, String ipaddr, String userName) {
         List<UserOnlineDTO> devices = new ArrayList<>();
-        for (int start = 0; start < tokens.size(); start += 100) {
-            var group = tokens.subList(start, Math.min(start + 100, tokens.size()));
-            String[] keys = group.stream().map(t -> CacheNames.ONLINE_TOKEN_KEY + t).toArray(String[]::new);
-            Map<String, UserOnlineDTO> batch = RedisUtils.getClient().getBuckets().get(keys);
-            for (String token : group) {
-                UserOnlineDTO device = batch.get(CacheNames.ONLINE_TOKEN_KEY + token);
-                if (device != null && StpUtil.stpLogic.getTokenActiveTimeoutByToken(token) >= -1) {
+        for (int start = 0; start < keys.size(); start += 100) {
+            var group = keys.subList(start, Math.min(start + 100, keys.size()));
+            Map<String, UserOnlineDTO> batch = RedisUtils.getClient().getBuckets().get(group.toArray(String[]::new));
+            for (UserOnlineDTO device : batch.values()) {
+                if (device == null || StringUtils.isBlank(device.getTokenId())
+                    || (StringUtils.isNotEmpty(ipaddr) && !ipaddr.equals(device.getIpaddr()))
+                    || (StringUtils.isNotEmpty(userName) && !userName.equals(device.getUserName()))) {
+                    continue;
+                }
+                if (StpUtil.stpLogic.getTokenActiveTimeoutByToken(device.getTokenId()) >= -1) {
                     devices.add(device);
                 }
             }
         }
-        Collections.reverse(devices);
+        devices.sort(Comparator.comparing(UserOnlineDTO::getLoginTime, Comparator.nullsLast(Comparator.reverseOrder()))
+            .thenComparing(UserOnlineDTO::getTokenId));
         return devices;
     }
 

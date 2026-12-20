@@ -10,20 +10,8 @@ if ($exists -eq '1') {
         $known[$key] = $value
     }
 }
-$items = Get-ChildItem "$backend/script/sql/update/mysql/V*.sql" | Sort-Object { [version]($_.BaseName.Split('__')[0].Substring(1)) }
-$pending = foreach ($file in $items) {
-    if ($file.Name -notmatch '^(V\d+\.\d+\.\d+)__[a-z0-9_]+\.sql$') { throw 'Invalid migration name' }
-    $version = $Matches[1]
-    $content = (Get-Content $file.FullName -Raw).Replace("`r`n","`n").Trim()
-    $hash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($content)))
-    if ($known.ContainsKey($version)) {
-        if ($known[$version] -ne $hash) { throw "Checksum changed for $version" }
-        $known.Remove($version)
-    } else {
-        [pscustomobject]@{ Version=$version; Path=$file.FullName; Hash=$hash.ToLowerInvariant() }
-    }
-}
-if ($known.Count) { throw 'Unknown schema version, check repository revision' }
+. "$PSScriptRoot/migrations.ps1"
+$pending = Get-MarvelPendingMigration -Known $known
 if (!$pending) { Write-Output 'Schema is current'; return }
 $pending | Format-Table Version,Path
 if (!$Apply) { return }

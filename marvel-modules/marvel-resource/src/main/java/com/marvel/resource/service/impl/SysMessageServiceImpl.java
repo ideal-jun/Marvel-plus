@@ -238,7 +238,11 @@ public class SysMessageServiceImpl implements SysMessageService {
         message.setDataJson(JsonUtils.toJsonString(payload.getData()));
         message.setPath(payload.getPath());
         // 设置接收人（无则为全局广播）
-        message.setSendUserIds(CollUtil.isEmpty(userIds) ? GLOBAL_USER_IDS : StringUtils.joinComma(userIds));
+        String recipients = CollUtil.isEmpty(userIds) ? GLOBAL_USER_IDS : StringUtils.joinComma(userIds);
+        if (recipients.length() > 2000) {
+            throw new ServiceException("消息接收人超出存储长度限制，请减少接收人");
+        }
+        message.setSendUserIds(recipients);
         return message;
     }
 

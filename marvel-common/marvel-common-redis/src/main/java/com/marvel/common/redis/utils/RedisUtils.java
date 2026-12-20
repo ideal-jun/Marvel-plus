@@ -94,17 +94,6 @@ public class RedisUtils {
     }
 
     /**
-     * 订阅通道接收消息
-     *
-     * @param channelKey 通道key
-     * @param clazz      消息类型
-     * @param consumer   自定义处理
-     */
-    public static <T> void subscribe(String channelKey, Class<T> clazz, Consumer<T> consumer) {
-        subscribeAndGetListenerId(channelKey, clazz, consumer);
-    }
-
-    /**
      * 订阅通道接收消息，并返回监听器 ID。
      *
      * @param channelKey 通道key

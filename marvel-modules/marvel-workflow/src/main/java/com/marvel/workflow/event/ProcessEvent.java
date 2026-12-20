@@ -1,4 +1,4 @@
-package com.marvel.workflow.api.event;
+package com.marvel.workflow.event;
 
 import lombok.Data;
 

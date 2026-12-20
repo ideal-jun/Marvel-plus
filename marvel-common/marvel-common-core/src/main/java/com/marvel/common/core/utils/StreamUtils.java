@@ -37,60 +37,6 @@ public class StreamUtils {
     }
 
     /**
-     * 找到流中满足条件的第一个元素
-     *
-     * @param collection 需要查询的集合
-     * @param function   过滤方法
-     * @return 找到符合条件的第一个元素，没有则返回 Optional.empty()
-     */
-    public static <E> Optional<E> findFirst(Collection<E> collection, Predicate<E> function) {
-        if (CollUtil.isEmpty(collection)) {
-            return Optional.empty();
-        }
-        return collection.stream()
-            .filter(function)
-            .findFirst();
-    }
-
-    /**
-     * 找到流中满足条件的第一个元素值
-     *
-     * @param collection 需要查询的集合
-     * @param function   过滤方法
-     * @return 找到符合条件的第一个元素，没有则返回 null
-     */
-    public static <E> E findFirstValue(Collection<E> collection, Predicate<E> function) {
-        return findFirst(collection, function).orElse(null);
-    }
-
-    /**
-     * 找到流中任意一个满足条件的元素
-     *
-     * @param collection 需要查询的集合
-     * @param function   过滤方法
-     * @return 找到符合条件的任意一个元素，没有则返回 Optional.empty()
-     */
-    public static <E> Optional<E> findAny(Collection<E> collection, Predicate<E> function) {
-        if (CollUtil.isEmpty(collection)) {
-            return Optional.empty();
-        }
-        return collection.stream()
-            .filter(function)
-            .findAny();
-    }
-
-    /**
-     * 找到流中任意一个满足条件的元素值
-     *
-     * @param collection 需要查询的集合
-     * @param function   过滤方法
-     * @return 找到符合条件的任意一个元素，没有则返回null
-     */
-    public static <E> E findAnyValue(Collection<E> collection, Predicate<E> function) {
-        return findAny(collection, function).orElse(null);
-    }
-
-    /**
      * 将collection拼接
      *
      * @param collection 需要转化的集合
@@ -117,24 +63,6 @@ public class StreamUtils {
             .map(function)
             .filter(Objects::nonNull)
             .collect(Collectors.joining(delimiter));
-    }
-
-    /**
-     * 将collection排序
-     *
-     * @param collection 需要转化的集合
-     * @param comparing  排序方法
-     * @return 排序后的list
-     */
-    public static <E> List<E> sorted(Collection<E> collection, Comparator<E> comparing) {
-        if (CollUtil.isEmpty(collection)) {
-            return CollUtil.newArrayList();
-        }
-        return collection.stream()
-            .filter(Objects::nonNull)
-            .sorted(comparing)
-            // 注意此处不要使用 .toList() 新语法 因为返回的是不可变List 会导致序列化问题
-            .collect(Collectors.toList());
     }
 
     /**
@@ -211,48 +139,6 @@ public class StreamUtils {
         return collection.stream()
             .filter(Objects::nonNull)
             .collect(Collectors.groupingBy(key, LinkedHashMap::new, Collectors.toList()));
-    }
-
-    /**
-     * 将collection按照两个规则(比如有相同的年级id,班级id)分类成双层map<br>
-     * <B>{@code Collection<E>  --->  Map<T,Map<U,List<E>>> } </B>
-     *
-     * @param collection 需要分类的集合
-     * @param key1       第一个分类的规则
-     * @param key2       第二个分类的规则
-     * @param <E>        集合元素类型
-     * @param <K>        第一个map中的key类型
-     * @param <U>        第二个map中的key类型
-     * @return 分类后的map
-     */
-    public static <E, K, U> Map<K, Map<U, List<E>>> groupBy2Key(Collection<E> collection, Function<E, K> key1, Function<E, U> key2) {
-        if (CollUtil.isEmpty(collection)) {
-            return MapUtil.newHashMap();
-        }
-        return collection.stream()
-            .filter(Objects::nonNull)
-            .collect(Collectors.groupingBy(key1, LinkedHashMap::new, Collectors.groupingBy(key2, LinkedHashMap::new, Collectors.toList())));
-    }
-
-    /**
-     * 将collection按照两个规则(比如有相同的年级id,班级id)分类成双层map<br>
-     * <B>{@code Collection<E>  --->  Map<T,Map<U,E>> } </B>
-     *
-     * @param collection 需要分类的集合
-     * @param key1       第一个分类的规则
-     * @param key2       第二个分类的规则
-     * @param <T>        第一个map中的key类型
-     * @param <U>        第二个map中的key类型
-     * @param <E>        collection中的泛型
-     * @return 分类后的map
-     */
-    public static <E, T, U> Map<T, Map<U, E>> group2Map(Collection<E> collection, Function<E, T> key1, Function<E, U> key2) {
-        if (CollUtil.isEmpty(collection)) {
-            return MapUtil.newHashMap();
-        }
-        return collection.stream()
-            .filter(Objects::nonNull)
-            .collect(Collectors.groupingBy(key1, LinkedHashMap::new, Collectors.toMap(key2, Function.identity(), (l, r) -> l)));
     }
 
     /**

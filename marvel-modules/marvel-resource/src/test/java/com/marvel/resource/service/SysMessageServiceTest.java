@@ -52,6 +52,14 @@ class SysMessageServiceTest {
     }
 
     @Test
+    void oversizedRecipientListDoesNotInsertOrBroadcast() {
+        payload.setMessageId(123L);
+        var ids = java.util.stream.LongStream.range(0, 101).map(i -> Long.MAX_VALUE - i).boxed().toList();
+        assertThrows(ServiceException.class, () -> service.publishMessage(ids, payload));
+        verifyNoInteractions(mapper, sse);
+    }
+
+    @Test
     void emptyRecipientsDoNotBroadcast() {
         service.publishMessage(List.of(), payload);
         verifyNoInteractions(mapper, sse);

@@ -29,9 +29,8 @@ Controller 负责 HTTP 参数绑定、权限注解、表单校验和响应包装
 | `marvel-api-auth` | `SessionApi` 解锁账号、在线会话 DTO、会话关闭事件，由 `marvel-auth` 提供会话服务 |
 | `marvel-api-system` | 认证账户与权限、用户、部门、岗位、角色、任务候选人及会话清理事件 |
 | `marvel-api-resource` | 消息、邮件、短信 |
-| `marvel-api-workflow` | 业务流程发起、办理和状态查询 |
 
-跨模块调用时，提供方的 Service 接口继承 `XxxApi`，实现类只实现 Service 接口。例如 `SysUserService extends UserApi`，`SysUserServiceImpl implements SysUserService`。用户管理注入 `SysUserService`，工作流注入 `UserApi`，两者使用同一个 Spring Bean。无外部调用需求的业务只需本地 Service 接口与实现。
+跨模块调用时，提供方的 Service 接口继承 `XxxApi`，实现类只实现 Service 接口。例如 `SysUserService extends UserApi`，`SysUserServiceImpl implements SysUserService`。用户管理注入 `SysUserService`，工作流注入 `UserApi`，两者使用同一个 Spring Bean。无外部调用需求的业务只需本地 Service 接口与实现。工作流的发起、办理和实例查询使用模块内的 FlwTaskService 和 FlwInstanceService。启动返回对象和流程事件归属 marvel-workflow，HTTP 路径和响应字段保持不变。
 
 升级旧环境时，在线会话缓存中的 `UserOnlineDTO` 从 `com.marvel.system.api.domain` 移到 `com.marvel.auth.api.dto`。停服后检查当前应用 Redis 前缀下的 `online_tokens:*`，仅将 JSON 数组首项中的旧类型名替换成新类型名，保留其余内容和原过期时间。回退时反向迁移。新装环境无需处理。
 
@@ -80,7 +79,7 @@ Windows 可在同级目录放置前端仓库 `marvel-admin-vuetify`，先在前�
 
 ### 从第八阶段前两批升级
 
-停止原服务、备份数据库，在 MySQL 执行 [第三批升级脚本](script/sql/update/mysql/6.1.0-phase8-batch3.sql)，清理本应用原客户端、参数、字典缓存和旧会话，前后端同步更新。登录只提交用户名、密码、验证码和验证码标识，移除客户端管理和自助注册。默认会话有效期 7 天，空闲超时 30 分钟。保留动态数据源与四种数据库的初始化脚本。其他数据库已有实例需按各自方言迁移。
+停止原服务、备份数据库，在 MySQL 执行 [第三批升级脚本](script/sql/archive/mysql/6.1.0-phase8-batch3.sql)，清理本应用原客户端、参数、字典缓存和旧会话，前后端同步更新。登录只提交用户名、密码、验证码和验证码标识，移除客户端管理和自助注册。默认会话有效期 7 天，空闲超时 30 分钟。保留动态数据源与四种数据库的初始化脚本。其他数据库已有实例需按各自方言迁移。
 
 ### 手动启动
 
@@ -96,7 +95,7 @@ Windows 可在同级目录放置前端仓库 `marvel-admin-vuetify`，先在前�
 | `MARVEL_JWT_SECRET` | 独立随机会话签名密钥，轮换后重新登录 |
 | `MARVEL_API_PRIVATE_KEY`、`MARVEL_API_PUBLIC_KEY` | 按环境生成的 RSA 密钥对，PKCS#8 私钥和 SPKI 公钥使用 Base64 DER。前端只配置同一公钥 |
 
-新库不预置存储凭据。首次使用前在文件配置中添加并启用私有桶，编辑时留空保留原凭据。旧库升级前先备份，核对遗留表和示例数据。仅适用于已完成 Cloud 切换的 MySQL 清理脚本见 [第八阶段迁移](script/sql/update/mysql/6.1.0-phase8.sql)。该脚本会永久删除旧表，不能用于新库。
+新库不预置存储凭据。首次使用前在文件配置中添加并启用私有桶，编辑时留空保留原凭据。旧库升级前先备份，核对遗留表和示例数据。仅适用于已完成 Cloud 切换的 MySQL 清理脚本见 [第八阶段迁移](script/sql/archive/mysql/6.1.0-phase8.sql)。该脚本会永久删除旧表，不能用于新库。
 
 按 [开发配置](marvel-admin/src/main/resources/application-dev.yml) 设置数据源和 Redis 连接，凭据通过环境变量注入。开发和生产配置中的 Redisson 键前缀为 `marvel-plus`。从旧包名切换后请重新登录。
 

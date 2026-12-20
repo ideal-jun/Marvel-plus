@@ -15,6 +15,5 @@
         <module>marvel-api-auth</module>
         <module>marvel-api-system</module>
         <module>marvel-api-resource</module>
-        <module>marvel-api-workflow</module>
     </modules>
 </project>

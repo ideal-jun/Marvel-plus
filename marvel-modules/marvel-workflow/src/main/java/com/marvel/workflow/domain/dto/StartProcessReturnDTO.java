@@ -1,4 +1,4 @@
-package com.marvel.workflow.api.dto;
+package com.marvel.workflow.domain.dto;
 
 /**
  * 启动流程后的返回结果对象。

@@ -3,7 +3,7 @@ package com.marvel.workflow.service;
 import com.marvel.common.core.domain.PageResult;
 import com.marvel.common.mybatis.core.page.PageQuery;
 import com.marvel.system.api.dto.UserDTO;
-import com.marvel.workflow.api.dto.StartProcessReturnDTO;
+import com.marvel.workflow.domain.dto.StartProcessReturnDTO;
 import com.marvel.workflow.domain.bo.BackProcessBo;
 import com.marvel.workflow.domain.bo.CompleteTaskBo;
 import com.marvel.workflow.domain.bo.FlowCopyBo;

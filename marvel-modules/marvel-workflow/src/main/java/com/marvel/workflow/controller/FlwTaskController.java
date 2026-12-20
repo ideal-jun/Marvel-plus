@@ -13,7 +13,7 @@ import com.marvel.common.web.core.BaseController;
 import com.marvel.system.api.dto.UserDTO;
 import org.dromara.warm.flow.core.entity.Node;
 import org.dromara.warm.flow.orm.entity.FlowNode;
-import com.marvel.workflow.api.dto.StartProcessReturnDTO;
+import com.marvel.workflow.domain.dto.StartProcessReturnDTO;
 import com.marvel.workflow.common.ConditionalOnEnable;
 import com.marvel.workflow.domain.bo.*;
 import com.marvel.workflow.domain.vo.FlowHisTaskVo;

@@ -18,7 +18,7 @@ import com.marvel.common.mybatis.core.query.QueryBuilder;
 import com.marvel.common.security.utils.LoginHelper;
 import com.marvel.system.api.UserApi;
 import com.marvel.system.api.dto.UserDTO;
-import com.marvel.workflow.api.dto.StartProcessReturnDTO;
+import com.marvel.workflow.domain.dto.StartProcessReturnDTO;
 import com.marvel.workflow.common.ConditionalOnEnable;
 import com.marvel.workflow.common.enums.TaskAssigneeType;
 import com.marvel.workflow.domain.bo.*;

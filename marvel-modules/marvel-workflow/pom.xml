@@ -69,11 +69,6 @@
             <groupId>com.marvel</groupId>
             <artifactId>marvel-api-resource</artifactId>
         </dependency>
-        <dependency>
-            <groupId>com.marvel</groupId>
-            <artifactId>marvel-api-workflow</artifactId>
-        </dependency>
-
         <!-- Warm-Flow 工作流引擎 -->
         <dependency>
             <groupId>io.github.sgs98</groupId>

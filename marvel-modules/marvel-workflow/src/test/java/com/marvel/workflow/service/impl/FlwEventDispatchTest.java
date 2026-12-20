@@ -24,9 +24,9 @@ import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-class WorkflowServiceImplEventTest {
+class FlwEventDispatchTest {
 
-    private final WorkflowServiceImpl service = new WorkflowServiceImpl(null, null);
+    private final FlwEventWaitServiceImpl service = new FlwEventWaitServiceImpl();
 
     @Test
     void messageStartPassesPayloadAndHandler() {
