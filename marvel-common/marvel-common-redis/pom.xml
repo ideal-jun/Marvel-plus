@@ -45,6 +45,13 @@
         <dependency>
             <groupId>com.baomidou</groupId>
             <artifactId>lock4j-redisson-spring-boot-starter</artifactId>
+            <!-- marvel-common-core 已引入 Boot 4 的 starter-aspectj，排除 Lock4j 携带的 Boot 2 启动器。 -->
+            <exclusions>
+                <exclusion>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-starter-aop</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
 
         <!-- 本地缓存 -->

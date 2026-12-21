@@ -19,7 +19,7 @@
         <java.version>21</java.version>
 
         <!-- Spring 生态依赖版本 -->
-        <spring-boot.version>4.1.4</spring-boot.version>
+        <spring-boot.version>4.2.1</spring-boot.version>
         <springdoc.version>3.1.1</springdoc.version>
 
         <!-- 数据访问与持久化相关依赖版本 -->
