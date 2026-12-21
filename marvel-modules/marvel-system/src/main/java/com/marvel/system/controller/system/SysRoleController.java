@@ -1,9 +1,9 @@
 package com.marvel.system.controller.system;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
-import cn.hutool.core.lang.tree.Tree;
 import com.marvel.common.core.domain.PageResult;
 import com.marvel.common.core.domain.R;
+import com.marvel.common.core.utils.TreeNode;
 import com.marvel.common.excel.utils.ExcelBuilder;
 import com.marvel.common.log.annotation.Log;
 import com.marvel.common.log.enums.BusinessType;
@@ -256,7 +256,7 @@ public class SysRoleController extends BaseController {
      * @param checkedKeys 选中部门列表
      * @param depts       下拉树结构列表
      */
-    public record DeptTreeSelectVo(Collection<Long> checkedKeys, List<Tree<Long>> depts) {
+    public record DeptTreeSelectVo(Collection<Long> checkedKeys, List<TreeNode<Long>> depts) {
     }
 
 }

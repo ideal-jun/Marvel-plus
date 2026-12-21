@@ -1,10 +1,8 @@
 package com.marvel.workflow.service.impl;
 
-import cn.hutool.core.convert.Convert;
-import cn.hutool.core.lang.Dict;
-import cn.hutool.core.util.ObjectUtil;
 import com.marvel.common.core.domain.dto.DictTypeDTO;
 import com.marvel.common.core.service.DictService;
+import com.marvel.common.core.utils.Convert;
 import com.marvel.common.core.utils.StringUtils;
 import com.marvel.common.json.utils.JsonUtils;
 import com.marvel.workflow.common.ConditionalOnEnable;
@@ -18,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.dromara.warm.flow.ui.vo.NodeExt;
 import org.springframework.stereotype.Service;
+import org.springframework.util.ObjectUtils;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -104,7 +103,7 @@ public class FlwNodeExtServiceImpl implements FlwNodeExtService {
                 }
                 return null;
             })
-            .filter(ObjectUtil::isNotNull)
+            .filter(Objects::nonNull)
             .toList()
         );
         return nodeExt;
@@ -152,7 +151,7 @@ public class FlwNodeExtServiceImpl implements FlwNodeExtService {
      */
     private NodeExt.ChildNode buildChildNode(String dictType) {
         DictTypeDTO dictTypeDTO = dictService.getDictType(dictType);
-        if (ObjectUtil.isNull(dictTypeDTO)) {
+        if (dictTypeDTO == null) {
             return null;
         }
         NodeExt.ChildNode childNode = new NodeExt.ChildNode();
@@ -180,15 +179,15 @@ public class FlwNodeExtServiceImpl implements FlwNodeExtService {
     public NodeExtVo parseNodeExt(String ext, Map<String, Object> variable) {
         NodeExtVo nodeExtVo = new NodeExtVo();
 
-        // 解析 JSON 为 Dict 列表
-        List<Dict> nodeExtMap = JsonUtils.parseArrayMap(ext);
-        if (ObjectUtil.isEmpty(nodeExtMap)) {
+        // 解析 JSON 为 Map<String, Object> 列表
+        List<Map<String, Object>> nodeExtMap = JsonUtils.parseArrayMap(ext);
+        if (ObjectUtils.isEmpty(nodeExtMap)) {
             return nodeExtVo;
         }
 
-        for (Dict nodeExt : nodeExtMap) {
-            String code = nodeExt.getStr("code");
-            String value = nodeExt.getStr("value");
+        for (Map<String, Object> nodeExt : nodeExtMap) {
+            String code = Convert.toStr(nodeExt.get("code"));
+            String value = Convert.toStr(nodeExt.get("value"));
 
             if (ButtonPermissionEnum.class.getSimpleName().equals(code)) {
                 // 解析按钮权限

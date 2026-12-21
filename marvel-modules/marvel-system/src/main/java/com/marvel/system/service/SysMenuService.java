@@ -1,6 +1,6 @@
 package com.marvel.system.service;
 
-import cn.hutool.core.lang.tree.Tree;
+import com.marvel.common.core.utils.TreeNode;
 import com.marvel.system.domain.SysMenu;
 import com.marvel.system.domain.bo.SysMenuBo;
 import com.marvel.system.domain.vo.RouterVo;
@@ -86,7 +86,7 @@ public interface SysMenuService {
      * @param menus 菜单列表
      * @return 下拉树结构列表
      */
-    List<Tree<Long>> buildMenuTreeSelect(List<SysMenuVo> menus);
+    List<TreeNode<Long>> buildMenuTreeSelect(List<SysMenuVo> menus);
 
     /**
      * 根据菜单ID查询信息

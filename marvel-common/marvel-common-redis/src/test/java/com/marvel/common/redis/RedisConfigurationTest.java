@@ -1,6 +1,5 @@
 package com.marvel.common.redis;
 
-import cn.hutool.http.HttpStatus;
 import com.baomidou.lock.exception.LockFailureException;
 import com.marvel.common.core.domain.R;
 import com.marvel.common.redis.aspectj.RateLimiterAspect;
@@ -13,6 +12,7 @@ import com.marvel.common.redis.manager.PlusSpringCacheManager;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.cache.CacheManager;
+import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpServletRequest;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -60,7 +60,7 @@ class RedisConfigurationTest {
         R<Void> response = new RedisExceptionHandler()
             .handleLockFailureException(mock(LockFailureException.class), request);
 
-        assertEquals(HttpStatus.HTTP_UNAVAILABLE, response.getCode());
+        assertEquals(HttpStatus.SERVICE_UNAVAILABLE.value(), response.getCode());
         assertEquals("业务处理中，请稍后再试...", response.getMsg());
     }
 }

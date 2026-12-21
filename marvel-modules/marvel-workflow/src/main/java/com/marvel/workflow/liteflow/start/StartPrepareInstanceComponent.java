@@ -1,15 +1,14 @@
 package com.marvel.workflow.liteflow.start;
 
-import cn.hutool.core.convert.Convert;
-import cn.hutool.core.util.ObjectUtil;
-import com.yomahub.liteflow.annotation.LiteflowComponent;
-import com.yomahub.liteflow.core.NodeComponent;
 import com.marvel.common.core.exception.ServiceException;
-import org.dromara.warm.flow.core.FlowEngine;
-import org.dromara.warm.flow.core.entity.Definition;
+import com.marvel.common.core.utils.Convert;
 import com.marvel.workflow.common.ConditionalOnEnable;
 import com.marvel.workflow.domain.FlowInstanceBizExt;
 import com.marvel.workflow.domain.context.StartProcessContext;
+import com.yomahub.liteflow.annotation.LiteflowComponent;
+import com.yomahub.liteflow.core.NodeComponent;
+import org.dromara.warm.flow.core.FlowEngine;
+import org.dromara.warm.flow.core.entity.Definition;
 
 import java.util.Map;
 
@@ -28,7 +27,7 @@ public class StartPrepareInstanceComponent extends NodeComponent {
     public void process() {
         StartProcessContext context = getContextBean(StartProcessContext.class);
         Definition definition = FlowEngine.defService().getPublishByFlowCode(context.getStartProcessBo().getFlowCode());
-        if (ObjectUtil.isNull(definition)) {
+        if (definition == null) {
             throw new ServiceException("流程【" + context.getStartProcessBo().getFlowCode() + "】未发布，请先在流程设计器中发布流程定义");
         }
         context.setDefinition(definition);
@@ -38,7 +37,7 @@ public class StartPrepareInstanceComponent extends NodeComponent {
     }
 
     private String generateBusinessCode(FlowInstanceBizExt bizExt) {
-        if (ObjectUtil.isNull(bizExt.getBusinessCode()) || bizExt.getBusinessCode().isBlank()) {
+        if (bizExt.getBusinessCode() == null || bizExt.getBusinessCode().isBlank()) {
             // TODO: 按照自己业务规则生成编号
             String businessCode = Convert.toStr(System.currentTimeMillis());
             bizExt.setBusinessCode(businessCode);

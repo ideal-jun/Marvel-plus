@@ -1,8 +1,11 @@
 package com.marvel.common.excel.convert;
 
-import cn.hutool.core.annotation.AnnotationUtil;
-import cn.hutool.core.convert.Convert;
-import cn.hutool.core.util.ObjectUtil;
+import com.marvel.common.core.service.DictService;
+import com.marvel.common.core.utils.Convert;
+import com.marvel.common.core.utils.SpringUtils;
+import com.marvel.common.core.utils.StringUtils;
+import com.marvel.common.core.utils.reflect.AnnotationUtils;
+import com.marvel.common.excel.annotation.ExcelDictFormat;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.fesod.sheet.converters.Converter;
 import org.apache.fesod.sheet.enums.CellDataTypeEnum;
@@ -10,10 +13,6 @@ import org.apache.fesod.sheet.metadata.GlobalConfiguration;
 import org.apache.fesod.sheet.metadata.data.ReadCellData;
 import org.apache.fesod.sheet.metadata.data.WriteCellData;
 import org.apache.fesod.sheet.metadata.property.ExcelContentProperty;
-import com.marvel.common.core.service.DictService;
-import com.marvel.common.core.utils.SpringUtils;
-import com.marvel.common.core.utils.StringUtils;
-import com.marvel.common.excel.annotation.ExcelDictFormat;
 
 import java.lang.reflect.Field;
 import java.util.LinkedHashMap;
@@ -82,7 +81,7 @@ public class ExcelDictConvert implements Converter<Object> {
      */
     @Override
     public WriteCellData<String> convertToExcelData(Object object, ExcelContentProperty contentProperty, GlobalConfiguration globalConfiguration) {
-        if (ObjectUtil.isNull(object)) {
+        if (object == null) {
             return new WriteCellData<>("");
         }
         ExcelDictFormat anno = getAnnotation(contentProperty.getField());
@@ -104,7 +103,7 @@ public class ExcelDictConvert implements Converter<Object> {
      * @return 字典格式注解
      */
     private ExcelDictFormat getAnnotation(Field field) {
-        return AnnotationUtil.getAnnotation(field, ExcelDictFormat.class);
+        return AnnotationUtils.getAnnotation(field, ExcelDictFormat.class);
     }
 
     /**

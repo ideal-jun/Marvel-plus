@@ -1,9 +1,12 @@
 package com.marvel.common.core.utils;
 
-import cn.hutool.extra.spring.SpringUtil;
-import org.springframework.beans.factory.NoSuchBeanDefinitionException;
+import org.springframework.beans.factory.BeanFactory;
+import org.springframework.beans.factory.DisposableBean;
+import org.springframework.beans.factory.config.BeanFactoryPostProcessor;
+import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
 import org.springframework.boot.thread.Threading;
 import org.springframework.context.ApplicationContext;
+import org.springframework.context.ApplicationContextAware;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
@@ -13,35 +16,56 @@ import org.springframework.stereotype.Component;
  * @author Lion Li
  */
 @Component
-public final class SpringUtils extends SpringUtil {
+public final class SpringUtils implements ApplicationContextAware, BeanFactoryPostProcessor, DisposableBean {
 
-    /**
-     * 如果BeanFactory包含一个与所给名称匹配的bean定义，则返回true
-     */
-    public static boolean containsBean(String name) {
-        return getBeanFactory().containsBean(name);
+    private static volatile ApplicationContext current;
+    private ApplicationContext owner;
+
+    // 在普通单例创建之前就注册上下文，供依赖静态访问的基础组件使用。
+    @Override
+    public void postProcessBeanFactory(ConfigurableListableBeanFactory beanFactory) {
+        current = owner;
     }
 
-    /**
-     * 判断以给定名字注册的bean定义是一个singleton还是一个prototype。
-     * 如果与给定名字相应的bean定义没有被找到，将会抛出一个异常（NoSuchBeanDefinitionException）
-     */
-    public static boolean isSingleton(String name) throws NoSuchBeanDefinitionException {
-        return getBeanFactory().isSingleton(name);
+    @Override
+    public void setApplicationContext(ApplicationContext context) {
+        owner = context;
+        current = context;
     }
 
-    /**
-     * @return Class 注册对象的类型
-     */
-    public static Class<?> getType(String name) throws NoSuchBeanDefinitionException {
-        return getBeanFactory().getType(name);
+    @Override
+    public void destroy() {
+        if (current == owner) current = null;
     }
 
-    /**
-     * 如果给定的bean名字在bean定义中有别名，则返回这些别名
-     */
-    public static String[] getAliases(String name) throws NoSuchBeanDefinitionException {
-        return getBeanFactory().getAliases(name);
+    public static ApplicationContext getApplicationContext() {
+        ApplicationContext context = current;
+        if (context == null) throw new IllegalStateException("Spring 上下文尚未初始化");
+        return context;
+    }
+
+    public static BeanFactory getBeanFactory() {
+        return getApplicationContext().getAutowireCapableBeanFactory();
+    }
+
+    public static <T> T getBean(Class<T> type) {
+        return getApplicationContext().getBean(type);
+    }
+
+    public static <T> T getBean(String name, Class<T> type) {
+        return getApplicationContext().getBean(name, type);
+    }
+
+    public static String getProperty(String key) {
+        return getApplicationContext().getEnvironment().getProperty(key);
+    }
+
+    public static String getProperty(String key, String fallback) {
+        return getApplicationContext().getEnvironment().getProperty(key, fallback);
+    }
+
+    public static String getApplicationName() {
+        return getProperty("spring.application.name");
     }
 
     /**

@@ -1,8 +1,8 @@
 package com.marvel.system.controller.system;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
-import cn.hutool.core.convert.Convert;
 import com.marvel.common.core.domain.R;
+import com.marvel.common.core.utils.Convert;
 import com.marvel.common.core.utils.StringUtils;
 import com.marvel.common.log.annotation.Log;
 import com.marvel.common.log.enums.BusinessType;

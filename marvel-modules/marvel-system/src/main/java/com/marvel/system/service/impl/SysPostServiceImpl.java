@@ -1,7 +1,5 @@
 package com.marvel.system.service.impl;
 
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.marvel.common.core.constant.SystemConstants;
@@ -20,6 +18,7 @@ import com.marvel.system.mapper.SysUserPostMapper;
 import com.marvel.system.service.SysPostService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -70,10 +69,10 @@ public class SysPostServiceImpl implements SysPostService {
             .eqIfText(SysPost::getStatus, bo.getStatus())
             .betweenParams(SysPost::getCreateTime, params, "beginTime", "endTime")
             .orderByAsc(SysPost::getPostSort);
-        if (ObjectUtil.isNotNull(bo.getDeptId())) {
+        if (bo.getDeptId() != null) {
             //优先单部门搜索
             wrapper.eq(SysPost::getDeptId, bo.getDeptId());
-        } else if (ObjectUtil.isNotNull(bo.getBelongDeptId())) {
+        } else if (bo.getBelongDeptId() != null) {
             //部门树搜索
             wrapper.and(x -> {
                 List<Long> deptIds = deptMapper.selectDeptAndChildById(bo.getBelongDeptId());
@@ -104,7 +103,7 @@ public class SysPostServiceImpl implements SysPostService {
         return postMapper.lambda()
             .select(SysPost::getPostId, SysPost::getPostName, SysPost::getPostCode)
             .eq(SysPost::getStatus, SystemConstants.NORMAL)
-            .in(CollUtil.isNotEmpty(postIds), SysPost::getPostId, postIds)
+            .in(!CollectionUtils.isEmpty(postIds), SysPost::getPostId, postIds)
             .voList();
     }
 
@@ -177,7 +176,7 @@ public class SysPostServiceImpl implements SysPostService {
      */
     @Override
     public Map<Long, String> selectPostNamesByIds(Collection<Long> postIds) {
-        if (CollUtil.isEmpty(postIds)) {
+        if (CollectionUtils.isEmpty(postIds)) {
             return Collections.emptyMap();
         }
         List<SysPost> list = postMapper.lambda()

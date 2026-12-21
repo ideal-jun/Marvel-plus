@@ -1,6 +1,5 @@
 package com.marvel.resource.infrastructure.oss.client;
 
-import cn.hutool.core.util.IdUtil;
 import com.marvel.resource.infrastructure.oss.config.OssClientConfig;
 import com.marvel.resource.infrastructure.oss.io.OutputStreamDownloadSubscriber;
 import com.marvel.resource.infrastructure.oss.model.GetObjectResult;
@@ -26,6 +25,7 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Collection;
 import java.util.Map;
+import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -50,7 +50,7 @@ public interface OssClient extends AutoCloseable {
      * @return S3 存储客户端ID
      */
     default String clientId() {
-        return IdUtil.fastSimpleUUID();
+        return UUID.randomUUID().toString().replace("-", "");
     }
 
     /**

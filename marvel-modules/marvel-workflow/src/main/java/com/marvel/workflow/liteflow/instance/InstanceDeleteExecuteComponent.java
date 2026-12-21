@@ -1,11 +1,12 @@
 package com.marvel.workflow.liteflow.instance;
 
-import cn.hutool.core.collection.CollUtil;
+import com.marvel.common.core.utils.StreamUtils;
+import com.marvel.common.mybatis.core.query.QueryBuilder;
+import com.marvel.workflow.common.ConditionalOnEnable;
+import com.marvel.workflow.domain.context.InstanceDeleteContext;
 import com.yomahub.liteflow.annotation.LiteflowComponent;
 import com.yomahub.liteflow.core.NodeComponent;
 import lombok.RequiredArgsConstructor;
-import com.marvel.common.core.utils.StreamUtils;
-import com.marvel.common.mybatis.core.query.QueryBuilder;
 import org.dromara.warm.flow.core.FlowEngine;
 import org.dromara.warm.flow.core.enums.TaskStatus;
 import org.dromara.warm.flow.core.service.InsService;
@@ -13,8 +14,7 @@ import org.dromara.warm.flow.orm.entity.FlowHisTask;
 import org.dromara.warm.flow.orm.entity.FlowTask;
 import org.dromara.warm.flow.orm.mapper.FlowHisTaskMapper;
 import org.dromara.warm.flow.orm.mapper.FlowTaskMapper;
-import com.marvel.workflow.common.ConditionalOnEnable;
-import com.marvel.workflow.domain.context.InstanceDeleteContext;
+import org.springframework.util.CollectionUtils;
 
 import java.util.List;
 import java.util.Objects;
@@ -44,7 +44,7 @@ public class InstanceDeleteExecuteComponent extends NodeComponent {
         List<FlowTask> flowTaskList = flowTaskMapper.selectList(QueryBuilder.lambda(FlowTask.class)
             .in(FlowTask::getInstanceId, context.getDeleteInstanceIds())
             .build());
-        if (CollUtil.isNotEmpty(flowTaskList)) {
+        if (!CollectionUtils.isEmpty(flowTaskList)) {
             FlowEngine.userService().deleteByTaskIds(StreamUtils.toList(flowTaskList, FlowTask::getId));
         }
         FlowEngine.taskService().deleteByInsIds(context.getDeleteInstanceIds());
@@ -67,7 +67,7 @@ public class InstanceDeleteExecuteComponent extends NodeComponent {
             .in(FlowHisTask::getInstanceId, instanceIds)
             .eq(FlowHisTask::getFlowStatus, TaskStatus.COPY.getKey())
             .build());
-        if (CollUtil.isEmpty(copyTasks)) {
+        if (CollectionUtils.isEmpty(copyTasks)) {
             return;
         }
         List<Long> copyHisIds = copyTasks.stream()
@@ -75,7 +75,7 @@ public class InstanceDeleteExecuteComponent extends NodeComponent {
             .filter(Objects::nonNull)
             .distinct()
             .toList();
-        if (CollUtil.isNotEmpty(copyHisIds)) {
+        if (!CollectionUtils.isEmpty(copyHisIds)) {
             FlowEngine.userService().deleteByTaskIds(copyHisIds);
         }
     }

@@ -1,15 +1,15 @@
 package com.marvel.common.core.utils;
 
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.convert.Convert;
-import cn.hutool.core.lang.Validator;
-import cn.hutool.core.util.StrUtil;
 import org.apache.commons.lang3.Strings;
+import org.slf4j.helpers.MessageFormatter;
 import org.springframework.util.AntPathMatcher;
+import org.springframework.util.CollectionUtils;
 
+import java.net.URI;
 import java.nio.charset.Charset;
 import java.util.*;
 import java.util.function.Function;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -18,6 +18,12 @@ import java.util.stream.Collectors;
  * @author Lion Li
  */
 public class StringUtils extends org.apache.commons.lang3.StringUtils {
+
+    private static final Pattern HTML_TAG = Pattern.compile("<[^<>]*>");
+
+    public static String stripTags(String value) {
+        return value == null ? null : HTML_TAG.matcher(value).replaceAll("");
+    }
 
     public static final String SEPARATOR = ",";
 
@@ -38,7 +44,7 @@ public class StringUtils extends org.apache.commons.lang3.StringUtils {
      * @return value 返回值
      */
     public static String blankToDefault(String str, String defaultValue) {
-        return StrUtil.blankToDefault(str, defaultValue);
+        return isBlank(str) ? defaultValue : str;
     }
 
     /**
@@ -48,7 +54,7 @@ public class StringUtils extends org.apache.commons.lang3.StringUtils {
      * @return true：为空 false：非空
      */
     public static boolean isEmpty(String str) {
-        return StrUtil.isEmpty(str);
+        return str == null || str.isEmpty();
     }
 
     /**
@@ -65,7 +71,7 @@ public class StringUtils extends org.apache.commons.lang3.StringUtils {
      * 去空格
      */
     public static String trim(String str) {
-        return StrUtil.trim(str);
+        return str == null ? null : str.strip();
     }
 
     /**
@@ -88,7 +94,7 @@ public class StringUtils extends org.apache.commons.lang3.StringUtils {
      * @return 结果
      */
     public static String substring(final String str, int start, int end) {
-        return StrUtil.sub(str, start, end);
+        return org.apache.commons.lang3.StringUtils.substring(str, start, end);
     }
 
     /**
@@ -105,7 +111,7 @@ public class StringUtils extends org.apache.commons.lang3.StringUtils {
      * @return 格式化后的文本
      */
     public static String format(String template, Object... params) {
-        return StrUtil.format(template, params);
+        return MessageFormatter.basicArrayFormat(template, params);
     }
 
     /**
@@ -115,7 +121,13 @@ public class StringUtils extends org.apache.commons.lang3.StringUtils {
      * @return 结果
      */
     public static boolean ishttp(String link) {
-        return Validator.isUrl(link);
+        if (isBlank(link)) return false;
+        try {
+            URI uri = URI.create(link);
+            return equalsAnyIgnoreCase(uri.getScheme(), "http", "https") && isNotBlank(uri.getHost());
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
     }
 
     /**
@@ -170,14 +182,15 @@ public class StringUtils extends org.apache.commons.lang3.StringUtils {
      * @return 是否包含任意一个字符串
      */
     public static boolean containsAnyIgnoreCase(CharSequence cs, CharSequence... searchCharSequences) {
-        return StrUtil.containsAnyIgnoreCase(cs, searchCharSequences);
+        return Strings.CI.containsAny(cs, searchCharSequences);
     }
 
     /**
      * 驼峰转下划线命名
      */
     public static String toUnderScoreCase(String str) {
-        return StrUtil.toUnderlineCase(str);
+        return str == null ? null : str.replaceAll("([A-Z]+)([A-Z][a-z])", "$1_$2")
+            .replaceAll("([a-z0-9])([A-Z])", "$1_$2").toLowerCase(Locale.ROOT);
     }
 
     /**
@@ -188,7 +201,7 @@ public class StringUtils extends org.apache.commons.lang3.StringUtils {
      * @return 包含返回true
      */
     public static boolean inStringIgnoreCase(String str, String... strs) {
-        return StrUtil.equalsAnyIgnoreCase(str, strs);
+        return StringUtils.equalsAnyIgnoreCase(str, strs);
     }
 
     /**
@@ -198,14 +211,18 @@ public class StringUtils extends org.apache.commons.lang3.StringUtils {
      * @return 转换后的驼峰式命名的字符串
      */
     public static String convertToCamelCase(String name) {
-        return StrUtil.upperFirst(StrUtil.toCamelCase(name));
+        return capitalize(toCamelCase(name));
     }
 
     /**
      * 驼峰式命名法 例如：user_name->userName
      */
     public static String toCamelCase(String s) {
-        return StrUtil.toCamelCase(s);
+        if (s == null || !s.contains("_")) return s;
+        String[] words = s.toLowerCase(Locale.ROOT).split("_", -1);
+        StringBuilder result = new StringBuilder(words[0]);
+        for (int i = 1; i < words.length; i++) result.append(capitalize(words[i]));
+        return result.toString();
     }
 
     /**
@@ -216,7 +233,7 @@ public class StringUtils extends org.apache.commons.lang3.StringUtils {
      * @return 是否匹配
      */
     public static boolean matches(String str, List<String> strs) {
-        if (isEmpty(str) || CollUtil.isEmpty(strs)) {
+        if (isEmpty(str) || CollectionUtils.isEmpty(strs)) {
             return false;
         }
         for (String pattern : strs) {
@@ -319,8 +336,7 @@ public class StringUtils extends org.apache.commons.lang3.StringUtils {
         if (isBlank(str)) {
             return new ArrayList<>(0);
         }
-        return StrUtil.split(str, separator)
-            .stream()
+        return Arrays.stream(str.split(Pattern.quote(separator), -1))
             .filter(Objects::nonNull)
             .map(mapper)
             .filter(Objects::nonNull)

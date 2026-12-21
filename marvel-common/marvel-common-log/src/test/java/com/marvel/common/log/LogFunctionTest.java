@@ -1,6 +1,6 @@
 package com.marvel.common.log;
 
-import cn.hutool.extra.spring.SpringUtil;
+import com.marvel.common.core.utils.SpringUtils;
 import com.marvel.common.log.annotation.Log;
 import com.marvel.common.log.aspect.LogAspect;
 import com.marvel.common.log.enums.BusinessStatus;
@@ -10,10 +10,10 @@ import com.marvel.common.log.event.OperLogEvent;
 import com.marvel.common.security.utils.LoginHelper;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.Signature;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.PayloadApplicationEvent;
 import org.springframework.context.support.StaticApplicationContext;
@@ -29,9 +29,9 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
-import static org.mockito.Mockito.mock;
 
 @DisplayName("common-log 功能单元测试")
 class LogFunctionTest {
@@ -52,7 +52,7 @@ class LogFunctionTest {
             }
         });
         context.refresh();
-        new SpringUtil().setApplicationContext(context);
+        new SpringUtils().setApplicationContext(context);
     }
 
     /**

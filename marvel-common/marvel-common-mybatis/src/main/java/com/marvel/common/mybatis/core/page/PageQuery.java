@@ -1,20 +1,20 @@
 package com.marvel.common.mybatis.core.page;
 
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.metadata.OrderItem;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import lombok.Data;
-import lombok.NoArgsConstructor;
 import com.marvel.common.core.exception.ServiceException;
 import com.marvel.common.core.utils.StringUtils;
 import com.marvel.common.core.utils.sql.SqlUtil;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import org.springframework.util.CollectionUtils;
 
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * 分页查询实体类
@@ -65,14 +65,14 @@ public class PageQuery implements Serializable {
      * @return MyBatis-Plus 分页对象
      */
     public <T> Page<T> build() {
-        Integer pageNum = ObjectUtil.defaultIfNull(getPageNum(), DEFAULT_PAGE_NUM);
-        Integer pageSize = ObjectUtil.defaultIfNull(getPageSize(), DEFAULT_PAGE_SIZE);
+        Integer pageNum = Objects.requireNonNullElse(getPageNum(), DEFAULT_PAGE_NUM);
+        Integer pageSize = Objects.requireNonNullElse(getPageSize(), DEFAULT_PAGE_SIZE);
         if (pageNum <= 0) {
             pageNum = DEFAULT_PAGE_NUM;
         }
         Page<T> page = new Page<>(pageNum, pageSize);
         List<OrderItem> orderItems = buildOrderItem();
-        if (CollUtil.isNotEmpty(orderItems)) {
+        if (!CollectionUtils.isEmpty(orderItems)) {
             page.addOrder(orderItems);
         }
         return page;
@@ -126,8 +126,8 @@ public class PageQuery implements Serializable {
      */
     @JsonIgnore
     public Integer getFirstNum() {
-        Integer currentPageNum = ObjectUtil.defaultIfNull(getPageNum(), DEFAULT_PAGE_NUM);
-        Integer currentPageSize = ObjectUtil.defaultIfNull(getPageSize(), DEFAULT_PAGE_SIZE);
+        Integer currentPageNum = Objects.requireNonNullElse(getPageNum(), DEFAULT_PAGE_NUM);
+        Integer currentPageSize = Objects.requireNonNullElse(getPageSize(), DEFAULT_PAGE_SIZE);
         if (currentPageNum <= 0) {
             currentPageNum = DEFAULT_PAGE_NUM;
         }

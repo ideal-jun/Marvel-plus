@@ -1,6 +1,6 @@
 package com.marvel.common.mybatis.core.domain;
 
-import cn.hutool.core.collection.CollUtil;
+import org.springframework.util.CollectionUtils;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -29,6 +29,6 @@ public record DataPermissionAccess(Set<String> perms, Set<String> roleKeys) impl
      * @return true 存在权限约束 false 不存在权限约束
      */
     public boolean constrained() {
-        return CollUtil.isNotEmpty(perms) || CollUtil.isNotEmpty(roleKeys);
+        return !CollectionUtils.isEmpty(perms) || !CollectionUtils.isEmpty(roleKeys);
     }
 }

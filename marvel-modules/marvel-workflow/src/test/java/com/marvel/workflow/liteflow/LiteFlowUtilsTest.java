@@ -1,10 +1,10 @@
 package com.marvel.workflow.liteflow;
 
-import cn.hutool.extra.spring.SpringUtil;
+import com.marvel.common.core.exception.ServiceException;
+import com.marvel.common.core.utils.SpringUtils;
+import com.marvel.workflow.liteflow.utils.LiteFlowUtils;
 import com.yomahub.liteflow.core.FlowExecutor;
 import com.yomahub.liteflow.flow.LiteflowResponse;
-import com.marvel.common.core.exception.ServiceException;
-import com.marvel.workflow.liteflow.utils.LiteFlowUtils;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -30,7 +30,7 @@ class LiteFlowUtilsTest {
         StaticApplicationContext context = new StaticApplicationContext();
         context.getBeanFactory().registerSingleton("flowExecutor", flowExecutor);
         context.refresh();
-        new SpringUtil().setApplicationContext(context);
+        new SpringUtils().setApplicationContext(context);
     }
 
     /**

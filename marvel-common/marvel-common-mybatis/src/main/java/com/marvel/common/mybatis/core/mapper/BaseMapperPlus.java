@@ -1,25 +1,25 @@
 package com.marvel.common.mybatis.core.mapper;
 
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.metadata.MapperProxyMetadata;
-import com.baomidou.mybatisplus.core.toolkit.reflect.GenericTypeUtils;
 import com.baomidou.mybatisplus.core.toolkit.MybatisUtils;
+import com.baomidou.mybatisplus.core.toolkit.reflect.GenericTypeUtils;
 import com.baomidou.mybatisplus.extension.conditions.update.LambdaUpdateChainWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.toolkit.ChainWrappers;
 import com.baomidou.mybatisplus.extension.toolkit.Db;
-import org.apache.ibatis.logging.Log;
-import org.apache.ibatis.logging.LogFactory;
 import com.marvel.common.core.utils.MapstructUtils;
 import com.marvel.common.core.utils.SpringUtils;
 import com.marvel.common.core.utils.StreamUtils;
+import org.apache.ibatis.logging.Log;
+import org.apache.ibatis.logging.LogFactory;
+import org.springframework.util.CollectionUtils;
 
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -217,7 +217,7 @@ public interface BaseMapperPlus<T, V> extends BaseMapper<T> {
      */
     default <C> C selectVoById(Serializable id, Class<C> voClass) {
         T obj = this.selectById(id);
-        if (ObjectUtil.isNull(obj)) {
+        if (obj == null) {
             return null;
         }
         return MapstructUtils.convert(obj, voClass);
@@ -243,8 +243,8 @@ public interface BaseMapperPlus<T, V> extends BaseMapper<T> {
      */
     default <C> List<C> selectVoByIds(Collection<? extends Serializable> idList, Class<C> voClass) {
         List<T> list = this.selectByIds(idList);
-        if (CollUtil.isEmpty(list)) {
-            return CollUtil.newArrayList();
+        if (CollectionUtils.isEmpty(list)) {
+            return new ArrayList<>();
         }
         return MapstructUtils.convert(list, voClass);
     }
@@ -269,8 +269,8 @@ public interface BaseMapperPlus<T, V> extends BaseMapper<T> {
      */
     default <C> List<C> selectVoByMap(Map<String, Object> map, Class<C> voClass) {
         List<T> list = this.selectByMap(map);
-        if (CollUtil.isEmpty(list)) {
-            return CollUtil.newArrayList();
+        if (CollectionUtils.isEmpty(list)) {
+            return new ArrayList<>();
         }
         return MapstructUtils.convert(list, voClass);
     }
@@ -319,7 +319,7 @@ public interface BaseMapperPlus<T, V> extends BaseMapper<T> {
      */
     default <C> C selectVoOne(Wrapper<T> wrapper, Class<C> voClass, boolean throwEx) {
         T obj = this.selectOne(wrapper, throwEx);
-        if (ObjectUtil.isNull(obj)) {
+        if (obj == null) {
             return null;
         }
         return MapstructUtils.convert(obj, voClass);
@@ -354,8 +354,8 @@ public interface BaseMapperPlus<T, V> extends BaseMapper<T> {
      */
     default <C> List<C> selectVoList(Wrapper<T> wrapper, Class<C> voClass) {
         List<T> list = this.selectList(wrapper);
-        if (CollUtil.isEmpty(list)) {
-            return CollUtil.newArrayList();
+        if (CollectionUtils.isEmpty(list)) {
+            return new ArrayList<>();
         }
         return MapstructUtils.convert(list, voClass);
     }
@@ -386,7 +386,7 @@ public interface BaseMapperPlus<T, V> extends BaseMapper<T> {
         List<T> list = this.selectList(page, wrapper);
         // 创建一个新的VO对象分页列表，并设置分页信息
         IPage<C> voPage = new Page<>(page.getCurrent(), page.getSize(), page.getTotal());
-        if (CollUtil.isEmpty(list)) {
+        if (CollectionUtils.isEmpty(list)) {
             return (P) voPage;
         }
         voPage.setRecords(MapstructUtils.convert(list, voClass));

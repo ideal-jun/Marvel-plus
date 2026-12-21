@@ -1,9 +1,7 @@
 package com.marvel.system.service.impl;
 
-import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.lang.Opt;
-import cn.hutool.core.util.ObjectUtil;
 import com.marvel.common.core.utils.*;
+import com.marvel.common.core.utils.BeanCopies;
 import com.marvel.common.core.utils.StringUtils;
 import com.marvel.common.mybatis.helper.DataPermissionHelper;
 import com.marvel.common.security.model.PostDTO;
@@ -19,6 +17,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * 提供认证所需的账户和权限信息
@@ -49,8 +48,8 @@ public class SysAccountServiceImpl implements SysAccountService {
     @Override
     public AccountPermissionDTO getPermissions(Long userId, Long deptId) {
         AccountPermissionDTO permissions = new AccountPermissionDTO();
-        if (ObjectUtil.isNotNull(deptId)) {
-            Opt<SysDeptVo> deptOpt = Opt.of(deptId).map(deptService::selectDeptById);
+        if (deptId != null) {
+            Optional<SysDeptVo> deptOpt = Optional.ofNullable(deptId).map(deptService::selectDeptById);
             permissions.setDeptName(deptOpt.map(SysDeptVo::getDeptName).orElse(StringUtils.EMPTY));
             permissions.setDeptCategory(deptOpt.map(SysDeptVo::getDeptCategory).orElse(StringUtils.EMPTY));
         }
@@ -60,12 +59,12 @@ public class SysAccountServiceImpl implements SysAccountService {
             permissions.setRolePermission(permissionService.getRolePermission(userId));
         }, () -> {
             List<SysRoleVo> roles = roleService.selectRolesByUserId(userId);
-            List<RoleDTO> roleDtos = BeanUtil.copyToList(roles, RoleDTO.class);
+            List<RoleDTO> roleDtos = BeanCopies.copyList(roles, RoleDTO.class);
             permissions.setRoles(roleDtos);
             permissions.setDataScopeRoleMap(permissionService.getDataScopeRoleMap(roleDtos));
         }, () -> {
             List<SysPostVo> posts = postService.selectPostsByUserId(userId);
-            permissions.setPosts(BeanUtil.copyToList(posts, PostDTO.class));
+            permissions.setPosts(BeanCopies.copyList(posts, PostDTO.class));
         });
         return permissions;
     }

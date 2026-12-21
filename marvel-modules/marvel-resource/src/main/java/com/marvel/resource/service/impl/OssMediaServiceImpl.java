@@ -1,6 +1,5 @@
 package com.marvel.resource.service.impl;
 
-import cn.hutool.core.io.file.FileNameUtil;
 import com.marvel.common.core.exception.ServiceException;
 import com.marvel.resource.domain.vo.SysOssVo;
 import com.marvel.resource.infrastructure.oss.client.OssClient;
@@ -10,6 +9,7 @@ import com.marvel.resource.service.SysOssService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.io.FilenameUtils;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpRange;
 import org.springframework.stereotype.Service;
@@ -49,7 +49,7 @@ public class OssMediaServiceImpl implements OssMediaService {
     }
 
     private String extension(SysOssVo file) {
-        return FileNameUtil.extName(file.getOriginalName()).toLowerCase(Locale.ROOT);
+        return FilenameUtils.getExtension(file.getOriginalName()).toLowerCase(Locale.ROOT);
     }
 
     @Override

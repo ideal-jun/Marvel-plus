@@ -1,13 +1,12 @@
 package com.marvel.auth.listener;
 
 import cn.dev33.satoken.stp.parameter.SaLoginParameter;
-import cn.hutool.http.useragent.UserAgent;
-import cn.hutool.http.useragent.UserAgentUtil;
 import com.marvel.auth.api.dto.UserOnlineDTO;
 import com.marvel.auth.event.UserLoginSuccessEvent;
 import com.marvel.auth.service.LoginService;
 import com.marvel.common.core.constant.CacheNames;
 import com.marvel.common.core.constant.Constants;
+import com.marvel.common.core.utils.ClientInfo;
 import com.marvel.common.core.utils.MessageUtils;
 import com.marvel.common.core.utils.ServletUtils;
 import com.marvel.common.core.utils.ip.AddressUtils;
@@ -42,7 +41,7 @@ public class UserLoginSuccessListener {
     @EventListener
     public void handleLoginSuccess(UserLoginSuccessEvent event) {
         SaLoginParameter loginParameter = event.loginParameter();
-        UserAgent userAgent = UserAgentUtil.parse(ServletUtils.getRequest().getHeader("User-Agent"));
+        ClientInfo userAgent = ClientInfo.parse(ServletUtils.getRequest().getHeader("User-Agent"));
         String ip = ServletUtils.getClientIP();
         String username = (String) loginParameter.getExtra(LoginHelper.USER_NAME_KEY);
         String tokenValue = event.tokenValue();
@@ -50,8 +49,8 @@ public class UserLoginSuccessListener {
         UserOnlineDTO dto = new UserOnlineDTO();
         dto.setIpaddr(ip);
         dto.setLoginLocation(AddressUtils.getRealAddressByIP(ip));
-        dto.setBrowser(userAgent.getBrowser().getName());
-        dto.setOs(userAgent.getOs().getName());
+        dto.setBrowser(userAgent.browser());
+        dto.setOs(userAgent.os());
         dto.setLoginTime(System.currentTimeMillis());
         dto.setTokenId(tokenValue);
         dto.setUserName(username);

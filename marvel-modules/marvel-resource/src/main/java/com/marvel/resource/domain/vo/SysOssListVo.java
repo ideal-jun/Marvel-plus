@@ -1,11 +1,11 @@
 package com.marvel.resource.domain.vo;
 
-import cn.hutool.core.io.file.FileNameUtil;
-import io.github.linpeilie.annotations.AutoMapper;
-import lombok.Data;
 import com.marvel.common.translation.annotation.Translation;
 import com.marvel.common.translation.constant.TransConstant;
 import com.marvel.resource.domain.SysOss;
+import io.github.linpeilie.annotations.AutoMapper;
+import lombok.Data;
+import org.apache.commons.io.FilenameUtils;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -60,6 +60,6 @@ public class SysOssListVo implements Serializable {
     private String service;
 
     public void setOriginalName(String originalName) {
-        this.originalName = FileNameUtil.getName(originalName);
+        this.originalName = FilenameUtils.getName(originalName);
     }
 }

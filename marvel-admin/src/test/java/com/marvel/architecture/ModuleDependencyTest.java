@@ -13,6 +13,12 @@ import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.sli
 class ModuleDependencyTest {
 
     @Test
+    void applicationMustNotUseTransitiveToolkits() {
+        noClasses().should().dependOnClassesThat().resideInAnyPackage("cn.hutool..", "org.dromara.hutool..")
+            .check(ALL);
+    }
+
+    @Test
     void commonMustNotDependOnBusinessOrContracts() {
         // MapStruct 在业务模块里按源对象包名生成转换类，归属以编译产物为准。
         noClasses().that(DescribedPredicate.describe("来自公共模块", type ->

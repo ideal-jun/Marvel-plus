@@ -1,11 +1,15 @@
 package com.marvel.workflow.liteflow.start;
 
-import cn.hutool.core.collection.CollUtil;
+import com.marvel.common.core.enums.BusinessStatusEnum;
+import com.marvel.common.core.exception.ServiceException;
+import com.marvel.workflow.common.ConditionalOnEnable;
+import com.marvel.workflow.domain.FlowInstanceBizExt;
+import com.marvel.workflow.domain.context.StartProcessContext;
+import com.marvel.workflow.domain.dto.StartProcessReturnDTO;
+import com.marvel.workflow.mapper.FlwInstanceBizExtMapper;
 import com.yomahub.liteflow.annotation.LiteflowComponent;
 import com.yomahub.liteflow.core.NodeComponent;
 import lombok.RequiredArgsConstructor;
-import com.marvel.common.core.enums.BusinessStatusEnum;
-import com.marvel.common.core.exception.ServiceException;
 import org.dromara.warm.flow.core.FlowEngine;
 import org.dromara.warm.flow.core.entity.Instance;
 import org.dromara.warm.flow.core.entity.Task;
@@ -15,11 +19,7 @@ import org.dromara.warm.flow.core.workflow.command.StartCommand;
 import org.dromara.warm.flow.core.workflow.context.OperatorContext;
 import org.dromara.warm.flow.core.workflow.result.WorkflowResult;
 import org.dromara.warm.flow.orm.entity.FlowTask;
-import com.marvel.workflow.domain.dto.StartProcessReturnDTO;
-import com.marvel.workflow.common.ConditionalOnEnable;
-import com.marvel.workflow.domain.FlowInstanceBizExt;
-import com.marvel.workflow.domain.context.StartProcessContext;
-import com.marvel.workflow.mapper.FlwInstanceBizExtMapper;
+import org.springframework.util.CollectionUtils;
 
 import java.util.List;
 
@@ -52,7 +52,7 @@ public class StartExecuteComponent extends NodeComponent {
         saveBizExt(context, instance);
 
         List<Task> taskList = taskService.list(new FlowTask().setInstanceId(instance.getId()));
-        if (CollUtil.isEmpty(taskList)) {
+        if (CollectionUtils.isEmpty(taskList)) {
             throw new ServiceException("流程启动失败，未生成任务");
         }
         if (taskList.size() > 1) {

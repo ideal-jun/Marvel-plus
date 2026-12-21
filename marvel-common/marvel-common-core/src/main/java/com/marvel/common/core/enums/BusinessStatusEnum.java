@@ -1,10 +1,9 @@
 package com.marvel.common.core.enums;
 
-import cn.hutool.core.util.StrUtil;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
 import com.marvel.common.core.exception.ServiceException;
 import com.marvel.common.core.utils.StringUtils;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
 
 import java.util.Arrays;
 import java.util.List;
@@ -91,10 +90,10 @@ public enum BusinessStatusEnum {
      */
     public static String findByStatus(String status) {
         if (StringUtils.isBlank(status)) {
-            return StrUtil.EMPTY;
+            return StringUtils.EMPTY;
         }
         BusinessStatusEnum statusEnum = STATUS_MAP.get(status);
-        return (statusEnum != null) ? statusEnum.getDesc() : StrUtil.EMPTY;
+        return (statusEnum != null) ? statusEnum.getDesc() : StringUtils.EMPTY;
     }
 
     /**

@@ -1,12 +1,10 @@
 package com.marvel.system.domain.vo;
 
-import lombok.Data;
 import com.marvel.common.core.utils.StringUtils;
+import lombok.Data;
 
 /**
  * 路由显示信息
- *
- * @author ruoyi
  */
 
 @Data

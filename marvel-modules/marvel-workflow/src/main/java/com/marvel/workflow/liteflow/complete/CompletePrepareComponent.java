@@ -1,23 +1,23 @@
 package com.marvel.workflow.liteflow.complete;
 
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.ObjectUtil;
-import com.yomahub.liteflow.annotation.LiteflowComponent;
-import com.yomahub.liteflow.core.NodeComponent;
-import lombok.RequiredArgsConstructor;
 import com.marvel.common.core.enums.BusinessStatusEnum;
 import com.marvel.common.core.exception.ServiceException;
 import com.marvel.common.core.utils.StringUtils;
+import com.marvel.workflow.common.ConditionalOnEnable;
+import com.marvel.workflow.domain.bo.CompleteTaskBo;
+import com.marvel.workflow.domain.context.CompleteTaskContext;
+import com.yomahub.liteflow.annotation.LiteflowComponent;
+import com.yomahub.liteflow.core.NodeComponent;
+import lombok.RequiredArgsConstructor;
 import org.dromara.warm.flow.core.entity.Instance;
 import org.dromara.warm.flow.core.enums.TaskStatus;
 import org.dromara.warm.flow.core.service.InsService;
 import org.dromara.warm.flow.orm.entity.FlowTask;
 import org.dromara.warm.flow.orm.mapper.FlowTaskMapper;
-import com.marvel.workflow.common.ConditionalOnEnable;
-import com.marvel.workflow.domain.bo.CompleteTaskBo;
-import com.marvel.workflow.domain.context.CompleteTaskContext;
+import org.springframework.util.CollectionUtils;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -44,11 +44,11 @@ public class CompletePrepareComponent extends NodeComponent {
         CompleteTaskContext context = getContextBean(CompleteTaskContext.class);
         CompleteTaskBo completeTaskBo = context.getCompleteTaskBo();
         FlowTask flowTask = flowTaskMapper.selectById(completeTaskBo.getTaskId());
-        if (ObjectUtil.isNull(flowTask)) {
+        if (flowTask == null) {
             throw new ServiceException("流程任务不存在或任务已审批！");
         }
         Instance instance = insService.getById(flowTask.getInstanceId());
-        if (ObjectUtil.isNull(instance)) {
+        if (instance == null) {
             throw new ServiceException("流程实例不存在");
         }
         context.setFlowTask(flowTask);
@@ -63,7 +63,7 @@ public class CompletePrepareComponent extends NodeComponent {
             variables.put(SUBMIT, true);
         }
         Map<String, Object> assigneeMap = setPopAssigneeMap(completeTaskBo.getAssigneeMap(), instance.getVariableMap());
-        if (CollUtil.isNotEmpty(assigneeMap)) {
+        if (!CollectionUtils.isEmpty(assigneeMap)) {
             variables.putAll(assigneeMap);
         }
     }
@@ -73,14 +73,14 @@ public class CompletePrepareComponent extends NodeComponent {
      */
     private Map<String, Object> setPopAssigneeMap(Map<String, Object> assigneeMap, Map<String, Object> variablesMap) {
         Map<String, Object> map = new HashMap<>();
-        if (CollUtil.isEmpty(assigneeMap)) {
+        if (CollectionUtils.isEmpty(assigneeMap)) {
             return map;
         }
         for (Map.Entry<String, Object> entry : assigneeMap.entrySet()) {
             if (variablesMap.containsKey(entry.getKey())) {
                 String userIds = variablesMap.get(entry.getKey()).toString();
                 if (StringUtils.isNotBlank(userIds)) {
-                    Set<String> hashSet = CollUtil.newHashSet();
+                    Set<String> hashSet = new HashSet<>();
                     List<String> popUserIds = StringUtils.str2List(entry.getValue().toString(), StringUtils.SEPARATOR, true, true);
                     List<String> variableUserIds = StringUtils.str2List(userIds, StringUtils.SEPARATOR, true, true);
                     hashSet.addAll(popUserIds);

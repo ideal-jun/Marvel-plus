@@ -1,11 +1,11 @@
 package com.marvel.common.web.filter;
 
+import com.marvel.common.core.utils.StringUtils;
+import com.marvel.common.web.config.properties.XssProperties;
 import jakarta.servlet.*;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
-import com.marvel.common.core.utils.StringUtils;
-import com.marvel.common.web.config.properties.XssProperties;
 import org.springframework.http.HttpMethod;
 
 import java.io.IOException;
@@ -14,8 +14,6 @@ import java.util.List;
 
 /**
  * 防止 XSS 攻击的过滤器，对非排除请求执行参数与请求体清洗。
- *
- * @author ruoyi
  */
 @RequiredArgsConstructor
 public class XssFilter implements Filter {

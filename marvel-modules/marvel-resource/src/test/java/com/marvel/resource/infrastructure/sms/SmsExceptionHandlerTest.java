@@ -1,11 +1,11 @@
 package com.marvel.resource.infrastructure.sms;
 
-import cn.hutool.http.HttpStatus;
 import com.marvel.common.core.domain.R;
 import com.marvel.resource.infrastructure.sms.handler.SmsExceptionHandler;
 import org.dromara.sms4j.comm.exception.SmsBlendException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpServletRequest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -24,7 +24,7 @@ class SmsExceptionHandlerTest {
 
         R<Void> response = new SmsExceptionHandler().handleSmsBlendException(mock(SmsBlendException.class), request);
 
-        assertEquals(HttpStatus.HTTP_INTERNAL_ERROR, response.getCode());
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR.value(), response.getCode());
         assertEquals("短信发送失败，请稍后再试...", response.getMsg());
     }
 }

@@ -1,11 +1,10 @@
 package com.marvel.common.core.utils.ip;
 
-import cn.hutool.core.io.resource.ResourceUtil;
+import com.marvel.common.core.exception.ServiceException;
+import com.marvel.common.core.utils.StringUtils;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import com.marvel.common.core.exception.ServiceException;
-import com.marvel.common.core.utils.StringUtils;
 import org.lionsoul.ip2region.service.Config;
 import org.lionsoul.ip2region.service.Ip2Region;
 import org.lionsoul.ip2region.xdb.Util;
@@ -51,7 +50,7 @@ public class RegionUtils {
             // 因为加载整个xdb文件会耗费非常大的内存，如果你不希望加载整个xdb到内存中，更推荐使用 VIndexCache 或 NoCache（即实时读取文件）策略和 setXdbPath/setXdbFile 加载方法（需要注意的一点，setXdbPath 和 setXdbFile 不支持读取ClassPath（即源码和resource目录）中的文件）。
             // 一般而言，更建议把xdb数据库放到一个指定的文件目录中（即不打包进jar包中），然后使用 VIndexCache + 配合SearcherPool的并发池读取数据，更方便随时更新xdb数据库
 
-            InputStream v4InputStream = ResourceUtil.getStream(DEFAULT_IPV4_XDB_PATH);
+            InputStream v4InputStream = RegionUtils.class.getClassLoader().getResourceAsStream(DEFAULT_IPV4_XDB_PATH);
 
             // IPv4配置
             Config v4Config = Config.custom()
@@ -64,7 +63,7 @@ public class RegionUtils {
 
             // IPv6配置
             Config v6Config = null;
-            InputStream v6XdbInputStream = ResourceUtil.getStreamSafe(DEFAULT_IPV6_XDB_PATH);
+            InputStream v6XdbInputStream = RegionUtils.class.getClassLoader().getResourceAsStream(DEFAULT_IPV6_XDB_PATH);
             if (v6XdbInputStream == null) {
                 log.warn("未加载 IPv6 地址库：未在类路径下找到文件 {}。当前仅启用 IPv4 查询。如需启用 IPv6，请将 ip2region_v6.xdb 放置到 resources 目录", DEFAULT_IPV6_XDB_PATH);
             } else {

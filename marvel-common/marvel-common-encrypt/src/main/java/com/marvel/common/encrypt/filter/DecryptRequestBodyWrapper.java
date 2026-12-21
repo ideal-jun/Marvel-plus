@@ -1,12 +1,12 @@
 package com.marvel.common.encrypt.filter;
 
-import cn.hutool.core.io.IoUtil;
+import com.marvel.common.core.constant.Constants;
+import com.marvel.common.encrypt.utils.EncryptUtils;
 import jakarta.servlet.ReadListener;
 import jakarta.servlet.ServletInputStream;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletRequestWrapper;
-import com.marvel.common.core.constant.Constants;
-import com.marvel.common.encrypt.utils.EncryptUtils;
+import org.apache.commons.io.IOUtils;
 import org.springframework.http.MediaType;
 
 import java.io.BufferedReader;
@@ -44,7 +44,7 @@ public class DecryptRequestBodyWrapper extends HttpServletRequestWrapper {
         // 解密 AES 密码
         String aesPassword = EncryptUtils.decryptByBase64(decryptAes);
         request.setCharacterEncoding(Constants.UTF8);
-        byte[] readBytes = IoUtil.readBytes(request.getInputStream(), false);
+        byte[] readBytes = IOUtils.toByteArray(request.getInputStream());
         String requestBody = new String(readBytes, StandardCharsets.UTF_8);
         // 解密 body 采用 AES 加密
         String decryptBody = EncryptUtils.decryptByAes(requestBody, aesPassword);

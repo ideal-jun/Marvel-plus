@@ -1,7 +1,5 @@
 package com.marvel.resource.infrastructure.oss.client;
 
-import cn.hutool.core.lang.Assert;
-import cn.hutool.core.util.IdUtil;
 import com.marvel.common.core.utils.DateUtils;
 import com.marvel.common.core.utils.StringUtils;
 import com.marvel.resource.infrastructure.oss.config.OssClientConfig;
@@ -36,6 +34,7 @@ import software.amazon.awssdk.transfer.s3.progress.TransferListener;
 import software.amazon.awssdk.utils.http.SdkHttpUtils;
 
 import java.io.*;
+import java.net.URI;
 import java.nio.channels.Channels;
 import java.nio.channels.ReadableByteChannel;
 import java.nio.channels.SeekableByteChannel;
@@ -46,7 +45,6 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
-import java.net.URI;
 import java.util.*;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutionException;
@@ -104,9 +102,9 @@ public abstract class AbstractOssClientImpl implements OssClient {
      * @param config   S3 存储客户端配置
      */
     public AbstractOssClientImpl(String clientId, OssClientConfig config) {
-        Assert.notNull(config, () -> S3StorageException.form("S3StorageClientConfig must not be null"));
+        if (config == null) throw S3StorageException.form("S3StorageClientConfig must not be null");
         // 如果没有设置存储客户端ID，则随机生成一个
-        this.clientId = StringUtils.isBlank(clientId) ? IdUtil.fastSimpleUUID() : clientId;
+        this.clientId = StringUtils.isBlank(clientId) ? UUID.randomUUID().toString().replace("-", "") : clientId;
         this.config = config;
         this.initialize();
     }
@@ -213,7 +211,7 @@ public abstract class AbstractOssClientImpl implements OssClient {
         String mergedPrefix = mergePrefix(defaultPrefix, businessPrefix);
         String suffix = suffix(fileName);
         String datePath = DateUtils.format(new Date(), "yyyy/MM/dd");
-        String uuid = IdUtil.fastSimpleUUID();
+        String uuid = UUID.randomUUID().toString().replace("-", "");
         String path = mergedPrefix.isEmpty() ? datePath + StringUtils.SLASH + uuid : mergedPrefix + StringUtils.SLASH + datePath + StringUtils.SLASH + uuid;
         return path + suffix;
     }

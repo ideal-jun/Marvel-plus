@@ -2,8 +2,6 @@ package com.marvel.common.core.constant;
 
 /**
  * 通用基础常量定义。
- *
- * @author ruoyi
  */
 public interface Constants {
 

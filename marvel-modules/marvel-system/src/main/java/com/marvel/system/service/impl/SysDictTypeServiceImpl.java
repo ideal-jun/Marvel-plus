@@ -1,8 +1,5 @@
 package com.marvel.system.service.impl;
 
-import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.marvel.common.core.constant.CacheNames;
@@ -10,6 +7,7 @@ import com.marvel.common.core.domain.PageResult;
 import com.marvel.common.core.domain.dto.DictDataDTO;
 import com.marvel.common.core.domain.dto.DictTypeDTO;
 import com.marvel.common.core.exception.ServiceException;
+import com.marvel.common.core.utils.BeanCopies;
 import com.marvel.common.core.utils.MapstructUtils;
 import com.marvel.common.core.utils.SpringUtils;
 import com.marvel.common.core.utils.StreamUtils;
@@ -30,6 +28,7 @@ import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -82,7 +81,7 @@ public class SysDictTypeServiceImpl implements SysDictTypeService {
     @Override
     public List<SysDictDataVo> selectDictDataByType(String dictType) {
         List<SysDictDataVo> dictDatas = dictDataMapper.selectDictDataByType(dictType);
-        return CollUtil.isNotEmpty(dictDatas) ? dictDatas : Collections.emptyList();
+        return !CollectionUtils.isEmpty(dictDatas) ? dictDatas : Collections.emptyList();
     }
 
     @Override
@@ -177,7 +176,7 @@ public class SysDictTypeServiceImpl implements SysDictTypeService {
     @Override
     public String getDictLabel(String dictType, String dictValue, String separator) {
         List<SysDictDataVo> datas = SpringUtils.getAopProxy(this).selectDictDataByType(dictType);
-        if (CollUtil.isEmpty(datas)) {
+        if (CollectionUtils.isEmpty(datas)) {
             return StringUtils.EMPTY;
         }
         Map<String, String> map = StreamUtils.toMap(datas, SysDictDataVo::getDictValue, SysDictDataVo::getDictLabel);
@@ -201,7 +200,7 @@ public class SysDictTypeServiceImpl implements SysDictTypeService {
     @Override
     public String getDictValue(String dictType, String dictLabel, String separator) {
         List<SysDictDataVo> datas = SpringUtils.getAopProxy(this).selectDictDataByType(dictType);
-        if (CollUtil.isEmpty(datas)) {
+        if (CollectionUtils.isEmpty(datas)) {
             return StringUtils.EMPTY;
         }
         Map<String, String> map = StreamUtils.toMap(datas, SysDictDataVo::getDictLabel, SysDictDataVo::getDictValue);
@@ -223,7 +222,7 @@ public class SysDictTypeServiceImpl implements SysDictTypeService {
     @Override
     public Map<String, String> getAllDictByDictType(String dictType) {
         List<SysDictDataVo> list = SpringUtils.getAopProxy(this).selectDictDataByType(dictType);
-        if (CollUtil.isEmpty(list)) {
+        if (CollectionUtils.isEmpty(list)) {
             return new HashMap<>();
         }
         // 保证顺序
@@ -243,10 +242,10 @@ public class SysDictTypeServiceImpl implements SysDictTypeService {
     @Override
     public DictTypeDTO getDictType(String dictType) {
         SysDictTypeVo vo = SpringUtils.getAopProxy(this).selectDictTypeByType(dictType);
-        if (ObjectUtil.isNull(vo)) {
+        if (vo == null) {
             return null;
         }
-        return BeanUtil.toBean(vo, DictTypeDTO.class);
+        return BeanCopies.copy(vo, DictTypeDTO.class);
     }
 
     /**
@@ -258,10 +257,10 @@ public class SysDictTypeServiceImpl implements SysDictTypeService {
     @Override
     public List<DictDataDTO> getDictData(String dictType) {
         List<SysDictDataVo> list = SpringUtils.getAopProxy(this).selectDictDataByType(dictType);
-        if (CollUtil.isEmpty(list)) {
+        if (CollectionUtils.isEmpty(list)) {
             return new ArrayList<>();
         }
-        return BeanUtil.copyToList(list, DictDataDTO.class);
+        return BeanCopies.copyList(list, DictDataDTO.class);
     }
 
     private void validateDictType(SysDictTypeBo dict, String operation) {

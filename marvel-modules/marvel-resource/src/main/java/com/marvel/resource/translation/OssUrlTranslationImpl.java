@@ -1,14 +1,13 @@
 package com.marvel.resource.translation;
 
-import cn.hutool.core.convert.Convert;
-import lombok.AllArgsConstructor;
+import com.marvel.common.core.utils.Convert;
 import com.marvel.common.core.utils.StreamUtils;
 import com.marvel.common.translation.annotation.TranslationType;
 import com.marvel.common.translation.constant.TransConstant;
 import com.marvel.common.translation.core.TranslationInterface;
-import com.marvel.resource.service.SysOssService;
 import com.marvel.resource.domain.vo.SysOssVo;
-
+import com.marvel.resource.service.SysOssService;
+import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.LinkedHashMap;

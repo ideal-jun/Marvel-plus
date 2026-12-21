@@ -1,11 +1,11 @@
 ---
-name: ruoyi-plus-ai-coding
+name: marvel-plus-ai-coding
 description: 用于 Marvel-Plus 模块化单体的 CRUD、数据权限、查询、缓存、事件、导入导出及配套 Vuetify 页面联调。
 ---
 
 # Marvel-Plus 开发约定
 
-本项目源自 RuoYi-Vue-Plus。先读目标模块最近似的现有实现和调用方。
+先读目标模块最近似的现有实现和调用方。
 
 - 后端开发先读 [后端约定](references/backend.md)，核对 Maven 依赖、权限注解、事务边界和缓存更新。
 - 配套前端先读 [前端约定](references/frontend.md) 及前端仓库 AGENTS.md。

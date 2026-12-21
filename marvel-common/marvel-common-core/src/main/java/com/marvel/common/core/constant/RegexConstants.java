@@ -1,6 +1,5 @@
 package com.marvel.common.core.constant;
 
-import cn.hutool.core.lang.RegexPool;
 
 /**
  * 常用正则表达式字符串
@@ -9,7 +8,9 @@ import cn.hutool.core.lang.RegexPool;
  *
  * @author AprilWind
  */
-public interface RegexConstants extends RegexPool {
+public interface RegexConstants {
+
+    String MOBILE = "^(?:0|86|\\+86)?1[3-9][0-9]{9}$";
 
     /**
      * 字典类型必须以字母开头，且只能为（小写字母，数字，下滑线）

@@ -1,10 +1,9 @@
 package com.marvel.common.mybatis.helper;
 
-import cn.hutool.core.exceptions.UtilException;
-import cn.hutool.extra.spring.SpringUtil;
 import com.baomidou.dynamic.datasource.DynamicRoutingDataSource;
 import com.baomidou.dynamic.datasource.toolkit.DynamicDataSourceContextHolder;
 import com.baomidou.mybatisplus.core.incrementer.IdentifierGenerator;
+import com.marvel.common.core.utils.SpringUtils;
 import com.marvel.common.mybatis.enums.DataBaseType;
 import com.marvel.common.mybatis.utils.IdGeneratorUtil;
 import org.junit.jupiter.api.BeforeAll;
@@ -14,12 +13,14 @@ import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.springframework.context.support.StaticApplicationContext;
 
-import javax.sql.DataSource;
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
 import java.sql.SQLException;
+import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
+import javax.sql.DataSource;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -42,7 +43,7 @@ class MybatisUtilityContractTest {
         context.getBeanFactory().registerSingleton("dynamicRoutingDataSource", dataSource);
         context.getBeanFactory().registerSingleton("identifierGenerator", identifierGenerator);
         context.refresh();
-        new SpringUtil().setApplicationContext(context);
+        new SpringUtils().setApplicationContext(context);
     }
 
     /**
@@ -123,8 +124,8 @@ class MybatisUtilityContractTest {
             assertEquals("charindex(',100,' , ','+role_ids+',') <> 0", DataBaseHelper.findInSet(100, "role_ids"));
             currentKey.set("find-mysql");
             assertEquals("find_in_set('100' , role_ids) <> 0", DataBaseHelper.findInSet(100, "role_ids"));
-            assertThrows(UtilException.class, () -> DataBaseHelper.findInSet("100'", "role_ids"));
-            assertThrows(UtilException.class, () -> DataBaseHelper.findInSet(100, "select role_ids"));
+            assertThrows(IllegalArgumentException.class, () -> DataBaseHelper.findInSet("100'", "role_ids"));
+            assertThrows(IllegalArgumentException.class, () -> DataBaseHelper.findInSet(100, "select role_ids"));
         }
     }
 

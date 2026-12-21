@@ -1,15 +1,12 @@
 package com.marvel.workflow.service.impl;
 
-import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.convert.Convert;
-import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.github.yulichang.wrapper.MPJLambdaWrapper;
 import com.marvel.common.core.domain.PageResult;
 import com.marvel.common.core.enums.BusinessStatusEnum;
 import com.marvel.common.core.exception.ServiceException;
+import com.marvel.common.core.utils.Convert;
 import com.marvel.common.core.utils.StreamUtils;
 import com.marvel.common.core.utils.StringUtils;
 import com.marvel.common.mybatis.core.page.PageQuery;
@@ -25,11 +22,12 @@ import com.marvel.workflow.domain.bo.FlowVariableBo;
 import com.marvel.workflow.domain.context.InstanceDeleteContext;
 import com.marvel.workflow.domain.vo.FlowHisTaskVo;
 import com.marvel.workflow.domain.vo.FlowInstanceVo;
+import com.marvel.workflow.domain.vo.FlowViewMapper;
 import com.marvel.workflow.liteflow.utils.LiteFlowUtils;
 import com.marvel.workflow.mapper.FlwCategoryMapper;
 import com.marvel.workflow.mapper.FlwInstanceMapper;
-import com.marvel.workflow.service.FlwInstanceService;
 import com.marvel.workflow.service.FlwCommonService;
+import com.marvel.workflow.service.FlwInstanceService;
 import com.marvel.workflow.service.FlwTaskService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -54,6 +52,7 @@ import org.dromara.warm.flow.orm.mapper.FlowHisTaskMapper;
 import org.dromara.warm.flow.orm.mapper.FlowInstanceMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
 import java.util.*;
 
@@ -99,12 +98,12 @@ public class FlwInstanceServiceImpl implements FlwInstanceService {
     @Override
     public FlowInstanceVo queryByBusinessId(Long businessId) {
         FlowInstance instance = this.selectInstByBusinessId(Convert.toStr(businessId));
-        if (ObjectUtil.isNull(instance)) {
+        if (instance == null) {
             throw new ServiceException(ExceptionCons.NOT_FOUNT_INSTANCE);
         }
-        FlowInstanceVo instanceVo = BeanUtil.toBean(instance, FlowInstanceVo.class);
+        FlowInstanceVo instanceVo = FlowViewMapper.INSTANCE.instance(instance);
         Definition definition = defService.getById(instanceVo.getDefinitionId());
-        if (ObjectUtil.isNull(definition)) {
+        if (definition == null) {
             throw new ServiceException(ExceptionCons.NOT_FOUNT_DEF);
         }
         instanceVo.setFlowName(definition.getFlowName());
@@ -240,7 +239,7 @@ public class FlwInstanceServiceImpl implements FlwInstanceService {
         FlowInstance flowInstance = instanceId != null
             ? this.selectInstById(instanceId)
             : this.selectInstByBusinessId(businessId);
-        if (ObjectUtil.isNull(flowInstance)
+        if (flowInstance == null
             || (StringUtils.isNotBlank(businessId) && !businessId.equals(flowInstance.getBusinessId()))) {
             throw new ServiceException(ExceptionCons.NOT_FOUNT_INSTANCE);
         }
@@ -262,8 +261,8 @@ public class FlwInstanceServiceImpl implements FlwInstanceService {
         // 先组装待审批任务（运行中的任务）
         List<FlowHisTaskVo> runningTaskVos = new ArrayList<>();
         List<FlowTask> runningTasks = flwTaskService.selectByInstId(resolvedInstanceId);
-        if (CollUtil.isNotEmpty(runningTasks)) {
-            runningTaskVos = BeanUtil.copyToList(runningTasks, FlowHisTaskVo.class);
+        if (!CollectionUtils.isEmpty(runningTasks)) {
+            runningTaskVos = FlowViewMapper.INSTANCE.running(runningTasks);
 
             List<User> associatedUsers = FlowEngine.userService()
                 .getByAssociateds(StreamUtils.toList(runningTasks, FlowTask::getId));
@@ -276,7 +275,7 @@ public class FlwInstanceServiceImpl implements FlwInstanceService {
                 vo.setRunDuration(null);
 
                 List<User> users = taskUserMap.get(vo.getId());
-                if (CollUtil.isNotEmpty(users)) {
+                if (!CollectionUtils.isEmpty(users)) {
                     vo.setApprover(StreamUtils.join(users, User::getProcessedBy));
                 }
             }
@@ -291,8 +290,8 @@ public class FlwInstanceServiceImpl implements FlwInstanceService {
                 .orderByDesc(FlowHisTask::getUpdateTime)
                 .build()
         );
-        if (CollUtil.isNotEmpty(hisTasks)) {
-            hisTaskVos = BeanUtil.copyToList(hisTasks, FlowHisTaskVo.class);
+        if (!CollectionUtils.isEmpty(hisTasks)) {
+            hisTaskVos = FlowViewMapper.INSTANCE.history(hisTasks);
         }
 
         // 结果列表，待审批任务在前，历史任务在后
@@ -321,7 +320,7 @@ public class FlwInstanceServiceImpl implements FlwInstanceService {
     @Override
     public Map<String, Object> instanceVariable(Long instanceId) {
         FlowInstance flowInstance = flowInstanceMapper.selectById(instanceId);
-        if (ObjectUtil.isNull(flowInstance)) {
+        if (flowInstance == null) {
             throw new ServiceException(ExceptionCons.NOT_FOUNT_INSTANCE);
         }
         Map<String, Object> variableMap = Optional.ofNullable(flowInstance.getVariableMap()).orElse(Collections.emptyMap());

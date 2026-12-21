@@ -1,10 +1,9 @@
 package com.marvel.system.controller.system;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
-import cn.hutool.core.lang.tree.Tree;
-import cn.hutool.core.util.ObjectUtil;
 import com.marvel.common.core.domain.PageResult;
 import com.marvel.common.core.domain.R;
+import com.marvel.common.core.utils.TreeNode;
 import com.marvel.common.excel.utils.ExcelBuilder;
 import com.marvel.common.log.annotation.Log;
 import com.marvel.common.log.enums.BusinessType;
@@ -130,7 +129,7 @@ public class SysPostController extends BaseController {
     @GetMapping("/optionselect")
     public R<List<SysPostVo>> optionselect(@RequestParam(required = false) Long[] postIds, @RequestParam(required = false) Long deptId) {
         List<SysPostVo> list = new ArrayList<>();
-        if (ObjectUtil.isNotNull(deptId)) {
+        if (deptId != null) {
             SysPostBo post = new SysPostBo();
             post.setDeptId(deptId);
             list = postService.selectPostList(post);
@@ -148,7 +147,7 @@ public class SysPostController extends BaseController {
      */
     @SaCheckPermission("system:post:list")
     @GetMapping("/deptTree")
-    public R<List<Tree<Long>>> deptTree(SysDeptBo dept) {
+    public R<List<TreeNode<Long>>> deptTree(SysDeptBo dept) {
         return R.ok(deptService.selectDeptTreeList(dept));
     }
 

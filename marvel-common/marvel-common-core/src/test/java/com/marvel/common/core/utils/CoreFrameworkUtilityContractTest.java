@@ -1,12 +1,10 @@
 package com.marvel.common.core.utils;
 
-import cn.hutool.core.lang.Dict;
-import cn.hutool.extra.spring.SpringUtil;
+import com.marvel.common.core.utils.reflect.AnnotationUtils;
 import io.github.linpeilie.Converter;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Validator;
-import com.marvel.common.core.utils.reflect.AnnotationUtils;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -47,7 +45,7 @@ class CoreFrameworkUtilityContractTest {
         messageSource = context.getStaticMessageSource();
         messageSource.addMessage("welcome", Locale.SIMPLIFIED_CHINESE, "欢迎 {0}");
         context.refresh();
-        new SpringUtil().setApplicationContext(context);
+        new SpringUtils().setApplicationContext(context);
     }
 
     /**
@@ -198,7 +196,7 @@ class CoreFrameworkUtilityContractTest {
     }
 
     /**
-     * 验证按注解全类名读取注解实例及属性字典，防止 Hutool 升级改变反射结果。
+     * 验证按注解全类名读取注解实例及属性字典。
      */
     @Test
     @DisplayName("按全类名读取注解和属性")
@@ -207,13 +205,13 @@ class CoreFrameworkUtilityContractTest {
 
         ContractMarker annotation = assertInstanceOf(ContractMarker.class,
             AnnotationUtils.getAnnotation(AnnotatedType.class, annotationName));
-        Dict values = AnnotationUtils.getAnnotationValueMap(AnnotatedType.class, annotationName);
+        Map<String, Object> values = AnnotationUtils.getAnnotationValueMap(AnnotatedType.class, annotationName);
 
         assertEquals("core", annotation.value());
         assertEquals(3, annotation.level());
         assertNotNull(values);
-        assertEquals("core", values.getStr("value"));
-        assertEquals(3, values.getInt("level"));
+        assertEquals("core", values.get("value"));
+        assertEquals(3, values.get("level"));
     }
 
     /**

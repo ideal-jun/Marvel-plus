@@ -1,12 +1,11 @@
 package com.marvel.common.security.core.service;
 
 import cn.dev33.satoken.stp.StpInterface;
-import cn.hutool.core.util.ObjectUtil;
 import com.marvel.common.core.exception.ServiceException;
 import com.marvel.common.core.service.PermissionService;
-import lombok.RequiredArgsConstructor;
-import com.marvel.common.security.utils.LoginHelper;
 import com.marvel.common.security.model.LoginUser;
+import com.marvel.common.security.utils.LoginHelper;
+import lombok.RequiredArgsConstructor;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -59,7 +58,7 @@ public class SaPermissionImpl implements StpInterface {
                                                java.util.function.Function<LoginUser, Collection<String>> localPermissionExtractor,
                                                BiFunction<PermissionService, Long, Collection<String>> serviceExtractor) {
         LoginUser loginUser = LoginHelper.getLoginUser();
-        if (ObjectUtil.isNull(loginUser) || !loginUser.getLoginId().equals(normalizeLoginId(loginId))) {
+        if (loginUser == null || !loginUser.getLoginId().equals(normalizeLoginId(loginId))) {
             return new ArrayList<>(serviceExtractor.apply(permissionService, resolveUserId(loginId)));
         }
         Collection<String> permissions = localPermissionExtractor.apply(loginUser);

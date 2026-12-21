@@ -1,19 +1,17 @@
 package com.marvel.auth.service.impl;
 
-import com.marvel.auth.session.LoginWindow;
-import com.marvel.common.core.exception.ServiceException;
 import cn.dev33.satoken.exception.NotLoginException;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.dev33.satoken.stp.parameter.SaLoginParameter;
-import cn.hutool.core.util.ObjectUtil;
-import cn.hutool.crypto.digest.BCrypt;
 import com.marvel.auth.domain.bo.PasswordLoginBo;
 import com.marvel.auth.domain.vo.LoginVo;
 import com.marvel.auth.service.CaptchaService;
 import com.marvel.auth.service.LoginService;
+import com.marvel.auth.session.LoginWindow;
 import com.marvel.common.core.constant.CacheNames;
 import com.marvel.common.core.constant.Constants;
 import com.marvel.common.core.constant.SystemConstants;
+import com.marvel.common.core.exception.ServiceException;
 import com.marvel.common.core.exception.user.CaptchaException;
 import com.marvel.common.core.exception.user.CaptchaExpireException;
 import com.marvel.common.core.exception.user.UserException;
@@ -27,13 +25,16 @@ import com.marvel.system.api.AccountApi;
 import com.marvel.system.api.dto.AccountDTO;
 import com.marvel.system.api.dto.AccountPermissionDTO;
 import jakarta.servlet.http.HttpServletRequest;
-import java.time.Duration;
-import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.security.crypto.bcrypt.BCrypt;
 import org.springframework.stereotype.Service;
+
+import java.time.Duration;
+import java.util.Objects;
+import java.util.function.Supplier;
 
 /**
  * 登录校验方法
@@ -67,7 +68,7 @@ public class LoginServiceImpl implements LoginService {
     public void logout() {
         try {
             LoginUser loginUser = LoginHelper.getLoginUser();
-            if (ObjectUtil.isNull(loginUser)) {
+            if (loginUser == null) {
                 return;
             }
             recordLoginInfo(loginUser.getUsername(), Constants.LOGOUT, MessageUtils.message("user.logout.success"));
@@ -118,7 +119,7 @@ public class LoginServiceImpl implements LoginService {
         String loginFail = Constants.LOGIN_FAIL;
 
         // 获取用户登录错误次数，默认为0 (可自定义限制策略 例如: key + username + ip)
-        int errorNumber = ObjectUtil.defaultIfNull(RedisUtils.getCacheObject(errorKey), 0);
+        int errorNumber = Objects.requireNonNullElse(RedisUtils.getCacheObject(errorKey), 0);
         // 锁定时间内登录 则踢出
         if (errorNumber >= maxRetryCount) {
             recordLoginInfo(username, loginFail, MessageUtils.message("user.password.retry.limit.exceed", maxRetryCount, lockTime));
@@ -188,7 +189,7 @@ public class LoginServiceImpl implements LoginService {
      */
     private AccountDTO loadUserByUsername(String username) {
         AccountDTO user = accountApi.getAccountByUsername(username);
-        if (ObjectUtil.isNull(user)) {
+        if (user == null) {
             log.info("登录用户：{} 不存在.", username);
             throw new UserException("user.not.exists", username);
         } else if (SystemConstants.DISABLE.equals(user.getStatus())) {

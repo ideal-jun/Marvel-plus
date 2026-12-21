@@ -1,8 +1,7 @@
 package com.marvel.workflow.listener;
 
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.convert.Convert;
 import com.marvel.common.core.enums.BusinessStatusEnum;
+import com.marvel.common.core.utils.Convert;
 import com.marvel.common.core.utils.StreamUtils;
 import com.marvel.common.core.utils.StringUtils;
 import com.marvel.system.api.UserApi;
@@ -18,9 +17,11 @@ import lombok.RequiredArgsConstructor;
 import org.dromara.warm.flow.orm.entity.FlowTask;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
 
 import java.util.Collections;
 import java.util.List;
+
 import static com.marvel.workflow.common.constant.FlowConstant.PATH_TASK_WAITING;
 
 /**
@@ -56,18 +57,18 @@ public class WorkflowSideEffectListener {
     public void handleTaskMessage(WorkflowTaskMessageEvent event) {
         List<String> messageType = event.messageType();
         String message = event.notice();
-        if (CollUtil.isEmpty(messageType)) {
+        if (CollectionUtils.isEmpty(messageType)) {
             return;
         }
         List<FlowTask> list = flwTaskService.selectByInstId(event.instanceId());
-        if (CollUtil.isEmpty(list)) {
+        if (CollectionUtils.isEmpty(list)) {
             return;
         }
         if (StringUtils.isBlank(message)) {
             message = "有新的【" + event.flowName() + "】单据已经提交至您，请您及时处理。";
         }
         List<UserDTO> userList = flwTaskService.currentTaskAllUser(StreamUtils.toList(list, FlowTask::getId));
-        if (CollUtil.isEmpty(userList)) {
+        if (CollectionUtils.isEmpty(userList)) {
             return;
         }
         // 发给当前处理人的工作流消息统一进入“我的待办”。
@@ -96,7 +97,7 @@ public class WorkflowSideEffectListener {
         if (initiator == null || initiator.getUserId() == null) {
             return;
         }
-        List<String> messageType = CollUtil.isNotEmpty(event.messageType())
+        List<String> messageType = !CollectionUtils.isEmpty(event.messageType())
             ? event.messageType()
             : Collections.singletonList(MessageTypeEnum.SYSTEM_MESSAGE.getCode());
         flwCommonService.sendResultMessage(event.flowName(), status, messageType, Collections.singletonList(initiator));

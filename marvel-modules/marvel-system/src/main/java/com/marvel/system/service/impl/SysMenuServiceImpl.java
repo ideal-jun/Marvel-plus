@@ -1,8 +1,5 @@
 package com.marvel.system.service.impl;
 
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.lang.tree.Tree;
-import cn.hutool.core.util.ObjectUtil;
 import com.marvel.common.core.constant.Constants;
 import com.marvel.common.core.constant.HttpStatus;
 import com.marvel.common.core.constant.SystemConstants;
@@ -10,6 +7,7 @@ import com.marvel.common.core.exception.ServiceException;
 import com.marvel.common.core.utils.MapstructUtils;
 import com.marvel.common.core.utils.StringUtils;
 import com.marvel.common.core.utils.TreeBuildUtils;
+import com.marvel.common.core.utils.TreeNode;
 import com.marvel.common.security.utils.LoginHelper;
 import com.marvel.system.domain.SysMenu;
 import com.marvel.system.domain.SysRole;
@@ -26,6 +24,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
 import java.util.*;
 
@@ -88,8 +87,8 @@ public class SysMenuServiceImpl implements SysMenuService {
         } else {
             menus = menuMapper.selectMenuTreeByUserId(userId);
         }
-        if (CollUtil.isEmpty(menus)) {
-            return CollUtil.newArrayList();
+        if (CollectionUtils.isEmpty(menus)) {
+            return new ArrayList<>();
         }
 
         List<SysMenu> menuTree = TreeBuildUtils.build(menus, Constants.TOP_PARENT_ID, SysMenu::getParentId, (menu, nodeTreeMaps) -> {
@@ -102,7 +101,7 @@ public class SysMenuServiceImpl implements SysMenuService {
             // 如果存在根节点指向尾节点的情况，则会出现环形依赖。但在菜单表中基本不会出现这种情况...
             menu.setChildren(childMenus);
         });
-        return CollUtil.isEmpty(menuTree) ? CollUtil.newArrayList() : menuTree;
+        return CollectionUtils.isEmpty(menuTree) ? new ArrayList<>() : menuTree;
     }
 
     @Override
@@ -113,8 +112,8 @@ public class SysMenuServiceImpl implements SysMenuService {
 
     @Override
     public List<RouterVo> buildMenus(List<SysMenu> menus) {
-        if (CollUtil.isEmpty(menus)) {
-            return CollUtil.newArrayList();
+        if (CollectionUtils.isEmpty(menus)) {
+            return new ArrayList<>();
         }
         List<RouterVo> routers = new LinkedList<>();
         for (SysMenu menu : menus) {
@@ -128,7 +127,7 @@ public class SysMenuServiceImpl implements SysMenuService {
             router.setExt(menu.getExt());
             router.setMeta(new MetaVo(menu.getMenuName(), menu.getIcon(), StringUtils.equals(SystemConstants.NO, menu.getIsCache()), menu.getPath(), menu.getActiveMenu()));
             List<SysMenu> cMenus = menu.getChildren();
-            if (CollUtil.isNotEmpty(cMenus) && SystemConstants.TYPE_DIR.equals(menu.getMenuType())) {
+            if (!CollectionUtils.isEmpty(cMenus) && SystemConstants.TYPE_DIR.equals(menu.getMenuType())) {
                 router.setAlwaysShow(true);
                 router.setRedirect("noRedirect");
                 router.setChildren(buildMenus(cMenus));
@@ -166,12 +165,12 @@ public class SysMenuServiceImpl implements SysMenuService {
     }
 
     @Override
-    public List<Tree<Long>> buildMenuTreeSelect(List<SysMenuVo> menus) {
-        if (CollUtil.isEmpty(menus)) {
-            return CollUtil.newArrayList();
+    public List<TreeNode<Long>> buildMenuTreeSelect(List<SysMenuVo> menus) {
+        if (CollectionUtils.isEmpty(menus)) {
+            return new ArrayList<>();
         }
         return TreeBuildUtils.build(menus, (menu, tree) -> {
-            Tree<Long> menuTree = tree.setId(menu.getMenuId())
+            TreeNode<Long> menuTree = tree.setId(menu.getMenuId())
                 .setParentId(menu.getParentId())
                 .setName(menu.getMenuName())
                 .setWeight(menu.getOrderNum());
@@ -237,7 +236,7 @@ public class SysMenuServiceImpl implements SysMenuService {
         if (SystemConstants.TYPE_BUTTON.equals(menu.getMenuType())) {
             return true;
         }
-        long menuId = ObjectUtil.isNull(menu.getMenuId()) ? -1L : menu.getMenuId();
+        long menuId = menu.getMenuId() == null ? -1L : menu.getMenuId();
         Long parentId = menu.getParentId();
         String path = menu.getPath();
         String routeName = StringUtils.isEmpty(menu.getRouteName()) ? path : menu.getRouteName();

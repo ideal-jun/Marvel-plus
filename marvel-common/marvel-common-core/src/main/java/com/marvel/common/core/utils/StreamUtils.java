@@ -1,9 +1,8 @@
 package com.marvel.common.core.utils;
 
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.map.MapUtil;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import org.springframework.util.CollectionUtils;
 
 import java.util.*;
 import java.util.function.BiFunction;
@@ -27,8 +26,8 @@ public class StreamUtils {
      * @return 过滤后的list
      */
     public static <E> List<E> filter(Collection<E> collection, Predicate<E> function) {
-        if (CollUtil.isEmpty(collection)) {
-            return CollUtil.newArrayList();
+        if (CollectionUtils.isEmpty(collection)) {
+            return new ArrayList<>();
         }
         return collection.stream()
             .filter(function)
@@ -56,7 +55,7 @@ public class StreamUtils {
      * @return 拼接后的list
      */
     public static <E> String join(Collection<E> collection, Function<E, String> function, CharSequence delimiter) {
-        if (CollUtil.isEmpty(collection)) {
+        if (CollectionUtils.isEmpty(collection)) {
             return StringUtils.EMPTY;
         }
         return collection.stream()
@@ -76,8 +75,8 @@ public class StreamUtils {
      * @return 转化后的map
      */
     public static <V, K> Map<K, V> toIdentityMap(Collection<V> collection, Function<V, K> key) {
-        if (CollUtil.isEmpty(collection)) {
-            return MapUtil.newHashMap();
+        if (CollectionUtils.isEmpty(collection)) {
+            return new HashMap<>();
         }
         return collection.stream()
             .filter(Objects::nonNull)
@@ -97,8 +96,8 @@ public class StreamUtils {
      * @return 转化后的map
      */
     public static <E, K, V> Map<K, V> toMap(Collection<E> collection, Function<E, K> key, Function<E, V> value) {
-        if (CollUtil.isEmpty(collection)) {
-            return MapUtil.newHashMap();
+        if (CollectionUtils.isEmpty(collection)) {
+            return new HashMap<>();
         }
         return collection.stream()
             .filter(Objects::nonNull)
@@ -116,8 +115,8 @@ public class StreamUtils {
      * @return 新的map
      */
     public static <K, E, V> Map<K, V> toMap(Map<K, E> map, BiFunction<K, E, V> take) {
-        if (CollUtil.isEmpty(map)) {
-            return MapUtil.newHashMap();
+        if (CollectionUtils.isEmpty(map)) {
+            return new HashMap<>();
         }
         return toMap(map.entrySet(), Map.Entry::getKey, entry -> take.apply(entry.getKey(), entry.getValue()));
     }
@@ -133,8 +132,8 @@ public class StreamUtils {
      * @return 分类后的map
      */
     public static <E, K> Map<K, List<E>> groupByKey(Collection<E> collection, Function<E, K> key) {
-        if (CollUtil.isEmpty(collection)) {
-            return MapUtil.newHashMap();
+        if (CollectionUtils.isEmpty(collection)) {
+            return new HashMap<>();
         }
         return collection.stream()
             .filter(Objects::nonNull)
@@ -152,8 +151,8 @@ public class StreamUtils {
      * @return 转化后的list
      */
     public static <E, T> List<T> toList(Collection<E> collection, Function<E, T> function) {
-        if (CollUtil.isEmpty(collection)) {
-            return CollUtil.newArrayList();
+        if (CollectionUtils.isEmpty(collection)) {
+            return new ArrayList<>();
         }
         return collection.stream()
             .map(function)
@@ -173,8 +172,8 @@ public class StreamUtils {
      * @return 转化后的Set
      */
     public static <E, T> Set<T> toSet(Collection<E> collection, Function<E, T> function) {
-        if (CollUtil.isEmpty(collection)) {
-            return CollUtil.newHashSet();
+        if (CollectionUtils.isEmpty(collection)) {
+            return new HashSet<>();
         }
         return collection.stream()
             .map(function)
@@ -196,13 +195,13 @@ public class StreamUtils {
      * @return 合并后的map
      */
     public static <K, X, Y, V> Map<K, V> merge(Map<K, X> map1, Map<K, Y> map2, BiFunction<X, Y, V> merge) {
-        if (CollUtil.isEmpty(map1) && CollUtil.isEmpty(map2)) {
+        if (CollectionUtils.isEmpty(map1) && CollectionUtils.isEmpty(map2)) {
             // 如果两个 map 都为空，则直接返回空的 map
-            return MapUtil.newHashMap();
-        } else if (CollUtil.isEmpty(map1)) {
+            return new HashMap<>();
+        } else if (CollectionUtils.isEmpty(map1)) {
             // 如果 map1 为空，则直接处理返回 map2
             return toMap(map2.entrySet(), Map.Entry::getKey, entry -> merge.apply(null, entry.getValue()));
-        } else if (CollUtil.isEmpty(map2)) {
+        } else if (CollectionUtils.isEmpty(map2)) {
             // 如果 map2 为空，则直接处理返回 map1
             return toMap(map1.entrySet(), Map.Entry::getKey, entry -> merge.apply(entry.getValue(), null));
         }

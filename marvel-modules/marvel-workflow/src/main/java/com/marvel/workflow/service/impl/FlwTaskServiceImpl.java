@@ -2,15 +2,13 @@ package com.marvel.workflow.service.impl;
 
 import cn.dev33.satoken.exception.NotPermissionException;
 import cn.dev33.satoken.stp.StpUtil;
-import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.convert.Convert;
-import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.lock.annotation.Lock4j;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.marvel.common.core.domain.PageResult;
 import com.marvel.common.core.enums.BusinessStatusEnum;
 import com.marvel.common.core.exception.ServiceException;
+import com.marvel.common.core.utils.BeanCopies;
+import com.marvel.common.core.utils.Convert;
 import com.marvel.common.core.utils.StreamUtils;
 import com.marvel.common.core.utils.StringUtils;
 import com.marvel.common.mybatis.core.page.PageQuery;
@@ -18,16 +16,17 @@ import com.marvel.common.mybatis.core.query.QueryBuilder;
 import com.marvel.common.security.utils.LoginHelper;
 import com.marvel.system.api.UserApi;
 import com.marvel.system.api.dto.UserDTO;
-import com.marvel.workflow.domain.dto.StartProcessReturnDTO;
 import com.marvel.workflow.common.ConditionalOnEnable;
 import com.marvel.workflow.common.enums.TaskAssigneeType;
 import com.marvel.workflow.domain.bo.*;
 import com.marvel.workflow.domain.context.CompleteTaskContext;
 import com.marvel.workflow.domain.context.StartProcessContext;
 import com.marvel.workflow.domain.context.TaskOperationContext;
+import com.marvel.workflow.domain.dto.StartProcessReturnDTO;
 import com.marvel.workflow.domain.vo.FlowCopyVo;
 import com.marvel.workflow.domain.vo.FlowHisTaskVo;
 import com.marvel.workflow.domain.vo.FlowTaskVo;
+import com.marvel.workflow.domain.vo.FlowViewMapper;
 import com.marvel.workflow.domain.vo.NodeExtVo;
 import com.marvel.workflow.liteflow.utils.LiteFlowUtils;
 import com.marvel.workflow.mapper.FlwCategoryMapper;
@@ -66,6 +65,7 @@ import org.dromara.warm.flow.orm.mapper.FlowNodeMapper;
 import org.dromara.warm.flow.orm.mapper.FlowTaskMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
 import java.util.*;
 
@@ -127,7 +127,7 @@ public class FlwTaskServiceImpl implements FlwTaskService {
 
     @Override
     public void setCopy(Task task, List<FlowCopyBo> flowCopyList) {
-        if (CollUtil.isEmpty(flowCopyList)) {
+        if (CollectionUtils.isEmpty(flowCopyList)) {
             return;
         }
         WorkflowContext context = WorkflowContext.create(LoginHelper.getUserIdStr());
@@ -135,7 +135,7 @@ public class FlwTaskServiceImpl implements FlwTaskService {
         // 抄送留痕交给引擎：按「同一待办 + 同一人」幂等，抄送人挂在抄送历史主键上，办结后仍可补抄送。
         HisTask copyHis = taskService.copy(task.getId()
             , StreamUtils.toList(flowCopyList, x -> Convert.toStr(x.getUserId())), context);
-        if (ObjectUtil.isNull(copyHis)) {
+        if (copyHis == null) {
             return;
         }
         // 抄送消息进入“我的抄送”，不和待办列表混用；只提醒本次真正新增的人。
@@ -175,7 +175,7 @@ public class FlwTaskServiceImpl implements FlwTaskService {
      * @param taskList 流程任务列表
      */
     private void wrapAssigneeInfo(List<FlowTaskVo> taskList) {
-        if (CollUtil.isEmpty(taskList)) {
+        if (CollectionUtils.isEmpty(taskList)) {
             return;
         }
         List<User> associatedUsers = FlowEngine.userService().getByAssociateds(StreamUtils.toList(taskList, FlowTaskVo::getId));
@@ -221,11 +221,11 @@ public class FlwTaskServiceImpl implements FlwTaskService {
         List<String> messageType = bo.getMessageType();
         String message = bo.getMessage();
         FlowTask task = flowTaskMapper.selectById(taskId);
-        if (ObjectUtil.isNull(task)) {
+        if (task == null) {
             throw new ServiceException("任务不存在！");
         }
         Instance inst = insService.getById(task.getInstanceId());
-        if (ObjectUtil.isNull(inst)) {
+        if (inst == null) {
             throw new ServiceException("流程实例不存在");
         }
         BusinessStatusEnum.checkBackStatus(inst.getFlowStatus());
@@ -252,16 +252,16 @@ public class FlwTaskServiceImpl implements FlwTaskService {
     @Override
     public List<Node> getBackTaskNode(Long taskId, String nowNodeCode) {
         FlowTask task = flowTaskMapper.selectById(taskId);
-        if (ObjectUtil.isNull(task)) {
+        if (task == null) {
             throw new ServiceException("任务不存在！");
         }
         List<Node> nodeCodes = nodeService.getByNodeCodes(Collections.singletonList(nowNodeCode), task.getDefinitionId());
-        if (!CollUtil.isNotEmpty(nodeCodes)) {
+        if (CollectionUtils.isEmpty(nodeCodes)) {
             return nodeCodes;
         }
         List<User> userList = FlowEngine.userService()
             .getByAssociateds(Collections.singletonList(task.getId()), UserType.DEPUTE.getKey());
-        if (CollUtil.isNotEmpty(userList)) {
+        if (!CollectionUtils.isEmpty(userList)) {
             return nodeCodes;
         }
         //判断是否配置了固定驳回节点
@@ -276,9 +276,9 @@ public class FlwTaskServiceImpl implements FlwTaskService {
         List<HisTask> hisTaskList = hisTaskService.getByInsId(task.getInstanceId());
 
         Set<String> reachableNodeCodes = new HashSet<>();
-        if (CollUtil.isNotEmpty(hisTaskList)) {
+        if (!CollectionUtils.isEmpty(hisTaskList)) {
             Instance instance = insService.getById(task.getInstanceId());
-            if (ObjectUtil.isNull(instance)) {
+            if (instance == null) {
                 throw new ServiceException("流程实例不存在");
             }
             collectReachableNodeCodes(reachableNodeCodes, instance, flowCombine);
@@ -293,23 +293,23 @@ public class FlwTaskServiceImpl implements FlwTaskService {
             Node nodeValue = nodeMap.get(hisTask.getNodeCode());
             if (nodeValue != null
                 && NodeType.BETWEEN.getKey().equals(nodeValue.getNodeType())
-                && (CollUtil.isEmpty(reachableNodeCodes) || reachableNodeCodes.contains(nodeValue.getNodeCode()))
+                && (CollectionUtils.isEmpty(reachableNodeCodes) || reachableNodeCodes.contains(nodeValue.getNodeCode()))
                 && added.add(nodeValue.getNodeCode())) {
                 backNodeList.add(nodeValue);
             }
         }
-        if (CollUtil.isNotEmpty(backNodeList)) {
+        if (!CollectionUtils.isEmpty(backNodeList)) {
             Collections.reverse(backNodeList);
             return backNodeList;
         }
-        if (CollUtil.isNotEmpty(hisTaskList)) {
+        if (!CollectionUtils.isEmpty(hisTaskList)) {
             return Collections.emptyList();
         }
         return StreamUtils.filter(nodeMap.values(), e -> NodeType.BETWEEN.getKey().equals(e.getNodeType()));
     }
 
     private Map<String, Node> getPreviousNodeMap(String nodeCode, FlowCombine flowCombine) {
-        if (ObjectUtil.isNull(flowCombine) || CollUtil.isEmpty(flowCombine.getAllNodes()) || CollUtil.isEmpty(flowCombine.getAllSkips())) {
+        if (flowCombine == null || CollectionUtils.isEmpty(flowCombine.getAllNodes()) || CollectionUtils.isEmpty(flowCombine.getAllSkips())) {
             return Collections.emptyMap();
         }
         Map<String, Node> allNodeMap = StreamUtils.toIdentityMap(flowCombine.getAllNodes(), Node::getNodeCode);
@@ -323,10 +323,10 @@ public class FlwTaskServiceImpl implements FlwTaskService {
         Deque<String> nodeQueue = new ArrayDeque<>();
         visitedNodeCodes.add(nodeCode);
         nodeQueue.add(nodeCode);
-        while (CollUtil.isNotEmpty(nodeQueue)) {
+        while (!CollectionUtils.isEmpty(nodeQueue)) {
             String currentNodeCode = nodeQueue.poll();
             List<Skip> previousSkips = previousSkipMap.get(currentNodeCode);
-            if (CollUtil.isEmpty(previousSkips)) {
+            if (CollectionUtils.isEmpty(previousSkips)) {
                 continue;
             }
             for (Skip previousSkip : previousSkips) {
@@ -335,7 +335,7 @@ public class FlwTaskServiceImpl implements FlwTaskService {
                     continue;
                 }
                 Node previousNode = allNodeMap.get(previousNodeCode);
-                if (ObjectUtil.isNull(previousNode)) {
+                if (previousNode == null) {
                     continue;
                 }
                 previousNodeMap.put(previousNodeCode, previousNode);
@@ -346,7 +346,7 @@ public class FlwTaskServiceImpl implements FlwTaskService {
     }
 
     private void collectReachableNodeCodes(Set<String> nodeCodes, Instance instance, FlowCombine flowCombine) {
-        if (ObjectUtil.isNull(flowCombine) || CollUtil.isEmpty(flowCombine.getAllNodes())) {
+        if (flowCombine == null || CollectionUtils.isEmpty(flowCombine.getAllNodes())) {
             return;
         }
         Deque<Node> nodeQueue = new ArrayDeque<>();
@@ -355,16 +355,16 @@ public class FlwTaskServiceImpl implements FlwTaskService {
             .findFirst()
             .ifPresent(nodeQueue::add);
 
-        while (CollUtil.isNotEmpty(nodeQueue)) {
+        while (!CollectionUtils.isEmpty(nodeQueue)) {
             Node currentNode = nodeQueue.poll();
-            if (ObjectUtil.isNull(currentNode) || !nodeCodes.add(currentNode.getNodeCode())) {
+            if (currentNode == null || !nodeCodes.add(currentNode.getNodeCode())) {
                 continue;
             }
 
             try {
                 List<Node> nextNodes = nodeService.getNextNodeList(currentNode, null, SkipType.PASS.getKey(),
                     instance.getVariableMap(), null, flowCombine);
-                if (CollUtil.isNotEmpty(nextNodes)) {
+                if (!CollectionUtils.isEmpty(nextNodes)) {
                     nodeQueue.addAll(nextNodes);
                 }
             } catch (FlowException e) {
@@ -385,7 +385,7 @@ public class FlwTaskServiceImpl implements FlwTaskService {
             throw new ServiceException("任务不存在！");
         }
         Instance instance = insService.getById(task.getInstanceId());
-        if (ObjectUtil.isNotNull(instance)) {
+        if (instance != null) {
             BusinessStatusEnum.checkInvalidStatus(instance.getFlowStatus());
         }
         TerminateCommand command = new TerminateCommand();
@@ -406,17 +406,17 @@ public class FlwTaskServiceImpl implements FlwTaskService {
     @Override
     public FlowTaskVo selectById(Long taskId) {
         Task task = taskService.getById(taskId);
-        if (ObjectUtil.isNull(task)) {
+        if (task == null) {
             return null;
         }
         checkTaskReadAccess(task);
-        FlowTaskVo flowTaskVo = BeanUtil.toBean(task, FlowTaskVo.class);
+        FlowTaskVo flowTaskVo = FlowViewMapper.INSTANCE.task(task);
         Instance instance = insService.getById(task.getInstanceId());
-        if (ObjectUtil.isNull(instance)) {
+        if (instance == null) {
             throw new ServiceException("流程实例不存在");
         }
         Definition definition = defService.getById(task.getDefinitionId());
-        if (ObjectUtil.isNull(definition)) {
+        if (definition == null) {
             throw new ServiceException("流程定义不存在");
         }
         flowTaskVo.setFlowStatus(instance.getFlowStatus());
@@ -425,12 +425,12 @@ public class FlwTaskServiceImpl implements FlwTaskService {
         flowTaskVo.setFlowName(definition.getFlowName());
         flowTaskVo.setBusinessId(instance.getBusinessId());
         FlowNode flowNode = this.getByNodeCode(flowTaskVo.getNodeCode(), instance.getDefinitionId());
-        if (ObjectUtil.isNull(flowNode)) {
+        if (flowNode == null) {
             throw new NullPointerException("当前【" + flowTaskVo.getNodeCode() + "】节点编码不存在");
         }
         NodeExtVo nodeExtVo = flwNodeExtService.parseNodeExt(flowNode.getExt(), instance.getVariableMap());
         //设置按钮权限
-        if (CollUtil.isNotEmpty(nodeExtVo.getButtonPermissions())) {
+        if (!CollectionUtils.isEmpty(nodeExtVo.getButtonPermissions())) {
             flowTaskVo.setButtonList(nodeExtVo.getButtonPermissions());
         } else {
             flowTaskVo.setButtonList(new ArrayList<>());
@@ -438,11 +438,11 @@ public class FlwTaskServiceImpl implements FlwTaskService {
         // 抄送人读引擎节点配置 node_config.copy，展开规则与流转时一致（resolveCopyHandlers）。
         List<String> copyHandlers = CopyConfig.parse(flowNode.getNodeConfig()).getHandlers();
         PermissionHandler permissionHandler = FlowEngine.permissionHandler();
-        if (CollUtil.isNotEmpty(copyHandlers) && ObjectUtil.isNotNull(permissionHandler)) {
+        if (!CollectionUtils.isEmpty(copyHandlers) && permissionHandler != null) {
             copyHandlers = permissionHandler.resolveCopyHandlers(copyHandlers);
         }
         flowTaskVo.setCopyList(StreamUtils.toList(copyHandlers, x -> new FlowCopyVo(Convert.toLong(x))));
-        if (CollUtil.isNotEmpty(nodeExtVo.getVariables())) {
+        if (!CollectionUtils.isEmpty(nodeExtVo.getVariables())) {
             flowTaskVo.setVarList(nodeExtVo.getVariables());
         } else {
             flowTaskVo.setVarList(new HashMap<>());
@@ -457,29 +457,29 @@ public class FlwTaskServiceImpl implements FlwTaskService {
         Long taskId = bo.getTaskId();
         Map<String, Object> variables = bo.getVariables();
         Task task = taskService.getById(taskId);
-        if (ObjectUtil.isNull(task)) {
+        if (task == null) {
             throw new ServiceException("任务不存在！");
         }
         Instance instance = insService.getById(task.getInstanceId());
-        if (ObjectUtil.isNull(instance)) {
+        if (instance == null) {
             throw new ServiceException("流程实例不存在");
         }
         Definition definition = defService.getById(task.getDefinitionId());
-        if (ObjectUtil.isNull(definition)) {
+        if (definition == null) {
             throw new ServiceException("流程定义不存在");
         }
         Map<String, Object> mergeVariable = MapUtil.mergeAll(instance.getVariableMap(), variables);
         // 获取下一节点列表
         List<Node> nextNodeList = nodeService.getNextNodeList(task.getDefinitionId(), task.getNodeCode(), null, SkipType.PASS.getKey(), mergeVariable);
-        if (CollUtil.isEmpty(nextNodeList)) {
+        if (CollectionUtils.isEmpty(nextNodeList)) {
             return new ArrayList<>();
         }
         // 只获取中间节点
         nextNodeList = StreamUtils.filter(nextNodeList, node -> NodeType.BETWEEN.getKey().equals(node.getNodeType()));
-        if (CollUtil.isEmpty(nextNodeList)) {
+        if (CollectionUtils.isEmpty(nextNodeList)) {
             return new ArrayList<>();
         }
-        List<FlowNode> nextFlowNodes = BeanUtil.copyToList(nextNodeList, FlowNode.class);
+        List<FlowNode> nextFlowNodes = BeanCopies.copyList(nextNodeList, FlowNode.class);
         //构建以下节点数据
         List<Task> buildNextTaskList = StreamUtils.toList(nextNodeList, node -> taskService.addTask(node, instance
             , definition, WorkflowContext.create(), SkipType.PASS.getKey()));
@@ -532,19 +532,19 @@ public class FlwTaskServiceImpl implements FlwTaskService {
     @Transactional(rollbackFor = Exception.class)
     @Override
     public boolean updateAssignee(Collection<Long> taskIdList, String userId) {
-        if (CollUtil.isEmpty(taskIdList)) {
+        if (CollectionUtils.isEmpty(taskIdList)) {
             return false;
         }
         List<FlowTask> flowTasks = this.selectByIdList(taskIdList);
         // 批量删除现有任务的办理人记录
-        if (CollUtil.isNotEmpty(flowTasks)) {
+        if (!CollectionUtils.isEmpty(flowTasks)) {
             FlowEngine.userService().deleteByTaskIds(StreamUtils.toList(flowTasks, FlowTask::getId));
             List<User> userList = StreamUtils.toList(flowTasks, flowTask ->
                 new FlowUser()
                     .setType(TaskAssigneeType.APPROVER.getCode())
                     .setProcessedBy(userId)
                     .setAssociated(flowTask.getId()));
-            if (CollUtil.isNotEmpty(userList)) {
+            if (!CollectionUtils.isEmpty(userList)) {
                 FlowEngine.userService().saveBatch(userList);
             }
         }
@@ -553,26 +553,26 @@ public class FlwTaskServiceImpl implements FlwTaskService {
 
     @Override
     public List<UserDTO> currentTaskAllUser(List<Long> taskIds) {
-        if (CollUtil.isEmpty(taskIds)) {
+        if (CollectionUtils.isEmpty(taskIds)) {
             return Collections.emptyList();
         }
         List<Long> validTaskIds = new ArrayList<>();
         for (Long taskId : taskIds) {
-            if (ObjectUtil.isNull(taskId)) {
+            if (taskId == null) {
                 continue;
             }
             Task task = taskService.getById(taskId);
-            if (ObjectUtil.isNotNull(task)) {
+            if (task != null) {
                 checkTaskReadAccess(task);
                 validTaskIds.add(taskId);
             }
         }
-        if (CollUtil.isEmpty(validTaskIds)) {
+        if (CollectionUtils.isEmpty(validTaskIds)) {
             return Collections.emptyList();
         }
         // 获取与当前任务关联的用户列表
         List<User> userList = FlowEngine.userService().getByAssociateds(validTaskIds);
-        if (CollUtil.isEmpty(userList)) {
+        if (CollectionUtils.isEmpty(userList)) {
             return Collections.emptyList();
         }
         return userApi.selectListByIds(StreamUtils.toSet(userList, e -> Convert.toLong(e.getProcessedBy())));
@@ -595,7 +595,7 @@ public class FlwTaskServiceImpl implements FlwTaskService {
         }
         String userId = LoginHelper.getUserIdStr();
         List<User> associatedUsers = FlowEngine.userService().getByAssociateds(List.of(task.getId()));
-        boolean taskAssignee = CollUtil.isNotEmpty(associatedUsers)
+        boolean taskAssignee = !CollectionUtils.isEmpty(associatedUsers)
             && associatedUsers.stream()
             .anyMatch(user -> Objects.equals(userId, user.getProcessedBy())
                 && TASK_READ_ASSIGNEE_TYPES.contains(Convert.toStr(user.getType())));
@@ -607,7 +607,7 @@ public class FlwTaskServiceImpl implements FlwTaskService {
         List<HisTask> copyHisList = FlowEngine.hisTaskService()
             .list(FlowEngine.newHisTask().setTaskId(task.getId()).setFlowStatus(TaskStatus.COPY.getKey()));
         List<Long> copyHisIds = StreamUtils.toList(copyHisList, HisTask::getId);
-        if (CollUtil.isNotEmpty(copyHisIds)) {
+        if (!CollectionUtils.isEmpty(copyHisIds)) {
             boolean copyReceiver = FlowEngine.userService().getByAssociateds(copyHisIds).stream()
                 .anyMatch(user -> Objects.equals(userId, user.getProcessedBy())
                     && UserType.COPY.getKey().equals(Convert.toStr(user.getType())));
@@ -616,7 +616,7 @@ public class FlwTaskServiceImpl implements FlwTaskService {
             }
         }
         Instance instance = insService.getById(task.getInstanceId());
-        if (ObjectUtil.isNotNull(instance) && Objects.equals(instance.getCreateBy(), userId)) {
+        if (instance != null && Objects.equals(instance.getCreateBy(), userId)) {
             return;
         }
         throw new NotPermissionException("无权访问该流程任务");
@@ -632,11 +632,11 @@ public class FlwTaskServiceImpl implements FlwTaskService {
 
     @Override
     public boolean urgeTask(FlowUrgeTaskBo bo) {
-        if (CollUtil.isEmpty(bo.getTaskIdList())) {
+        if (CollectionUtils.isEmpty(bo.getTaskIdList())) {
             return false;
         }
         List<UserDTO> userList = this.currentTaskAllUser(bo.getTaskIdList());
-        if (CollUtil.isEmpty(userList)) {
+        if (CollectionUtils.isEmpty(userList)) {
             return false;
         }
         List<String> messageType = bo.getMessageType();

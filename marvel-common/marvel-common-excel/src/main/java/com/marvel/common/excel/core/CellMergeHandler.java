@@ -1,15 +1,15 @@
 package com.marvel.common.excel.core;
 
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.ReflectUtil;
-import cn.hutool.core.util.StrUtil;
+import com.marvel.common.core.utils.StringUtils;
+import com.marvel.common.core.utils.reflect.ReflectUtils;
+import com.marvel.common.excel.annotation.CellMerge;
 import lombok.SneakyThrows;
+import org.apache.commons.lang3.ArrayUtils;
 import org.apache.fesod.sheet.annotation.ExcelIgnore;
 import org.apache.fesod.sheet.annotation.ExcelIgnoreUnannotated;
 import org.apache.fesod.sheet.annotation.ExcelProperty;
 import org.apache.poi.ss.util.CellRangeAddress;
-import com.marvel.common.core.utils.reflect.ReflectUtils;
-import com.marvel.common.excel.annotation.CellMerge;
+import org.springframework.util.CollectionUtils;
 
 import java.lang.reflect.Field;
 import java.util.*;
@@ -61,14 +61,14 @@ public class CellMergeHandler {
     @SneakyThrows
     public List<CellRangeAddress> handle(List<?> rows) {
         // 如果入参为空集合则返回空集
-        if (CollUtil.isEmpty(rows)) {
+        if (CollectionUtils.isEmpty(rows)) {
             return Collections.emptyList();
         }
 
         // 获取有合并注解的字段
         Map<Field, FieldColumnIndex> mergeFields = getFieldColumnIndexMap(rows.getFirst().getClass());
         // 如果没有需要合并的字段则返回空集
-        if (CollUtil.isEmpty(mergeFields)) {
+        if (CollectionUtils.isEmpty(mergeFields)) {
             return Collections.emptyList();
         }
 
@@ -171,11 +171,11 @@ public class CellMergeHandler {
      */
     private boolean isMerge(Object currentRow, Object preRow, CellMerge cellMerge) {
         final String[] mergeBy = cellMerge.mergeBy();
-        if (StrUtil.isAllNotBlank(mergeBy)) {
+        if (ArrayUtils.isNotEmpty(mergeBy) && StringUtils.isNoneBlank(mergeBy)) {
             // 比对当前行和上一行的各个属性值一一比对 如果全为真 则为真
             for (String fieldName : mergeBy) {
-                final Object valCurrent = ReflectUtil.getFieldValue(currentRow, fieldName);
-                final Object valPre = ReflectUtil.getFieldValue(preRow, fieldName);
+                final Object valCurrent = ReflectUtils.getFieldValue(currentRow, fieldName);
+                final Object valPre = ReflectUtils.getFieldValue(preRow, fieldName);
                 if (!Objects.equals(valPre, valCurrent)) {
                     // 依赖字段如有任一不等值,则标记为不可合并
                     return false;
@@ -192,7 +192,7 @@ public class CellMergeHandler {
      * @return 是否为空
      */
     private boolean isBlankCell(Object value) {
-        return value == null || StrUtil.isBlankIfStr(value);
+        return value == null || value instanceof CharSequence text && StringUtils.isBlank(text);
     }
 
     /**

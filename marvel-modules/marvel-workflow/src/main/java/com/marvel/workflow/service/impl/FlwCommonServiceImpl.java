@@ -1,6 +1,5 @@
 package com.marvel.workflow.service.impl;
 
-import cn.hutool.core.collection.CollUtil;
 import com.marvel.common.core.enums.BusinessStatusEnum;
 import com.marvel.common.core.enums.PushSourceEnum;
 import com.marvel.common.core.enums.PushTypeEnum;
@@ -19,11 +18,13 @@ import lombok.RequiredArgsConstructor;
 import org.dromara.warm.flow.core.FlowEngine;
 import org.dromara.warm.flow.core.entity.Node;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Set;
+
 import static com.marvel.workflow.common.constant.FlowConstant.PATH_MY_DOCUMENT;
 
 /**
@@ -48,7 +49,7 @@ public class FlwCommonServiceImpl implements FlwCommonService {
 
     @Override
     public void sendResultMessage(String flowName, BusinessStatusEnum status, List<String> messageType, List<UserDTO> userList) {
-        if (status == null || CollUtil.isEmpty(messageType) || CollUtil.isEmpty(userList)) {
+        if (status == null || CollectionUtils.isEmpty(messageType) || CollectionUtils.isEmpty(userList)) {
             return;
         }
         // 审批结果类消息面向发起人查看，统一跳转到“我发起的”。
@@ -58,7 +59,7 @@ public class FlwCommonServiceImpl implements FlwCommonService {
 
     @Override
     public void sendMessage(List<String> messageType, String message, String subject, List<UserDTO> userList, String path) {
-        if (CollUtil.isEmpty(messageType) || CollUtil.isEmpty(userList)) {
+        if (CollectionUtils.isEmpty(messageType) || CollectionUtils.isEmpty(userList)) {
             return;
         }
         List<Long> userIds = new ArrayList<>(StreamUtils.toSet(userList, UserDTO::getUserId));
@@ -83,7 +84,7 @@ public class FlwCommonServiceImpl implements FlwCommonService {
     @Override
     public String applyNodeCode(Long definitionId) {
         List<Node> firstBetweenNode = FlowEngine.nodeService().getFirstBetweenNode(definitionId, new HashMap<>());
-        if (CollUtil.isEmpty(firstBetweenNode)) {
+        if (CollectionUtils.isEmpty(firstBetweenNode)) {
             throw new ServiceException("流程定义缺少申请人节点，请检查流程定义配置");
         }
         return firstBetweenNode.getFirst().getNodeCode();

@@ -1,23 +1,24 @@
 package com.marvel.common.redis;
 
-import cn.hutool.extra.spring.SpringUtil;
-import jakarta.servlet.http.HttpServletRequest;
-import org.aspectj.lang.JoinPoint;
 import com.marvel.common.core.domain.R;
 import com.marvel.common.core.exception.ServiceException;
 import com.marvel.common.core.utils.ServletUtils;
+import com.marvel.common.core.utils.SpringUtils;
 import com.marvel.common.redis.annotation.RateLimiter;
 import com.marvel.common.redis.annotation.RepeatSubmit;
 import com.marvel.common.redis.aspectj.RateLimiterAspect;
 import com.marvel.common.redis.aspectj.RepeatSubmitAspect;
 import com.marvel.common.redis.utils.CacheUtils;
 import com.marvel.common.redis.utils.RedisUtils;
-import org.junit.jupiter.api.DisplayName;
+import jakarta.servlet.http.HttpServletRequest;
+import org.aspectj.lang.JoinPoint;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.MockedStatic;
+import org.redisson.api.ObjectListener;
 import org.redisson.api.RAtomicLong;
 import org.redisson.api.RBatch;
 import org.redisson.api.RBucket;
@@ -26,20 +27,19 @@ import org.redisson.api.RKeys;
 import org.redisson.api.RList;
 import org.redisson.api.RMap;
 import org.redisson.api.RMapAsync;
-import org.redisson.api.ObjectListener;
 import org.redisson.api.RRateLimiter;
 import org.redisson.api.RSet;
 import org.redisson.api.RTopic;
-import org.redisson.api.RedissonClient;
 import org.redisson.api.RateType;
+import org.redisson.api.RedissonClient;
 import org.redisson.api.listener.MessageListener;
 import org.redisson.api.options.KeysScanOptions;
-import org.springframework.context.support.StaticApplicationContext;
 import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
-import tools.jackson.databind.json.JsonMapper;
+import org.springframework.context.support.StaticApplicationContext;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockMultipartFile;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.lang.reflect.Method;
 import java.time.Duration;
@@ -71,7 +71,7 @@ class RedisAspectContractTest {
         context.getBeanFactory().registerSingleton("cacheManager", cacheManager);
         context.getBeanFactory().registerSingleton("jsonMapper", JsonMapper.builder().build());
         context.refresh();
-        new SpringUtil().setApplicationContext(context);
+        new SpringUtils().setApplicationContext(context);
     }
 
     /**

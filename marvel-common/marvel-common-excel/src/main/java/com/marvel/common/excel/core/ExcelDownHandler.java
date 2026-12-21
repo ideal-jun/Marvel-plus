@@ -1,11 +1,15 @@
 package com.marvel.common.excel.core;
 
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.convert.Convert;
-import cn.hutool.core.util.ArrayUtil;
-import cn.hutool.core.util.EnumUtil;
-import cn.hutool.core.util.ObjectUtil;
-import cn.hutool.core.util.StrUtil;
+import com.marvel.common.core.exception.ServiceException;
+import com.marvel.common.core.service.DictService;
+import com.marvel.common.core.utils.Convert;
+import com.marvel.common.core.utils.SpringUtils;
+import com.marvel.common.core.utils.StreamUtils;
+import com.marvel.common.core.utils.StringUtils;
+import com.marvel.common.core.utils.reflect.ReflectUtils;
+import com.marvel.common.excel.annotation.ExcelDictFormat;
+import com.marvel.common.excel.annotation.ExcelDynamicOptions;
+import com.marvel.common.excel.annotation.ExcelEnumFormat;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.fesod.sheet.metadata.FieldCache;
 import org.apache.fesod.sheet.metadata.FieldWrapper;
@@ -18,14 +22,8 @@ import org.apache.poi.ss.util.CellRangeAddressList;
 import org.apache.poi.ss.util.CellReference;
 import org.apache.poi.ss.util.WorkbookUtil;
 import org.apache.poi.xssf.usermodel.XSSFDataValidation;
-import com.marvel.common.core.exception.ServiceException;
-import com.marvel.common.core.service.DictService;
-import com.marvel.common.core.utils.SpringUtils;
-import com.marvel.common.core.utils.StreamUtils;
-import com.marvel.common.core.utils.StringUtils;
-import com.marvel.common.excel.annotation.ExcelDictFormat;
-import com.marvel.common.excel.annotation.ExcelDynamicOptions;
-import com.marvel.common.excel.annotation.ExcelEnumFormat;
+import org.springframework.util.CollectionUtils;
+import org.springframework.util.ObjectUtils;
 
 import java.lang.reflect.Field;
 import java.util.*;
@@ -130,7 +128,8 @@ public class ExcelDownHandler implements SheetWriteHandler {
             } else if (field.isAnnotationPresent(ExcelEnumFormat.class)) {
                 // 否则如果指定了@ExcelEnumFormat，则使用枚举的逻辑
                 ExcelEnumFormat format = field.getDeclaredAnnotation(ExcelEnumFormat.class);
-                List<Object> values = EnumUtil.getFieldValues(format.enumClass(), format.textField());
+                List<Object> values = java.util.Arrays.stream(format.enumClass().getEnumConstants())
+                    .map(item -> ReflectUtils.getFieldValue(item, format.textField())).toList();
                 options = StreamUtils.toList(values, Convert::toStr);
             } else if (field.isAnnotationPresent(ExcelDynamicOptions.class)) {
                 // 处理动态下拉选项
@@ -138,11 +137,11 @@ public class ExcelDownHandler implements SheetWriteHandler {
                 // 获取提供者实例
                 ExcelOptionsProvider provider = SpringUtils.getBean(dynamicOptions.providerClass());
                 Set<String> providerOptions = provider.getOptions();
-                if (CollUtil.isNotEmpty(providerOptions)) {
+                if (!CollectionUtils.isEmpty(providerOptions)) {
                     options = new ArrayList<>(providerOptions);
                 }
             }
-            if (ObjectUtil.isNotEmpty(options)) {
+            if (!ObjectUtils.isEmpty(options)) {
                 // 仅当下拉可选项不为空时执行
                 int totalCharacter = options.stream().mapToInt(String::length).sum() + options.size();
                 if (options.size() > 20 || totalCharacter > 255) {
@@ -154,15 +153,15 @@ public class ExcelDownHandler implements SheetWriteHandler {
                 }
             }
         }
-        if (CollUtil.isEmpty(dropDownOptions)) {
+        if (CollectionUtils.isEmpty(dropDownOptions)) {
             return;
         }
         dropDownOptions.forEach(everyOptions -> {
             // 如果传递了下拉框选择器参数
-            if (CollUtil.isNotEmpty(everyOptions.getNextOptions())) {
+            if (!CollectionUtils.isEmpty(everyOptions.getNextOptions())) {
                 // 当二级选项不为空时，使用额外关联表的形式
                 dropDownLinkedOptions(helper, workbook, sheet, everyOptions);
-            } else if (CollUtil.isNotEmpty(everyOptions.getOptions()) && everyOptions.getOptions().size() > 10) {
+            } else if (!CollectionUtils.isEmpty(everyOptions.getOptions()) && everyOptions.getOptions().size() > 10) {
                 // 当一级选项参数个数大于10，使用额外表的形式
                 dropDownWithSheet(helper, workbook, sheet, everyOptions.getIndex(), everyOptions.getOptions());
             } else {
@@ -180,10 +179,10 @@ public class ExcelDownHandler implements SheetWriteHandler {
      * @param value    下拉选可选值
      */
     private void dropDownWithSimple(DataValidationHelper helper, Sheet sheet, Integer celIndex, List<String> value) {
-        if (ObjectUtil.isEmpty(value)) {
+        if (ObjectUtils.isEmpty(value)) {
             return;
         }
-        this.markOptionsToSheet(helper, sheet, celIndex, helper.createExplicitListConstraint(ArrayUtil.toArray(value, String.class)));
+        this.markOptionsToSheet(helper, sheet, celIndex, helper.createExplicitListConstraint(value.toArray(String[]::new)));
     }
 
     /**
@@ -199,7 +198,7 @@ public class ExcelDownHandler implements SheetWriteHandler {
         workbook.setSheetHidden(workbook.getSheetIndex(linkedOptionsDataSheet), true);
         // 选项数据（使用副本，避免修改调用方的原始数据）
         List<String> firstOptions = options.getOptions();
-        if (CollUtil.isEmpty(firstOptions)) {
+        if (CollectionUtils.isEmpty(firstOptions)) {
             return;
         }
         validateLinkedOptionNames(firstOptions);
@@ -276,7 +275,7 @@ public class ExcelDownHandler implements SheetWriteHandler {
             List<String> rowData = new ArrayList<>();
             for (String columnName : columnNames) {
                 List<String> data = secoundOptionsMap.get(columnName);
-                if (CollUtil.isEmpty(data)) {
+                if (CollectionUtils.isEmpty(data)) {
                     // 添加空字符串填充位置
                     rowData.add(" ");
                     continue;
@@ -304,7 +303,7 @@ public class ExcelDownHandler implements SheetWriteHandler {
             for (int columnIndex = 0; columnIndex < rowValues.size(); columnIndex++) {
                 String rowValue = rowValues.get(columnIndex);
                 // 填充位置的部分不渲染
-                if (StrUtil.isNotBlank(rowValue)) {
+                if (StringUtils.isNotBlank(rowValue)) {
                     row.createCell(columnIndex)
                         .setCellValue(rowValue);
                 }

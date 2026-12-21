@@ -1,12 +1,11 @@
 package com.marvel.common.core.utils;
 
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.map.MapUtil;
-import cn.hutool.core.util.ObjectUtil;
 import io.github.linpeilie.Converter;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import org.springframework.util.CollectionUtils;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -29,10 +28,10 @@ public class MapstructUtils {
      * @return desc
      */
     public static <T, V> V convert(T source, Class<V> desc) {
-        if (ObjectUtil.isNull(source)) {
+        if (source == null) {
             return null;
         }
-        if (ObjectUtil.isNull(desc)) {
+        if (desc == null) {
             return null;
         }
         return CONVERTER.convert(source, desc);
@@ -46,10 +45,10 @@ public class MapstructUtils {
      * @return desc
      */
     public static <T, V> V convert(T source, V desc) {
-        if (ObjectUtil.isNull(source)) {
+        if (source == null) {
             return null;
         }
-        if (ObjectUtil.isNull(desc)) {
+        if (desc == null) {
             return null;
         }
         return CONVERTER.convert(source, desc);
@@ -63,11 +62,11 @@ public class MapstructUtils {
      * @return desc
      */
     public static <T, V> List<V> convert(List<T> sourceList, Class<V> desc) {
-        if (ObjectUtil.isNull(sourceList)) {
+        if (sourceList == null) {
             return null;
         }
-        if (CollUtil.isEmpty(sourceList)) {
-            return CollUtil.newArrayList();
+        if (CollectionUtils.isEmpty(sourceList)) {
+            return new ArrayList<>();
         }
         return CONVERTER.convert(sourceList, desc);
     }
@@ -80,10 +79,10 @@ public class MapstructUtils {
      * @return bean对象
      */
     public static <T> T convert(Map<String, Object> map, Class<T> beanClass) {
-        if (MapUtil.isEmpty(map)) {
+        if (CollectionUtils.isEmpty(map)) {
             return null;
         }
-        if (ObjectUtil.isNull(beanClass)) {
+        if (beanClass == null) {
             return null;
         }
         return CONVERTER.convert(map, beanClass);

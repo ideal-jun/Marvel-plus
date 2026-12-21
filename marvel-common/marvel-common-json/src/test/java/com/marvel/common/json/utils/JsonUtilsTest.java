@@ -1,6 +1,5 @@
 package com.marvel.common.json.utils;
 
-import cn.hutool.core.lang.Dict;
 import com.marvel.common.json.JsonTestContext;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -45,11 +44,11 @@ class JsonUtilsTest {
     @Test
     @DisplayName("解析对象 Map 和对象列表")
     void shouldParseMapsAndArrays() {
-        Dict map = JsonUtils.parseMap("{\"name\":\"admin\",\"enabled\":true}");
-        List<Dict> maps = JsonUtils.parseArrayMap("[{\"id\":1},{\"id\":2}]");
+        Map<String, Object> map = JsonUtils.parseMap("{\"name\":\"admin\",\"enabled\":true}");
+        List<Map<String, Object>> maps = JsonUtils.parseArrayMap("[{\"id\":1},{\"id\":2}]");
         List<TestUser> users = JsonUtils.parseArray("[{\"id\":1,\"name\":\"a\"}]", TestUser.class);
 
-        assertEquals("admin", map.getStr("name"));
+        assertEquals("admin", map.get("name"));
         assertEquals(2, maps.size());
         assertEquals(new TestUser(1L, "a"), users.getFirst());
         assertTrue(JsonUtils.parseArray("", TestUser.class).isEmpty());

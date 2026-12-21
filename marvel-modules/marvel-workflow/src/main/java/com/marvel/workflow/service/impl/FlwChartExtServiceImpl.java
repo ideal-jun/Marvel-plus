@@ -1,11 +1,9 @@
 package com.marvel.workflow.service.impl;
 
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.convert.Convert;
-import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.marvel.common.core.service.DictService;
+import com.marvel.common.core.utils.Convert;
 import com.marvel.common.core.utils.DateUtils;
 import com.marvel.common.core.utils.StreamUtils;
 import com.marvel.common.core.utils.StringUtils;
@@ -31,6 +29,7 @@ import org.dromara.warm.flow.orm.mapper.FlowUserMapper;
 import org.dromara.warm.flow.ui.service.ChartExtService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 
 import java.util.*;
 import java.util.function.Function;
@@ -73,11 +72,11 @@ public class FlwChartExtServiceImpl implements ChartExtService {
         List<FlowTask> activeTasks = flowTaskMapper.selectList(Wrappers.<FlowTask>lambdaQuery()
             .eq(FlowTask::getInstanceId, instanceId)
             .eq(FlowTask::getNodeType, NodeType.BETWEEN.getKey()));
-        if (CollUtil.isEmpty(flowHisTasks) && CollUtil.isEmpty(activeTasks)) {
+        if (CollectionUtils.isEmpty(flowHisTasks) && CollectionUtils.isEmpty(activeTasks)) {
             return;
         }
 
-        Map<String, List<FlowHisTask>> groupedByNode = CollUtil.isEmpty(flowHisTasks)
+        Map<String, List<FlowHisTask>> groupedByNode = CollectionUtils.isEmpty(flowHisTasks)
             ? Collections.emptyMap() : StreamUtils.groupByKey(flowHisTasks, FlowHisTask::getNodeCode);
         Map<Long, String> taskNodeCodes = activeTasks.stream()
             .collect(Collectors.toMap(FlowTask::getId, FlowTask::getNodeCode));
@@ -120,7 +119,7 @@ public class FlwChartExtServiceImpl implements ChartExtService {
 
         for (NodeJson nodeJson : defJson.getNodeList()) {
             List<FlowHisTask> taskList = groupedByNode.get(nodeJson.getNodeCode());
-            if (CollUtil.isNotEmpty(taskList)) {
+            if (!CollectionUtils.isEmpty(taskList)) {
                 List<FlowHisTask> latestPerApprover = taskList.stream()
                     .filter(task -> StringUtils.isNotBlank(task.getApprover()))
                     .collect(Collectors.collectingAndThen(
@@ -163,7 +162,7 @@ public class FlwChartExtServiceImpl implements ChartExtService {
                 new PromptContent()
                     // 提示信息
                     .setInfo(
-                        CollUtil.newArrayList(
+                        new ArrayList<>(List.of(
                             new PromptContent.InfoItem()
                                 .setPrefix("任务名称: ")
                                 .setContent(nodeJson.getNodeName())
@@ -179,7 +178,7 @@ public class FlwChartExtServiceImpl implements ChartExtService {
                                     "padding", "0 0 8px 0",
                                     "borderBottom", "1px solid #ccc"
                                 ))
-                        )
+                        ))
                     )
                     // 弹窗样式
                     .setDialogStyle(MapUtil.mergeAll(
@@ -221,7 +220,7 @@ public class FlwChartExtServiceImpl implements ChartExtService {
         // 遍历所有任务记录，构建提示内容
         for (FlowHisTask task : taskList) {
             UserDTO userDTO = userMap.get(Convert.toLong(task.getApprover()));
-            if (ObjectUtil.isEmpty(userDTO)) {
+            if (userDTO == null) {
                 continue;
             }
 

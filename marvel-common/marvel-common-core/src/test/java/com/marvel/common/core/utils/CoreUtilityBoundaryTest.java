@@ -1,12 +1,11 @@
 package com.marvel.common.core.utils;
 
-import cn.hutool.core.exceptions.ValidateException;
-import jakarta.servlet.http.HttpServletResponse;
 import com.marvel.common.core.utils.file.FileUtils;
 import com.marvel.common.core.utils.reflect.ReflectUtils;
 import com.marvel.common.core.utils.regex.RegexUtils;
 import com.marvel.common.core.utils.regex.RegexValidator;
 import com.marvel.common.core.xss.XssValidator;
+import jakarta.servlet.http.HttpServletResponse;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -52,7 +51,7 @@ class CoreUtilityBoundaryTest {
         assertTrue(RegexValidator.isStatus("0"));
         assertTrue(RegexValidator.isStatus("1"));
         assertFalse(RegexValidator.isStatus("2"));
-        ValidateException exception = assertThrows(ValidateException.class,
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
             () -> RegexValidator.validateAccount("bad", "账号格式错误"));
         assertEquals("账号格式错误", exception.getMessage());
     }

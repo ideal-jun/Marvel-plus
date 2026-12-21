@@ -1,14 +1,11 @@
 package com.marvel.workflow.service.impl;
 
-import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.convert.Convert;
-import cn.hutool.core.io.IoUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.marvel.common.core.domain.PageResult;
 import com.marvel.common.core.exception.ServiceException;
+import com.marvel.common.core.utils.Convert;
 import com.marvel.common.core.utils.StreamUtils;
 import com.marvel.common.core.utils.StringUtils;
 import com.marvel.common.json.utils.JsonUtils;
@@ -16,6 +13,7 @@ import com.marvel.common.mybatis.core.page.PageQuery;
 import com.marvel.common.mybatis.core.query.QueryBuilder;
 import com.marvel.workflow.common.ConditionalOnEnable;
 import com.marvel.workflow.domain.vo.FlowDefinitionVo;
+import com.marvel.workflow.domain.vo.FlowViewMapper;
 import com.marvel.workflow.mapper.FlwCategoryMapper;
 import com.marvel.workflow.service.FlwCommonService;
 import com.marvel.workflow.service.FlwDefinitionService;
@@ -34,6 +32,7 @@ import org.dromara.warm.flow.orm.mapper.FlowHisTaskMapper;
 import org.dromara.warm.flow.orm.mapper.FlowNodeMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -66,7 +65,7 @@ public class FlwDefinitionServiceImpl implements FlwDefinitionService {
         LambdaQueryWrapper<FlowDefinition> wrapper = buildQueryWrapper(flowDefinition);
         wrapper.eq(FlowDefinition::getIsPublish, PublishStatus.PUBLISHED.getKey());
         Page<FlowDefinition> page = flowDefinitionMapper.selectPage(pageQuery.build(), wrapper);
-        List<FlowDefinitionVo> list = BeanUtil.copyToList(page.getRecords(), FlowDefinitionVo.class);
+        List<FlowDefinitionVo> list = FlowViewMapper.INSTANCE.definitions(page.getRecords());
         return PageResult.build(list, page.getTotal());
     }
 
@@ -75,7 +74,7 @@ public class FlwDefinitionServiceImpl implements FlwDefinitionService {
         LambdaQueryWrapper<FlowDefinition> wrapper = buildQueryWrapper(flowDefinition);
         wrapper.in(FlowDefinition::getIsPublish, Arrays.asList(PublishStatus.UNPUBLISHED.getKey(), PublishStatus.EXPIRED.getKey()));
         Page<FlowDefinition> page = flowDefinitionMapper.selectPage(pageQuery.build(), wrapper);
-        List<FlowDefinitionVo> list = BeanUtil.copyToList(page.getRecords(), FlowDefinitionVo.class);
+        List<FlowDefinitionVo> list = FlowViewMapper.INSTANCE.definitions(page.getRecords());
         return PageResult.build(list, page.getTotal());
     }
 
@@ -103,14 +102,14 @@ public class FlwDefinitionServiceImpl implements FlwDefinitionService {
         List<FlowNode> flowNodes = flowNodeMapper.selectList(
             QueryBuilder.lambda(FlowNode.class).eq(FlowNode::getDefinitionId, id).build());
         List<String> errorMsg = new ArrayList<>();
-        if (CollUtil.isNotEmpty(flowNodes)) {
+        if (!CollectionUtils.isEmpty(flowNodes)) {
             String applyNodeCode = flwCommonService.applyNodeCode(id);
             for (FlowNode flowNode : flowNodes) {
                 if (requiresAssignee(flowNode, applyNodeCode) && StringUtils.isBlank(flowNode.getPermissionFlag())) {
                     errorMsg.add(flowNode.getNodeName());
                 }
             }
-            if (CollUtil.isNotEmpty(errorMsg)) {
+            if (!CollectionUtils.isEmpty(errorMsg)) {
                 throw new ServiceException("节点【{}】未配置办理人!", StringUtils.joinComma(errorMsg));
             }
         }
@@ -146,7 +145,7 @@ public class FlwDefinitionServiceImpl implements FlwDefinitionService {
         response.setContentType("application/text");
         response.setHeader("Content-Disposition", "attachment;");
         response.addHeader("Content-Length", "" + data.length);
-        IoUtil.write(response.getOutputStream(), false, data);
+        response.getOutputStream().write(data);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -155,9 +154,9 @@ public class FlwDefinitionServiceImpl implements FlwDefinitionService {
         LambdaQueryWrapper<FlowHisTask> wrapper = Wrappers.lambdaQuery();
         wrapper.in(FlowHisTask::getDefinitionId, ids);
         List<FlowHisTask> flowHisTasks = flowHisTaskMapper.selectList(wrapper);
-        if (CollUtil.isNotEmpty(flowHisTasks)) {
+        if (!CollectionUtils.isEmpty(flowHisTasks)) {
             List<FlowDefinition> flowDefinitions = flowDefinitionMapper.selectByIds(StreamUtils.toList(flowHisTasks, FlowHisTask::getDefinitionId));
-            if (CollUtil.isNotEmpty(flowDefinitions)) {
+            if (!CollectionUtils.isEmpty(flowDefinitions)) {
                 String join = StreamUtils.join(flowDefinitions, FlowDefinition::getFlowCode);
                 log.info("流程定义【{}】已被使用不可被删除！", join);
                 throw new ServiceException("流程定义【{}】已被使用不可被删除！", join);

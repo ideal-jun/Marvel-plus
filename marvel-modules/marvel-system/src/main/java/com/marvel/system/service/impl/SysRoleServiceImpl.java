@@ -1,14 +1,12 @@
 package com.marvel.system.service.impl;
 
-import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.marvel.common.core.constant.CacheNames;
 import com.marvel.common.core.constant.SystemConstants;
 import com.marvel.common.core.domain.PageResult;
 import com.marvel.common.core.exception.ServiceException;
+import com.marvel.common.core.utils.BeanCopies;
 import com.marvel.common.core.utils.MapstructUtils;
 import com.marvel.common.core.utils.StreamUtils;
 import com.marvel.common.core.utils.StringUtils;
@@ -32,6 +30,7 @@ import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
 import java.util.*;
 
@@ -104,7 +103,7 @@ public class SysRoleServiceImpl implements SysRoleService {
         List<SysRoleVo> perms = roleMapper.selectRolesByUserId(userId);
         Set<String> permsSet = new HashSet<>();
         for (SysRoleVo perm : perms) {
-            if (ObjectUtil.isNotNull(perm)) {
+            if (perm != null) {
                 permsSet.addAll(StringUtils.splitList(perm.getRoleKey().trim()));
             }
         }
@@ -153,17 +152,17 @@ public class SysRoleServiceImpl implements SysRoleService {
     }
 
     private void checkRoleAllowed(SysRoleBo role) {
-        if (ObjectUtil.isNotNull(role.getRoleId()) && SystemConstants.SUPER_ADMIN_ROLE_ID.equals(role.getRoleId())) {
+        if (role.getRoleId() != null && SystemConstants.SUPER_ADMIN_ROLE_ID.equals(role.getRoleId())) {
             throw new ServiceException("不允许操作超级管理员角色");
         }
         String[] keys = new String[]{SystemConstants.SUPER_ADMIN_ROLE_KEY};
         // 新增不允许使用 管理员标识符
-        if (ObjectUtil.isNull(role.getRoleId())
+        if (role.getRoleId() == null
             && StringUtils.equalsAny(role.getRoleKey(), keys)) {
             throw new ServiceException("不允许使用系统内置管理员角色标识符!");
         }
         // 修改不允许修改 管理员标识符
-        if (ObjectUtil.isNotNull(role.getRoleId())) {
+        if (role.getRoleId() != null) {
             SysRole sysRole = roleMapper.selectById(role.getRoleId());
             // 如果标识符不相等 判断为修改了管理员标识符
             if (sysRole == null) {
@@ -180,14 +179,14 @@ public class SysRoleServiceImpl implements SysRoleService {
     }
 
     private void checkRoleDataScope(Long roleId) {
-        if (ObjectUtil.isNull(roleId)) {
+        if (roleId == null) {
             return;
         }
         this.checkRoleDataScope(Collections.singletonList(roleId));
     }
 
     private void checkRoleDataScope(Collection<Long> roleIds) {
-        if (CollUtil.isEmpty(roleIds) || LoginHelper.isSuperAdmin()) {
+        if (CollectionUtils.isEmpty(roleIds) || LoginHelper.isSuperAdmin()) {
             return;
         }
         long count = roleMapper.selectRoleCount(roleIds);
@@ -294,7 +293,7 @@ public class SysRoleServiceImpl implements SysRoleService {
             rm.setMenuId(menuId);
             list.add(rm);
         }
-        if (CollUtil.isNotEmpty(list)) {
+        if (!CollectionUtils.isEmpty(list)) {
             rows = roleMenuMapper.insertBatch(list) ? list.size() : 0;
         }
         if (rows < 1) {
@@ -321,7 +320,7 @@ public class SysRoleServiceImpl implements SysRoleService {
             rd.setDeptId(deptId);
             list.add(rd);
         }
-        if (CollUtil.isNotEmpty(list)) {
+        if (!CollectionUtils.isEmpty(list)) {
             rows = roleDeptMapper.insertBatch(list) ? list.size() : 0;
         }
         if (rows < 1) {
@@ -344,7 +343,7 @@ public class SysRoleServiceImpl implements SysRoleService {
         this.checkRoleDataScope(roleIds);
         List<SysRole> roles = roleMapper.selectByIds(roleIds);
         for (SysRole role : roles) {
-            checkRoleAllowed(BeanUtil.toBean(role, SysRoleBo.class));
+            checkRoleAllowed(BeanCopies.copy(role, SysRoleBo.class));
             if (countUserRoleByRoleId(role.getRoleId()) > 0) {
                 throw new ServiceException(String.format("%1$s已分配，不能删除!", role.getRoleName()));
             }
@@ -370,7 +369,7 @@ public class SysRoleServiceImpl implements SysRoleService {
     @Override
     public int deleteAuthUsers(Long roleId, Collection<Long> userIds) {
         checkRoleAccess(roleId);
-        if (CollUtil.isEmpty(userIds)) {
+        if (CollectionUtils.isEmpty(userIds)) {
             throw new ServiceException("请选择用户");
         }
         if (userIds.contains(LoginHelper.getUserId())) {
@@ -390,7 +389,7 @@ public class SysRoleServiceImpl implements SysRoleService {
     @Override
     public int insertAuthUsers(Long roleId, Collection<Long> userIds) {
         checkRoleAccess(roleId);
-        if (CollUtil.isEmpty(userIds)) {
+        if (CollectionUtils.isEmpty(userIds)) {
             throw new ServiceException("请选择用户");
         }
         // 新增用户与角色管理
@@ -418,7 +417,7 @@ public class SysRoleServiceImpl implements SysRoleService {
      */
     @Override
     public Map<Long, String> selectRoleNamesByIds(Collection<Long> roleIds) {
-        if (CollUtil.isEmpty(roleIds)) {
+        if (CollectionUtils.isEmpty(roleIds)) {
             return Collections.emptyMap();
         }
         List<SysRole> list = roleMapper.lambda()

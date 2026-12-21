@@ -1,19 +1,17 @@
 package com.marvel.resource.service.impl;
 
-import com.marvel.resource.mapper.SysOssConfigMapper;
-import cn.hutool.core.io.IoUtil;
-import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.marvel.common.core.constant.CacheNames;
 import com.marvel.common.core.domain.PageResult;
 import com.marvel.common.core.exception.ServiceException;
 import com.marvel.common.core.utils.*;
+import com.marvel.common.core.utils.SpringUtils;
+import com.marvel.common.core.utils.StringUtils;
 import com.marvel.common.core.utils.file.FileUtils;
 import com.marvel.common.json.utils.JsonUtils;
 import com.marvel.common.mybatis.core.page.PageQuery;
 import com.marvel.common.mybatis.core.query.QueryBuilder;
-import com.marvel.resource.service.AsyncTaskService;
 import com.marvel.common.redis.utils.CacheUtils;
 import com.marvel.resource.domain.SysOss;
 import com.marvel.resource.domain.SysOssExt;
@@ -25,14 +23,18 @@ import com.marvel.resource.infrastructure.oss.enums.AccessPolicy;
 import com.marvel.resource.infrastructure.oss.factory.OssFactory;
 import com.marvel.resource.infrastructure.oss.model.Options;
 import com.marvel.resource.infrastructure.oss.model.PutObjectResult;
+import com.marvel.resource.mapper.SysOssConfigMapper;
 import com.marvel.resource.mapper.SysOssMapper;
+import com.marvel.resource.service.AsyncTaskService;
 import com.marvel.resource.service.SysOssService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.io.IOUtils;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.http.MediaTypeFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,6 +43,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.time.Duration;
 import java.util.Collection;
 import java.util.Collections;
@@ -76,7 +79,7 @@ public class SysOssServiceImpl implements SysOssService {
         SysOssService ossService = SpringUtils.getAopProxy(this);
         List<Supplier<SysOssVo>> suppliers = ossIds.stream().map(id -> (Supplier<SysOssVo>) () -> {
             SysOssVo vo = ossService.getById(id);
-            if (ObjectUtil.isNotNull(vo)) {
+            if (vo != null) {
                 try {
                     return this.matchingUrl(vo);
                 } catch (Exception ignored) {
@@ -118,7 +121,7 @@ public class SysOssServiceImpl implements SysOssService {
     @Override
     public ResponseEntity<byte[]> download(Long ossId) {
         SysOssVo sysOss = SpringUtils.getAopProxy(this).getById(ossId);
-        if (ObjectUtil.isNull(sysOss)) {
+        if (sysOss == null) {
             throw new ServiceException("文件数据不存在!");
         }
         String percentEncodedFileName = FileUtils.percentEncode(sysOss.getOriginalName());
@@ -131,6 +134,12 @@ public class SysOssServiceImpl implements SysOssService {
                 } catch (Exception e) {
                     mediaType = MediaType.APPLICATION_OCTET_STREAM;
                 }
+                byte[] bytes;
+                try {
+                    bytes = IOUtils.toByteArray(inputStream);
+                } catch (IOException e) {
+                    throw new UncheckedIOException("读取存储文件失败", e);
+                }
                 // 构建响应实体
                 return ResponseEntity.ok()
                     .header(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS, "Content-Disposition,download-filename")
@@ -138,14 +147,14 @@ public class SysOssServiceImpl implements SysOssService {
                     .header("download-filename", percentEncodedFileName)
                     .contentType(mediaType)
                     .contentLength(result.size())
-                    .body(IoUtil.readBytes(inputStream));
+                    .body(bytes);
             });
 
     }
 
     @Override
     public SysOssVo upload(MultipartFile file, SysOssExt ossExt) {
-        if (ObjectUtil.isNull(file) || file.isEmpty()) {
+        if (file == null || file.isEmpty()) {
             throw new ServiceException("上传文件不能为空");
         }
         String originalfileName = file.getOriginalFilename();
@@ -166,14 +175,15 @@ public class SysOssServiceImpl implements SysOssService {
 
     @Override
     public SysOssVo upload(File file, SysOssExt ossExt) {
-        if (ObjectUtil.isNull(file) || !file.isFile() || file.length() <= 0) {
+        if (file == null || !file.isFile() || file.length() <= 0) {
             throw new ServiceException("上传文件不能为空");
         }
         String originalfileName = file.getName();
         String suffix = StringUtils.substring(originalfileName, originalfileName.lastIndexOf("."), originalfileName.length());
         OssClient instance = OssFactory.instance();
         String pathKey = instance.buildPathKey(originalfileName);
-        PutObjectResult result = instance.upload(pathKey, file, Options.builder().setContentType(FileUtils.getMimeType(file.toPath())));
+        PutObjectResult result = instance.upload(pathKey, file, Options.builder().setContentType(MediaTypeFactory.getMediaType(file.getName())
+            .orElse(MediaType.APPLICATION_OCTET_STREAM).toString()));
         SysOssExt ext1 = ossExt == null ? new SysOssExt() : ossExt;
         ext1.setFileSize(result.size());
         // 保存文件信息

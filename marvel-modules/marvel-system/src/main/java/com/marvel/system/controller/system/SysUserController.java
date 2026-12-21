@@ -1,10 +1,9 @@
 package com.marvel.system.controller.system;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
-import cn.hutool.core.lang.tree.Tree;
-import cn.hutool.core.util.ArrayUtil;
 import com.marvel.common.core.domain.PageResult;
 import com.marvel.common.core.domain.R;
+import com.marvel.common.core.utils.TreeNode;
 import com.marvel.common.encrypt.annotation.ApiEncrypt;
 import com.marvel.common.excel.core.ExcelResult;
 import com.marvel.common.excel.utils.ExcelBuilder;
@@ -23,6 +22,7 @@ import com.marvel.system.service.SysUserService;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.ArrayUtils;
 import org.springframework.http.MediaType;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -173,7 +173,7 @@ public class SysUserController extends BaseController {
     @GetMapping("/optionselect")
     public R<List<SysUserVo>> optionselect(@RequestParam(required = false) Long[] userIds,
                                            @RequestParam(required = false) Long deptId) {
-        return R.ok(userService.selectUserByIds(ArrayUtil.isEmpty(userIds) ? null : List.of(userIds), deptId));
+        return R.ok(userService.selectUserByIds(ArrayUtils.isEmpty(userIds) ? null : List.of(userIds), deptId));
     }
 
     /**
@@ -256,7 +256,7 @@ public class SysUserController extends BaseController {
      */
     @SaCheckPermission("system:user:list")
     @GetMapping("/deptTree")
-    public R<List<Tree<Long>>> deptTree(SysDeptBo dept) {
+    public R<List<TreeNode<Long>>> deptTree(SysDeptBo dept) {
         return R.ok(deptService.selectDeptTreeList(dept));
     }
 

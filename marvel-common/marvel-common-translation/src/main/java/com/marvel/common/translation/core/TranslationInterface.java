@@ -1,6 +1,6 @@
 package com.marvel.common.translation.core;
 
-import cn.hutool.core.convert.Convert;
+import com.marvel.common.core.utils.Convert;
 import com.marvel.common.core.utils.StreamUtils;
 import com.marvel.common.core.utils.StringUtils;
 import com.marvel.common.translation.annotation.TranslationType;

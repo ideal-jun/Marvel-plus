@@ -66,12 +66,6 @@
             <artifactId>jackson-databind</artifactId>
         </dependency>
 
-        <!-- Hutool 加密工具 -->
-        <dependency>
-            <groupId>cn.hutool</groupId>
-            <artifactId>hutool-crypto</artifactId>
-        </dependency>
-
         <!-- Sa-Token 核心 -->
         <dependency>
             <groupId>cn.dev33</groupId>

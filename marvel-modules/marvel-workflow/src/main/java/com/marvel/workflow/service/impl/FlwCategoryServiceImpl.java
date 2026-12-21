@@ -1,12 +1,11 @@
 package com.marvel.workflow.service.impl;
 
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.convert.Convert;
-import cn.hutool.core.lang.tree.Tree;
-import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.marvel.common.core.exception.ServiceException;
 import com.marvel.common.core.utils.*;
+import com.marvel.common.core.utils.Convert;
+import com.marvel.common.core.utils.StringUtils;
+import com.marvel.common.core.utils.TreeNode;
 import com.marvel.common.mybatis.core.query.QueryBuilder;
 import com.marvel.workflow.common.ConditionalOnEnable;
 import com.marvel.workflow.common.constant.FlowConstant;
@@ -22,6 +21,7 @@ import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
 import java.util.*;
 
@@ -46,7 +46,7 @@ public class FlwCategoryServiceImpl implements FlwCategoryService {
     @Cacheable(cacheNames = FlowConstant.FLOW_CATEGORY_NAME, key = "#categoryId")
     @Override
     public String selectCategoryNameById(Long categoryId) {
-        if (ObjectUtil.isNull(categoryId)) {
+        if (categoryId == null) {
             return null;
         }
         FlowCategory category = categoryMapper.lambda()
@@ -58,7 +58,7 @@ public class FlwCategoryServiceImpl implements FlwCategoryService {
 
     @Override
     public Map<Long, String> selectCategoryNameByIds(Set<Long> categoryIds) {
-        if (CollUtil.isEmpty(categoryIds)) {
+        if (CollectionUtils.isEmpty(categoryIds)) {
             return Collections.emptyMap();
         }
         List<FlowCategory> list = categoryMapper.lambda()
@@ -75,10 +75,10 @@ public class FlwCategoryServiceImpl implements FlwCategoryService {
     }
 
     @Override
-    public List<Tree<String>> selectCategoryTreeList(FlowCategoryBo category) {
+    public List<TreeNode<String>> selectCategoryTreeList(FlowCategoryBo category) {
         List<FlowCategoryVo> categoryList = this.queryList(category);
-        if (CollUtil.isEmpty(categoryList)) {
-            return CollUtil.newArrayList();
+        if (CollectionUtils.isEmpty(categoryList)) {
+            return new ArrayList<>();
         }
         return TreeBuildUtils.buildMultiRoot(
             categoryList,
@@ -147,7 +147,7 @@ public class FlwCategoryServiceImpl implements FlwCategoryService {
     @Override
     public int insertByBo(FlowCategoryBo bo) {
         FlowCategory info = categoryMapper.selectById(bo.getParentId());
-        if (ObjectUtil.isNull(info)) {
+        if (info == null) {
             throw new ServiceException("父级流程分类不存在!");
         }
         FlowCategory category = MapstructUtils.convert(bo, FlowCategory.class);
@@ -161,7 +161,7 @@ public class FlwCategoryServiceImpl implements FlwCategoryService {
     public int updateByBo(FlowCategoryBo bo) {
         FlowCategory category = MapstructUtils.convert(bo, FlowCategory.class);
         FlowCategory oldCategory = categoryMapper.selectById(category.getCategoryId());
-        if (ObjectUtil.isNull(oldCategory)) {
+        if (oldCategory == null) {
             throw new ServiceException("流程分类不存在，无法修改");
         }
         if (oldCategory.getParentId() == 0L && category.getParentId() != 0L) {
@@ -169,7 +169,7 @@ public class FlwCategoryServiceImpl implements FlwCategoryService {
         }
         if (!oldCategory.getParentId().equals(category.getParentId())) {
             FlowCategory newParentCategory = categoryMapper.selectById(category.getParentId());
-            if (ObjectUtil.isNotNull(newParentCategory)) {
+            if (newParentCategory != null) {
                 String newAncestors = newParentCategory.getAncestors() + StringUtils.SEPARATOR + newParentCategory.getCategoryId();
                 String oldAncestors = oldCategory.getAncestors();
                 category.setAncestors(newAncestors);
@@ -201,7 +201,7 @@ public class FlwCategoryServiceImpl implements FlwCategoryService {
             category.setAncestors(child.getAncestors().replaceFirst(oldAncestors, newAncestors));
             list.add(category);
         }
-        if (CollUtil.isNotEmpty(list)) {
+        if (!CollectionUtils.isEmpty(list)) {
             categoryMapper.updateBatchById(list);
         }
     }

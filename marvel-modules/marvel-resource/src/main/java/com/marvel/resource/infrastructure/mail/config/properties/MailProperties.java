@@ -1,8 +1,10 @@
 package com.marvel.resource.infrastructure.mail.config.properties;
 
-import cn.hutool.extra.mail.MailAccount;
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.mail.javamail.JavaMailSenderImpl;
+
+import java.util.Properties;
 
 /**
  * JavaMail 配置属性
@@ -74,24 +76,21 @@ public class MailProperties {
      */
     private Long connectionTimeout;
 
-    /**
-     * 转换为 Hutool 邮件账户配置。
-     *
-     * @return 邮件账户配置
-     */
-    public MailAccount toMailAccount() {
-        MailAccount account = new MailAccount();
-        account.setHost(host);
-        account.setPort(port);
-        account.setAuth(auth);
-        account.setFrom(from);
-        account.setUser(user);
-        account.setPass(pass);
-        account.setSocketFactoryPort(port);
-        account.setStarttlsEnable(starttlsEnable);
-        account.setSslEnable(sslEnable);
-        account.setTimeout(timeout);
-        account.setConnectionTimeout(connectionTimeout);
-        return account;
+    /** 为一次发送创建独立的 SMTP 配置，避免覆盖其他账户的认证信息。 */
+    public JavaMailSenderImpl createSender() {
+        JavaMailSenderImpl sender = new JavaMailSenderImpl();
+        sender.setHost(host);
+        if (port != null) sender.setPort(port);
+        if (Boolean.TRUE.equals(auth)) {
+            sender.setUsername(user);
+            sender.setPassword(pass);
+        }
+        Properties props = sender.getJavaMailProperties();
+        props.setProperty("mail.smtp.auth", Boolean.TRUE.equals(auth) ? "true" : "false");
+        props.setProperty("mail.smtp.starttls.enable", Boolean.TRUE.equals(starttlsEnable) ? "true" : "false");
+        props.setProperty("mail.smtp.ssl.enable", Boolean.TRUE.equals(sslEnable) ? "true" : "false");
+        if (timeout != null) props.setProperty("mail.smtp.timeout", timeout.toString());
+        if (connectionTimeout != null) props.setProperty("mail.smtp.connectiontimeout", connectionTimeout.toString());
+        return sender;
     }
 }

@@ -1,6 +1,5 @@
 package com.marvel.common.doc.core.customizer;
 
-import cn.hutool.core.io.IoUtil;
 import io.swagger.v3.core.util.AnnotationsUtils;
 import io.swagger.v3.oas.annotations.tags.Tags;
 import io.swagger.v3.oas.models.OpenAPI;
@@ -17,7 +16,6 @@ import org.springframework.core.annotation.AnnotatedElementUtils;
 import org.springframework.util.CollectionUtils;
 import org.springframework.web.method.HandlerMethod;
 
-import java.io.StringReader;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
@@ -158,7 +156,7 @@ public class ClassTagOperationCustomizer implements GlobalOperationCustomizer, G
             return null;
         }
         // 与原 OpenApiHandler 保持一致：类 JavaDoc 第一行作为 tag 名，完整 JavaDoc 作为 tag 描述
-        List<String> lines = IoUtil.readLines(new StringReader(description), new ArrayList<>());
+        List<String> lines = description.lines().toList();
         return lines.stream().filter(StringUtils::isNotBlank).findFirst().orElse(null);
     }
 

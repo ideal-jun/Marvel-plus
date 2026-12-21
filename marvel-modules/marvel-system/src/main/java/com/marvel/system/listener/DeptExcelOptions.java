@@ -1,12 +1,12 @@
 package com.marvel.system.listener;
 
-import cn.hutool.core.lang.tree.Tree;
-import lombok.RequiredArgsConstructor;
 import com.marvel.common.core.utils.SpringUtils;
 import com.marvel.common.core.utils.TreeBuildUtils;
+import com.marvel.common.core.utils.TreeNode;
 import com.marvel.common.excel.core.ExcelOptionsProvider;
 import com.marvel.system.domain.bo.SysDeptBo;
 import com.marvel.system.service.SysDeptService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -29,8 +29,8 @@ public class DeptExcelOptions implements ExcelOptionsProvider {
     @Override
     public Set<String> getOptions() {
         SysDeptService deptService = SpringUtils.getBean(SysDeptService.class);
-        List<Tree<Long>> trees = deptService.selectDeptTreeList(new SysDeptBo());
-        return TreeBuildUtils.buildTreeNodeMap(trees, "/", Tree::getName).keySet();
+        List<TreeNode<Long>> trees = deptService.selectDeptTreeList(new SysDeptBo());
+        return TreeBuildUtils.buildTreeNodeMap(trees, "/", TreeNode::getName).keySet();
     }
 
 }

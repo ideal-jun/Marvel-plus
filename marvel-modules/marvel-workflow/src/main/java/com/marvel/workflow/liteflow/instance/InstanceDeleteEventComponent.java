@@ -1,19 +1,18 @@
 package com.marvel.workflow.liteflow.instance;
 
-import cn.hutool.core.util.ObjectUtil;
+import com.marvel.common.core.exception.ServiceException;
+import com.marvel.common.core.utils.StreamUtils;
+import com.marvel.common.security.utils.LoginHelper;
+import com.marvel.workflow.common.ConditionalOnEnable;
+import com.marvel.workflow.domain.context.InstanceDeleteContext;
+import com.marvel.workflow.handler.FlowProcessEventHandler;
 import com.yomahub.liteflow.annotation.LiteflowComponent;
 import com.yomahub.liteflow.core.NodeComponent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import com.marvel.common.core.exception.ServiceException;
-import com.marvel.common.core.utils.StreamUtils;
-import com.marvel.common.security.utils.LoginHelper;
 import org.dromara.warm.flow.core.entity.Definition;
 import org.dromara.warm.flow.core.entity.Instance;
 import org.dromara.warm.flow.core.service.DefService;
-import com.marvel.workflow.common.ConditionalOnEnable;
-import com.marvel.workflow.domain.context.InstanceDeleteContext;
-import com.marvel.workflow.handler.FlowProcessEventHandler;
 
 import java.util.Map;
 import java.util.function.Function;
@@ -49,7 +48,7 @@ public class InstanceDeleteEventComponent extends NodeComponent {
         );
         context.getFlowInstances().forEach(instance -> {
             Definition definition = definitionMap.get(instance.getDefinitionId());
-            if (ObjectUtil.isNull(definition)) {
+            if (definition == null) {
                 log.warn("实例 ID: {} 对应的流程定义信息未找到，跳过删除事件触发。", instance.getId());
                 return;
             }

@@ -1,6 +1,5 @@
 package com.marvel.common.core.utils;
 
-import cn.hutool.core.exceptions.UtilException;
 import com.marvel.common.core.utils.sql.SqlUtil;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -36,9 +35,9 @@ class SqlUtilTest {
     @Test
     @DisplayName("拒绝单引号和 SQL 敏感关键词")
     void filterKeywordShouldRejectRiskyInput() {
-        assertThrows(UtilException.class, () -> SqlUtil.filterKeyword("name='admin'"));
-        assertThrows(UtilException.class, () -> SqlUtil.filterKeyword("union select password"));
-        assertThrows(UtilException.class, () -> SqlUtil.filterKeyword("UNION\tSELECT password"));
+        assertThrows(IllegalArgumentException.class, () -> SqlUtil.filterKeyword("name='admin'"));
+        assertThrows(IllegalArgumentException.class, () -> SqlUtil.filterKeyword("union select password"));
+        assertThrows(IllegalArgumentException.class, () -> SqlUtil.filterKeyword("UNION\tSELECT password"));
     }
 
     /**

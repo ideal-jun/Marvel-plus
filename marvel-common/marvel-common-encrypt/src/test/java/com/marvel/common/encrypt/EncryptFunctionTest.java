@@ -20,6 +20,7 @@ class EncryptFunctionTest {
         String text = "Marvel-Plus";
         String aesKey = "1234567890abcdef";
 
+        assertEquals("marvel-test", EncryptUtils.decryptByAes("2iINzOopcmVCfuAegG0k/g==", aesKey));
         assertEquals(text, EncryptUtils.decryptByBase64(EncryptUtils.encryptByBase64(text)));
         assertEquals(text, EncryptUtils.decryptByAes(EncryptUtils.encryptByAes(text, aesKey), aesKey));
     }
@@ -44,6 +45,9 @@ class EncryptFunctionTest {
         assertDoesNotThrow(() -> EncryptUtils.validateRsaPublicKey(keys.get(EncryptUtils.PUBLIC_KEY)));
         assertDoesNotThrow(() -> EncryptUtils.validateRsaPrivateKey(keys.get(EncryptUtils.PRIVATE_KEY)));
         String encrypted = EncryptUtils.encryptByRsa("secure-data", keys.get(EncryptUtils.PUBLIC_KEY));
+        String payload = "测试数据".repeat(200);
+        String blocks = EncryptUtils.encryptByRsa(payload, keys.get(EncryptUtils.PUBLIC_KEY));
+        assertEquals(payload, EncryptUtils.decryptByRsa(blocks, keys.get(EncryptUtils.PRIVATE_KEY)));
         assertEquals("secure-data", EncryptUtils.decryptByRsa(encrypted, keys.get(EncryptUtils.PRIVATE_KEY)));
     }
 }

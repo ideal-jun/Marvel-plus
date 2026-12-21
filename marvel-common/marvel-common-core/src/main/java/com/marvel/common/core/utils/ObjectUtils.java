@@ -1,6 +1,5 @@
 package com.marvel.common.core.utils;
 
-import cn.hutool.core.util.ObjectUtil;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
@@ -12,7 +11,7 @@ import java.util.function.Function;
  * @author 秋辞未寒
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public class ObjectUtils extends ObjectUtil {
+public class ObjectUtils {
 
     /**
      * 如果对象不为空，则获取对象中的某个字段 ObjectUtils.notNullGetter(user, User::getName);
@@ -22,7 +21,7 @@ public class ObjectUtils extends ObjectUtil {
      * @return 对象字段
      */
     public static <T, E> E notNullGetter(T obj, Function<T, E> func) {
-        if (isNotNull(obj) && isNotNull(func)) {
+        if (obj != null && func != null) {
             return func.apply(obj);
         }
         return null;
@@ -37,7 +36,7 @@ public class ObjectUtils extends ObjectUtil {
      * @return 对象字段
      */
     public static <T, E> E notNullGetter(T obj, Function<T, E> func, E defaultValue) {
-        if (isNotNull(obj) && isNotNull(func)) {
+        if (obj != null && func != null) {
             return func.apply(obj);
         }
         return defaultValue;
@@ -51,7 +50,7 @@ public class ObjectUtils extends ObjectUtil {
      * @return 对象字段
      */
     public static <T> T notNull(T obj, T defaultValue) {
-        if (isNotNull(obj)) {
+        if (obj != null) {
             return obj;
         }
         return defaultValue;

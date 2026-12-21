@@ -1,16 +1,16 @@
 package com.marvel.workflow.liteflow.operation;
 
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.convert.Convert;
-import com.yomahub.liteflow.annotation.LiteflowComponent;
-import com.yomahub.liteflow.core.NodeComponent;
-import lombok.RequiredArgsConstructor;
+import com.marvel.common.core.utils.Convert;
 import com.marvel.common.core.utils.StringUtils;
 import com.marvel.system.api.UserApi;
 import com.marvel.workflow.common.ConditionalOnEnable;
 import com.marvel.workflow.domain.bo.TaskOperationBo;
 import com.marvel.workflow.domain.context.TaskOperationContext;
 import com.marvel.workflow.service.FlwCommonService;
+import com.yomahub.liteflow.annotation.LiteflowComponent;
+import com.yomahub.liteflow.core.NodeComponent;
+import lombok.RequiredArgsConstructor;
+import org.springframework.util.CollectionUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -38,10 +38,10 @@ public class TaskOpNotifyComponent extends NodeComponent {
         if (StringUtils.isNotBlank(bo.getUserId())) {
             userIdList.add(Convert.toLong(bo.getUserId()));
         }
-        if (CollUtil.isNotEmpty(bo.getUserIds())) {
+        if (!CollectionUtils.isEmpty(bo.getUserIds())) {
             userIdList.addAll(bo.getUserIds().stream().map(Convert::toLong).toList());
         }
-        if (CollUtil.isEmpty(userIdList)) {
+        if (CollectionUtils.isEmpty(userIdList)) {
             return;
         }
         // 转办、委托、加减签等运行时操作，消息接收人统一从“我的待办”进入处理。

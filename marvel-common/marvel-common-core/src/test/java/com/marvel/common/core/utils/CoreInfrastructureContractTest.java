@@ -1,10 +1,9 @@
 package com.marvel.common.core.utils;
 
-import jakarta.validation.ConstraintValidatorContext;
-import cn.hutool.extra.spring.SpringUtil;
 import com.marvel.common.core.service.DictService;
 import com.marvel.common.core.validate.dicts.DictPattern;
 import com.marvel.common.core.validate.dicts.DictPatternValidator;
+import jakarta.validation.ConstraintValidatorContext;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -116,8 +115,8 @@ class CoreInfrastructureContractTest {
         DictPatternValidator validator = new DictPatternValidator();
         validator.initialize(annotation);
 
-        try (MockedStatic<SpringUtil> spring = mockStatic(SpringUtil.class)) {
-            spring.when(() -> SpringUtil.getBean(DictService.class)).thenReturn(dictService);
+        try (MockedStatic<SpringUtils> spring = mockStatic(SpringUtils.class)) {
+            spring.when(() -> SpringUtils.getBean(DictService.class)).thenReturn(dictService);
 
             assertTrue(validator.isValid(null, mock(ConstraintValidatorContext.class)));
             assertTrue(validator.isValid("0|1", null));

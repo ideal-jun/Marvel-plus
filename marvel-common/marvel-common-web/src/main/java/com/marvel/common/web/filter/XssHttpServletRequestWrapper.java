@@ -1,17 +1,15 @@
 package com.marvel.common.web.filter;
 
-import cn.hutool.core.io.IoUtil;
-import cn.hutool.core.map.MapUtil;
-import cn.hutool.core.util.ArrayUtil;
-import cn.hutool.core.util.StrUtil;
-import cn.hutool.http.HtmlUtil;
+import com.marvel.common.core.utils.StringUtils;
 import jakarta.servlet.ReadListener;
 import jakarta.servlet.ServletInputStream;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletRequestWrapper;
-import com.marvel.common.core.utils.StringUtils;
+import org.apache.commons.io.IOUtils;
+import org.apache.commons.lang3.ArrayUtils;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.util.CollectionUtils;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -21,8 +19,6 @@ import java.util.Map;
 
 /**
  * XSS 请求包装器，统一清洗参数与 JSON 请求体中的 HTML 标签内容。
- *
- * @author ruoyi
  */
 public class XssHttpServletRequestWrapper extends HttpServletRequestWrapper {
 
@@ -47,7 +43,7 @@ public class XssHttpServletRequestWrapper extends HttpServletRequestWrapper {
         if (value == null) {
             return null;
         }
-        return HtmlUtil.cleanHtmlTag(value).trim();
+        return StringUtils.stripTags(value).trim();
     }
 
     /**
@@ -58,7 +54,7 @@ public class XssHttpServletRequestWrapper extends HttpServletRequestWrapper {
     @Override
     public Map<String, String[]> getParameterMap() {
         Map<String, String[]> valueMap = super.getParameterMap();
-        if (MapUtil.isEmpty(valueMap)) {
+        if (CollectionUtils.isEmpty(valueMap)) {
             return valueMap;
         }
         // 避免某些容器不允许改参数的情况 copy一份重新改
@@ -71,7 +67,7 @@ public class XssHttpServletRequestWrapper extends HttpServletRequestWrapper {
                 String[] escapseValues = new String[length];
                 for (int i = 0; i < length; i++) {
                     // 防xss攻击和过滤前后空格
-                    escapseValues[i] = HtmlUtil.cleanHtmlTag(values[i]).trim();
+                    escapseValues[i] = StringUtils.stripTags(values[i]).trim();
                 }
                 map.put(entry.getKey(), escapseValues);
             }
@@ -88,14 +84,14 @@ public class XssHttpServletRequestWrapper extends HttpServletRequestWrapper {
     @Override
     public String[] getParameterValues(String name) {
         String[] values = super.getParameterValues(name);
-        if (ArrayUtil.isEmpty(values)) {
+        if (ArrayUtils.isEmpty(values)) {
             return values;
         }
         int length = values.length;
         String[] escapseValues = new String[length];
         for (int i = 0; i < length; i++) {
             // 防xss攻击和过滤前后空格
-            escapseValues[i] = HtmlUtil.cleanHtmlTag(values[i]).trim();
+            escapseValues[i] = StringUtils.stripTags(values[i]).trim();
         }
         return escapseValues;
     }
@@ -114,15 +110,15 @@ public class XssHttpServletRequestWrapper extends HttpServletRequestWrapper {
         }
 
         // 为空，直接返回
-        String json = StrUtil.str(IoUtil.readBytes(super.getInputStream(), false), StandardCharsets.UTF_8);
+        String json = new String(IOUtils.toByteArray(super.getInputStream()), StandardCharsets.UTF_8);
         if (StringUtils.isEmpty(json)) {
             return super.getInputStream();
         }
 
         // xss过滤
-        json = HtmlUtil.cleanHtmlTag(json).trim();
+        json = StringUtils.stripTags(json).trim();
         byte[] jsonBytes = json.getBytes(StandardCharsets.UTF_8);
-        final ByteArrayInputStream bis = IoUtil.toStream(jsonBytes);
+        final ByteArrayInputStream bis = new ByteArrayInputStream(jsonBytes);
         return new ServletInputStream() {
             /**
              * 判断清洗后的 JSON 流是否已读取完毕。

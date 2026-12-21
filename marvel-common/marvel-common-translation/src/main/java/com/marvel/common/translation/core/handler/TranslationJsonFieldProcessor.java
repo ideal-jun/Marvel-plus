@@ -1,7 +1,5 @@
 package com.marvel.common.translation.core.handler;
 
-import cn.hutool.core.util.ObjectUtil;
-import lombok.extern.slf4j.Slf4j;
 import com.marvel.common.core.utils.StringUtils;
 import com.marvel.common.core.utils.reflect.ReflectUtils;
 import com.marvel.common.json.enhance.JsonEnhancementContext;
@@ -10,6 +8,7 @@ import com.marvel.common.json.enhance.JsonFieldProcessor;
 import com.marvel.common.translation.annotation.Translation;
 import com.marvel.common.translation.annotation.TranslationType;
 import com.marvel.common.translation.core.TranslationInterface;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.annotation.Order;
 
 import java.util.*;
@@ -138,7 +137,7 @@ public class TranslationJsonFieldProcessor implements JsonFieldProcessor {
             }
         }
         TranslationInterface<?> trans = getTranslation(translation.type());
-        if (ObjectUtil.isNull(trans)) {
+        if (trans == null) {
             return value;
         }
         try {

@@ -1,16 +1,8 @@
 package com.marvel.resource.service.impl;
 
-import com.marvel.resource.mapper.SysOssMapper;
-import com.marvel.resource.mapper.AsyncTaskMapper;
-import com.marvel.resource.domain.SysOss;
-import com.marvel.resource.domain.AsyncTask;
-import com.marvel.resource.service.AsyncTaskService.Target;
-import com.marvel.resource.service.AsyncTaskService.OssDelete;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.lock.annotation.Lock4j;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.marvel.common.core.constant.CacheNames;
 import com.marvel.common.core.constant.SystemConstants;
@@ -23,20 +15,28 @@ import com.marvel.common.mybatis.core.page.PageQuery;
 import com.marvel.common.mybatis.core.query.QueryBuilder;
 import com.marvel.common.redis.utils.CacheUtils;
 import com.marvel.common.redis.utils.RedisUtils;
+import com.marvel.resource.domain.AsyncTask;
+import com.marvel.resource.domain.SysOss;
 import com.marvel.resource.domain.SysOssConfig;
 import com.marvel.resource.domain.bo.SysOssConfigBo;
 import com.marvel.resource.domain.vo.SysOssConfigVo;
 import com.marvel.resource.event.OssConfigChangeEvent;
 import com.marvel.resource.infrastructure.oss.constant.OssConstant;
+import com.marvel.resource.mapper.AsyncTaskMapper;
 import com.marvel.resource.mapper.SysOssConfigMapper;
+import com.marvel.resource.mapper.SysOssMapper;
+import com.marvel.resource.service.AsyncTaskService.OssDelete;
+import com.marvel.resource.service.AsyncTaskService.Target;
 import com.marvel.resource.service.SysOssConfigService;
-import java.util.Collection;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
+
+import java.util.Collection;
+import java.util.List;
 
 /**
  * 对象存储配置Service业务层处理
@@ -127,10 +127,10 @@ public class SysOssConfigServiceImpl implements SysOssConfigService {
         config.setAccessKey(resolveCredential(config.getAccessKey()));
         config.setSecretKey(resolveCredential(config.getSecretKey()));
         boolean flag = ossConfigMapper.lambda()
-            .set(ObjectUtil.isNull(config.getPrefix()), SysOssConfig::getPrefix, "")
-            .set(ObjectUtil.isNull(config.getRegion()), SysOssConfig::getRegion, "")
-            .set(ObjectUtil.isNull(config.getExt1()), SysOssConfig::getExt1, "")
-            .set(ObjectUtil.isNull(config.getRemark()), SysOssConfig::getRemark, "")
+            .set(config.getPrefix() == null, SysOssConfig::getPrefix, "")
+            .set(config.getRegion() == null, SysOssConfig::getRegion, "")
+            .set(config.getExt1() == null, SysOssConfig::getExt1, "")
+            .set(config.getRemark() == null, SysOssConfig::getRemark, "")
             .eq(SysOssConfig::getOssConfigId, config.getOssConfigId())
             .update(config);
         if (flag) {
@@ -182,7 +182,7 @@ public class SysOssConfigServiceImpl implements SysOssConfigService {
     @Override
     public Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid) {
         if (isValid) {
-            if (CollUtil.containsAny(ids, OssConstant.SYSTEM_DATA_IDS)) {
+            if (CollectionUtils.containsAny(ids, OssConstant.SYSTEM_DATA_IDS)) {
                 throw new ServiceException("系统内置, 不可删除!");
             }
         }

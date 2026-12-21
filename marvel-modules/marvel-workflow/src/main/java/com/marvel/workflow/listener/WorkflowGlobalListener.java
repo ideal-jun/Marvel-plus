@@ -1,11 +1,9 @@
 package com.marvel.workflow.listener;
 
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.lang.TypeReference;
-import cn.hutool.core.map.MapUtil;
-import cn.hutool.core.util.ObjectUtil;
 import com.marvel.common.core.enums.BusinessStatusEnum;
+import com.marvel.common.core.utils.Convert;
 import com.marvel.common.core.utils.StringUtils;
+import com.marvel.common.json.utils.JsonUtils;
 import com.marvel.workflow.common.ConditionalOnEnable;
 import com.marvel.workflow.common.constant.FlowConstant;
 import com.marvel.workflow.domain.bo.FlowCopyBo;
@@ -31,6 +29,8 @@ import org.dromara.warm.flow.core.spi.ListenerVariable;
 import org.dromara.warm.flow.core.workflow.context.WorkflowContext;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
+import tools.jackson.core.type.TypeReference;
 
 import java.util.HashMap;
 import java.util.List;
@@ -75,11 +75,11 @@ public class WorkflowGlobalListener implements GlobalListener {
         String ext = listenerVariable.getNode().getExt();
         if (StringUtils.isNotBlank(ext)) {
             Map<String, Object> variable = listenerVariable.getVariable();
-            if (CollUtil.isEmpty(variable)) {
+            if (CollectionUtils.isEmpty(variable)) {
                 variable = new HashMap<>();
             }
             NodeExtVo nodeExt = nodeExtService.parseNodeExt(ext, variable);
-            if (CollUtil.isNotEmpty(nodeExt.getVariables())) {
+            if (!CollectionUtils.isEmpty(nodeExt.getVariables())) {
                 variable.putAll(nodeExt.getVariables());
             }
         }
@@ -145,7 +145,7 @@ public class WorkflowGlobalListener implements GlobalListener {
 
         // 分割用户ID并设置权限列表
         List<String> userIdList = StringUtils.str2List(userIds, StringUtils.SEPARATOR, true, true);
-        if (CollUtil.isNotEmpty(userIdList)) {
+        if (!CollectionUtils.isEmpty(userIdList)) {
             flowTask.setPermissionList(userIdList);
             if (TaskStatus.PASS.getKey().equals(taskStatus)) {
                 // 办理指定人变量只消费一次；驳回指定人变量需要保留给后续重复驳回。
@@ -166,7 +166,7 @@ public class WorkflowGlobalListener implements GlobalListener {
         // 该回调没有办理任务，不能在此判定流程结束或加锁清理实例变量。
         var node = listenerVariable.getNode();
         if (node != null && EventType.isCatch(node.getEventType())
-            && listenerVariable.getTask() == null && CollUtil.isEmpty(listenerVariable.getNextTasks())) {
+            && listenerVariable.getTask() == null && CollectionUtils.isEmpty(listenerVariable.getNextTasks())) {
             return;
         }
         Instance instance = listenerVariable.getInstance();
@@ -176,7 +176,7 @@ public class WorkflowGlobalListener implements GlobalListener {
         Map<String, Object> params = new HashMap<>();
         WorkflowContext workflowContext = listenerVariable.getContext();
         Map<String, Object> variable = new HashMap<>();
-        if (ObjectUtil.isNotNull(workflowContext)) {
+        if (workflowContext != null) {
             // 历史任务扩展(通常为附件)
             params.put("hisTaskExt", workflowContext.getExt());
             // 办理人
@@ -186,7 +186,7 @@ public class WorkflowGlobalListener implements GlobalListener {
             variable = workflowContext.getVariables();
         }
         //申请人提交事件
-        Boolean submit = MapUtil.getBool(variable, FlowConstant.SUBMIT);
+        Boolean submit = Convert.toBool(variable.get(FlowConstant.SUBMIT));
         if (submit != null && submit) {
             String status = determineFlowStatus(instance);
             flowProcessEventHandler.processHandler(definition.getFlowCode(), instance, status, variable, true);
@@ -198,7 +198,7 @@ public class WorkflowGlobalListener implements GlobalListener {
                 notifyInitiatorIfNeeded(definition, instance, status, variable);
             }
             if (!BusinessStatusEnum.initialState(instance.getFlowStatus())) {
-                if (task != null && CollUtil.isNotEmpty(nextTasks) && nextTasks.size() == 1
+                if (task != null && !CollectionUtils.isEmpty(nextTasks) && nextTasks.size() == 1
                     && flwCommonService.applyNodeCode(definition.getId()).equals(nextTasks.getFirst().getNodeCode())) {
                     // 如果为画线指定驳回 线条指定为驳回 驳回得节点为申请人节点 则修改流程状态为退回
                     flowProcessEventHandler.processHandler(definition.getFlowCode(), instance, BusinessStatusEnum.BACK.getStatus(), params, false);
@@ -210,32 +210,30 @@ public class WorkflowGlobalListener implements GlobalListener {
             }
         }
         //发布任务事件
-        if (CollUtil.isNotEmpty(nextTasks)) {
+        if (!CollectionUtils.isEmpty(nextTasks)) {
             for (Task nextTask : nextTasks) {
                 flowProcessEventHandler.processTaskHandler(definition.getFlowCode(), instance, nextTask, params);
             }
         }
-        if (ObjectUtil.isNull(workflowContext)) {
+        if (workflowContext == null) {
             return;
         }
         // 只有办理或者退回的时候才执行消息通知和抄送
         if (!isPassOrBack(workflowContext.getTaskStatus())) {
             return;
         }
-        if (ObjectUtil.isNull(variable)) {
+        if (variable == null) {
             return;
         }
 
         if (variable.containsKey(FlowConstant.FLOW_COPY_LIST)) {
-            List<FlowCopyBo> flowCopyList = MapUtil.get(variable, FlowConstant.FLOW_COPY_LIST, new TypeReference<>() {
-            });
+            List<FlowCopyBo> flowCopyList = JsonUtils.getJsonMapper().convertValue(variable.get(FlowConstant.FLOW_COPY_LIST), new TypeReference<>() {});
             // 添加抄送人
             events.publishEvent(new WorkflowCopyEvent(task, flowCopyList));
         }
         if (variable.containsKey(FlowConstant.MESSAGE_TYPE)) {
-            List<String> messageType = MapUtil.get(variable, FlowConstant.MESSAGE_TYPE, new TypeReference<>() {
-            });
-            String notice = MapUtil.getStr(variable, FlowConstant.MESSAGE_NOTICE);
+            List<String> messageType = JsonUtils.getJsonMapper().convertValue(variable.get(FlowConstant.MESSAGE_TYPE), new TypeReference<>() {});
+            String notice = Convert.toStr(variable.get(FlowConstant.MESSAGE_NOTICE));
             // 退回到申请人时只保留“已退回”结果消息，避免再追加一条“新的待办”形成重复提醒。
             if (shouldSendTaskMessage(workflowContext, definition, nextTasks)) {
                 events.publishEvent(new WorkflowTaskMessageEvent(definition.getFlowName(), instance.getId(), messageType, notice));
@@ -261,7 +259,7 @@ public class WorkflowGlobalListener implements GlobalListener {
         if (workflowContext == null || !TaskStatus.BACK.getKey().equals(workflowContext.getTaskStatus())) {
             return true;
         }
-        if (CollUtil.isEmpty(nextTasks) || nextTasks.size() != 1) {
+        if (CollectionUtils.isEmpty(nextTasks) || nextTasks.size() != 1) {
             return true;
         }
         // 只有“退回到申请人”场景需要拦截待办提醒，其余退回/流转仍然保留待办消息。
@@ -286,9 +284,8 @@ public class WorkflowGlobalListener implements GlobalListener {
         }
         // 已完成、已退回这类结果消息只发给发起人，不再混入处理人待办消息。
         List<String> messageType = null;
-        if (MapUtil.isNotEmpty(variable) && variable.containsKey(FlowConstant.MESSAGE_TYPE)) {
-            messageType = MapUtil.get(variable, FlowConstant.MESSAGE_TYPE, new TypeReference<>() {
-            });
+        if (!CollectionUtils.isEmpty(variable) && variable.containsKey(FlowConstant.MESSAGE_TYPE)) {
+            messageType = JsonUtils.getJsonMapper().convertValue(variable.get(FlowConstant.MESSAGE_TYPE), new TypeReference<>() {});
         }
         events.publishEvent(new WorkflowResultMessageEvent(definition.getFlowName(), status, instance.getCreateBy(), messageType));
     }

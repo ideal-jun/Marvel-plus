@@ -1,7 +1,6 @@
 package com.marvel.common.json.handler;
 
-import cn.hutool.core.date.DateTime;
-import cn.hutool.core.date.DateUtil;
+import com.marvel.common.core.utils.DateUtils;
 import tools.jackson.core.JsonParser;
 import tools.jackson.databind.DeserializationContext;
 import tools.jackson.databind.ValueDeserializer;
@@ -28,8 +27,8 @@ public class CustomLocalDateTimeDeserializer extends ValueDeserializer<LocalDate
         if (text == null || text.isBlank()) {
             return null;
         }
-        DateTime parse = DateUtil.parse(text.trim());
-        return parse.toLocalDateTime();
+        var parse = DateUtils.parse(text.trim());
+        return LocalDateTime.ofInstant(parse.toInstant(), java.time.ZoneId.systemDefault());
     }
 
 }

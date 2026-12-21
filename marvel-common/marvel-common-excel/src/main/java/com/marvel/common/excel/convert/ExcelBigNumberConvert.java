@@ -1,7 +1,6 @@
 package com.marvel.common.excel.convert;
 
-import cn.hutool.core.convert.Convert;
-import cn.hutool.core.util.ObjectUtil;
+import com.marvel.common.core.utils.Convert;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.fesod.sheet.converters.Converter;
 import org.apache.fesod.sheet.enums.CellDataTypeEnum;
@@ -64,10 +63,10 @@ public class ExcelBigNumberConvert implements Converter<Long> {
      */
     @Override
     public WriteCellData<Object> convertToExcelData(Long object, ExcelContentProperty contentProperty, GlobalConfiguration globalConfiguration) {
-        if (ObjectUtil.isNull(object)) {
+        if (object == null) {
             return new WriteCellData<>("");
         }
-        if (ObjectUtil.isNotNull(object)) {
+        if (object != null) {
             String str = Convert.toStr(object);
             if (str.length() > 15) {
                 return new WriteCellData<>(str);

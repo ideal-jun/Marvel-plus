@@ -1,10 +1,5 @@
 package com.marvel.system.service.impl;
 
-import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.convert.Convert;
-import cn.hutool.core.lang.tree.Tree;
-import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.marvel.common.core.constant.CacheNames;
@@ -13,7 +8,11 @@ import com.marvel.common.core.constant.SystemConstants;
 import com.marvel.common.core.domain.PageResult;
 import com.marvel.common.core.exception.ServiceException;
 import com.marvel.common.core.utils.*;
+import com.marvel.common.core.utils.BeanCopies;
+import com.marvel.common.core.utils.Convert;
+import com.marvel.common.core.utils.SpringUtils;
 import com.marvel.common.core.utils.StringUtils;
+import com.marvel.common.core.utils.TreeNode;
 import com.marvel.common.mybatis.core.page.PageQuery;
 import com.marvel.common.mybatis.core.query.LambdaQueryBuilder;
 import com.marvel.common.mybatis.core.query.QueryBuilder;
@@ -31,7 +30,6 @@ import com.marvel.system.mapper.SysRoleMapper;
 import com.marvel.system.mapper.SysUserMapper;
 import com.marvel.system.service.SysDeptService;
 import com.marvel.system.service.SysPostService;
-import java.util.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
@@ -39,6 +37,9 @@ import org.springframework.cache.annotation.Caching;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
+
+import java.util.*;
 
 /**
  * 部门管理 服务实现
@@ -68,7 +69,7 @@ public class SysDeptServiceImpl implements SysDeptService {
     }
 
     @Override
-    public List<Tree<Long>> selectDeptTreeList(SysDeptBo bo) {
+    public List<TreeNode<Long>> selectDeptTreeList(SysDeptBo bo) {
         LambdaQueryWrapper<SysDept> lqw = buildQueryWrapper(bo);
         List<SysDeptVo> depts = deptMapper.selectDeptList(lqw);
         return buildDeptTreeSelect(depts);
@@ -90,7 +91,7 @@ public class SysDeptServiceImpl implements SysDeptService {
             .eqIfText(SysDept::getStatus, bo.getStatus())
             .betweenParams(SysDept::getCreateTime, params, "beginTime", "endTime")
             .orderByAsc(SysDept::getAncestors, SysDept::getParentId, SysDept::getOrderNum, SysDept::getDeptId);
-        if (ObjectUtil.isNotNull(bo.getBelongDeptId())) {
+        if (bo.getBelongDeptId() != null) {
             //部门树搜索
             builder.and(x -> {
                 List<Long> deptIds = deptMapper.selectDeptAndChildById(bo.getBelongDeptId());
@@ -101,9 +102,9 @@ public class SysDeptServiceImpl implements SysDeptService {
     }
 
     @Override
-    public List<Tree<Long>> buildDeptTreeSelect(List<SysDeptVo> depts) {
-        if (CollUtil.isEmpty(depts)) {
-            return CollUtil.newArrayList();
+    public List<TreeNode<Long>> buildDeptTreeSelect(List<SysDeptVo> depts) {
+        if (CollectionUtils.isEmpty(depts)) {
+            return new ArrayList<>();
         }
         return TreeBuildUtils.buildMultiRoot(
             depts,
@@ -128,7 +129,7 @@ public class SysDeptServiceImpl implements SysDeptService {
     @Override
     public SysDeptVo selectDeptById(Long deptId) {
         SysDeptVo dept = deptMapper.selectVoById(deptId);
-        if (ObjectUtil.isNull(dept)) {
+        if (dept == null) {
             return null;
         }
         SysDeptVo parentDept = deptMapper.lambda()
@@ -145,7 +146,7 @@ public class SysDeptServiceImpl implements SysDeptService {
             .select(SysDept::getDeptId, SysDept::getDeptName, SysDept::getLeader,
                 SysDept::getDeptCategory, SysDept::getParentId, SysDept::getAncestors)
             .eq(SysDept::getStatus, SystemConstants.NORMAL)
-            .in(CollUtil.isNotEmpty(deptIds), SysDept::getDeptId, deptIds)
+            .in(!CollectionUtils.isEmpty(deptIds), SysDept::getDeptId, deptIds)
             .orderByAsc(SysDept::getAncestors, SysDept::getParentId, SysDept::getOrderNum, SysDept::getDeptId)
             .build());
     }
@@ -161,7 +162,7 @@ public class SysDeptServiceImpl implements SysDeptService {
         List<String> list = new ArrayList<>();
         for (Long id : StringUtils.splitTo(deptIds, Convert::toLong)) {
             SysDeptVo vo = SpringUtils.getAopProxy(this).selectDeptById(id);
-            if (ObjectUtil.isNotNull(vo)) {
+            if (vo != null) {
                 list.add(vo.getDeptName());
             }
         }
@@ -177,7 +178,7 @@ public class SysDeptServiceImpl implements SysDeptService {
     @Override
     public Long selectDeptLeaderById(Long deptId) {
         SysDeptVo vo = SpringUtils.getAopProxy(this).selectDeptById(deptId);
-        return ObjectUtil.isNull(vo) ? null : vo.getLeader();
+        return vo == null ? null : vo.getLeader();
     }
 
     /**
@@ -191,7 +192,7 @@ public class SysDeptServiceImpl implements SysDeptService {
             .select(SysDept::getDeptId, SysDept::getDeptName, SysDept::getParentId)
             .eq(SysDept::getStatus, SystemConstants.NORMAL)
             .build());
-        return BeanUtil.copyToList(list, DeptDTO.class);
+        return BeanCopies.copyList(list, DeptDTO.class);
     }
 
     @Override
@@ -222,7 +223,7 @@ public class SysDeptServiceImpl implements SysDeptService {
 
     @Override
     public void checkDeptDataScope(Long deptId) {
-        if (ObjectUtil.isNull(deptId)) {
+        if (deptId == null) {
             return;
         }
         if (LoginHelper.isSuperAdmin()) {
@@ -240,7 +241,7 @@ public class SysDeptServiceImpl implements SysDeptService {
         validateDept(bo, "新增");
         SysDept info = deptMapper.selectById(bo.getParentId());
         // 如果父节点不存在或不为正常状态,则不允许新增子节点
-        if (ObjectUtil.isNull(info)) {
+        if (info == null) {
             throw new ServiceException("父部门不存在");
         }
         if (!SystemConstants.NORMAL.equals(info.getStatus())) {
@@ -280,7 +281,7 @@ public class SysDeptServiceImpl implements SysDeptService {
         }
         SysDept dept = MapstructUtils.convert(bo, SysDept.class);
         SysDept oldDept = deptMapper.selectById(dept.getDeptId());
-        if (ObjectUtil.isNull(oldDept)) {
+        if (oldDept == null) {
             throw new ServiceException("部门不存在，无法修改");
         }
         if (!oldDept.getParentId().equals(dept.getParentId())) {
@@ -353,7 +354,7 @@ public class SysDeptServiceImpl implements SysDeptService {
             dept.setAncestors(StringUtils.replaceOnce(child.getAncestors(), oldAncestors, newAncestors));
             list.add(dept);
         }
-        if (CollUtil.isNotEmpty(list)) {
+        if (!CollectionUtils.isEmpty(list)) {
             if (!deptMapper.updateBatchById(list)) {
                 throw new ServiceException("更新下级部门失败");
             }
@@ -397,7 +398,7 @@ public class SysDeptServiceImpl implements SysDeptService {
      */
     @Override
     public Map<Long, String> selectDeptNamesByIds(Collection<Long> deptIds) {
-        if (CollUtil.isEmpty(deptIds)) {
+        if (CollectionUtils.isEmpty(deptIds)) {
             return Collections.emptyMap();
         }
         List<SysDept> list = deptMapper.lambda()

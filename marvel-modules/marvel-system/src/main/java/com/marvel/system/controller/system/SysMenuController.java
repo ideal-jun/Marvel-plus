@@ -3,9 +3,9 @@ package com.marvel.system.controller.system;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import cn.dev33.satoken.annotation.SaCheckRole;
 import cn.dev33.satoken.annotation.SaMode;
-import cn.hutool.core.lang.tree.Tree;
 import com.marvel.common.core.constant.SystemConstants;
 import com.marvel.common.core.domain.R;
+import com.marvel.common.core.utils.TreeNode;
 import com.marvel.common.log.annotation.Log;
 import com.marvel.common.log.enums.BusinessType;
 import com.marvel.common.redis.annotation.RepeatSubmit;
@@ -85,7 +85,7 @@ public class SysMenuController extends BaseController {
      */
     @SaCheckPermission("system:menu:query")
     @GetMapping("/treeselect")
-    public R<List<Tree<Long>>> treeselect(SysMenuBo menu) {
+    public R<List<TreeNode<Long>>> treeselect(SysMenuBo menu) {
         List<SysMenuVo> menus = menuService.selectMenuList(menu, LoginHelper.getUserId());
         return R.ok(menuService.buildMenuTreeSelect(menus));
     }
@@ -156,7 +156,7 @@ public class SysMenuController extends BaseController {
      * @param checkedKeys 选中菜单列表
      * @param menus       菜单下拉树结构列表
      */
-    public record MenuTreeSelectVo(List<Long> checkedKeys, List<Tree<Long>> menus) {
+    public record MenuTreeSelectVo(List<Long> checkedKeys, List<TreeNode<Long>> menus) {
     }
 
     /**

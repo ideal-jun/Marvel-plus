@@ -1,12 +1,12 @@
 package com.marvel.common.web.filter;
 
-import cn.hutool.core.io.IoUtil;
+import com.marvel.common.core.constant.Constants;
 import jakarta.servlet.ReadListener;
 import jakarta.servlet.ServletInputStream;
 import jakarta.servlet.ServletResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletRequestWrapper;
-import com.marvel.common.core.constant.Constants;
+import org.apache.commons.io.IOUtils;
 
 import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
@@ -16,8 +16,6 @@ import java.nio.charset.StandardCharsets;
 
 /**
  * 构建可重复读取输入流的请求包装器，缓存请求体以支持多次读取。
- *
- * @author ruoyi
  */
 public class RepeatedlyRequestWrapper extends HttpServletRequestWrapper {
     /**
@@ -37,7 +35,7 @@ public class RepeatedlyRequestWrapper extends HttpServletRequestWrapper {
         request.setCharacterEncoding(Constants.UTF8);
         response.setCharacterEncoding(Constants.UTF8);
 
-        body = IoUtil.readBytes(request.getInputStream(), false);
+        body = IOUtils.toByteArray(request.getInputStream());
     }
 
     /**

@@ -1,6 +1,6 @@
 package com.marvel.common.excel.core;
 
-import cn.hutool.core.util.StrUtil;
+import com.marvel.common.core.utils.StringUtils;
 import lombok.Setter;
 
 import java.util.ArrayList;
@@ -88,9 +88,9 @@ public class DefaultExcelResult<T> implements ExcelResult<T> {
             return "读取失败，未解析到数据";
         } else {
             if (errorCount == 0) {
-                return StrUtil.format("恭喜您，全部读取成功！共{}条", successCount);
+                return StringUtils.format("恭喜您，全部读取成功！共{}条", successCount);
             } else {
-                return StrUtil.format("共{}条，成功导入{}条，错误{}条", successCount + errorCount, successCount, errorCount);
+                return StringUtils.format("共{}条，成功导入{}条，错误{}条", successCount + errorCount, successCount, errorCount);
             }
         }
     }

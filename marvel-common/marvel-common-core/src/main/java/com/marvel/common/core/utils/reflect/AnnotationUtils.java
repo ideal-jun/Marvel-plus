@@ -1,11 +1,10 @@
 package com.marvel.common.core.utils.reflect;
 
-import cn.hutool.core.annotation.AnnotationUtil;
-import cn.hutool.core.exceptions.UtilException;
-import cn.hutool.core.lang.Dict;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.annotation.AnnotatedElementUtils;
+import org.springframework.core.annotation.MergedAnnotations;
 
 import java.lang.annotation.Annotation;
 import java.lang.reflect.AnnotatedElement;
@@ -18,46 +17,30 @@ import java.util.Map;
  */
 @Slf4j
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public final class AnnotationUtils extends AnnotationUtil {
+public final class AnnotationUtils {
 
-    /**
-     * 获取指定注解
-     *
-     * @param annotationEle      {@link AnnotatedElement}，可以是Class、Method、Field、Constructor、ReflectPermission
-     * @param annotationTypeName 注解类型名称
-     * @return 注解对象
-     */
-    @SuppressWarnings("unchecked")
-    public static Annotation getAnnotation(AnnotatedElement annotationEle, String annotationTypeName) {
-        try {
-            return AnnotationUtil.getAnnotation(annotationEle, (Class<? extends Annotation>) Class.forName(annotationTypeName));
-        } catch (final ClassNotFoundException | ClassCastException e) {
-            // ignore
-            log.error("AnnotationUtils.getAnnotation(AnnotatedElement, String) error.", e);
-            return null;
-        }
+    public static Annotation getAnnotation(AnnotatedElement element, String name) {
+        var annotation = MergedAnnotations.from(element).get(name);
+        return annotation.isPresent() ? annotation.synthesize() : null;
     }
 
-    /**
-     * 获取指定注解中所有属性值<br>
-     * 如果无指定的属性方法返回null
-     *
-     * @param annotationEle      {@link AnnotatedElement}，可以是Class、Method、Field、Constructor、ReflectPermission
-     * @param annotationTypeName 注解类型名称
-     * @return 注解对象所有属性键值
-     * @throws UtilException 调用注解中的方法时执行异常
-     */
-    @SuppressWarnings("unchecked")
-    public static Dict getAnnotationValueMap(AnnotatedElement annotationEle, String annotationTypeName) throws UtilException {
-        try {
-            Map<String, Object> annotationValueMap = AnnotationUtil.getAnnotationValueMap(annotationEle, (Class<? extends Annotation>) Class.forName(annotationTypeName));
-            return new Dict(annotationValueMap);
-        } catch (final ClassNotFoundException | ClassCastException e) {
-            // ignore
-            log.error("AnnotationUtils.getAnnotationValueMap(AnnotatedElement, String) error.", e);
-            return null;
-        }
+    public static <A extends Annotation> A getAnnotation(AnnotatedElement element, Class<A> type) {
+        return AnnotatedElementUtils.findMergedAnnotation(element, type);
     }
 
+    public static boolean hasAnnotation(AnnotatedElement element, Class<? extends Annotation> type) {
+        return AnnotatedElementUtils.hasAnnotation(element, type);
+    }
 
+    public static boolean hasAnnotation(AnnotatedElement element, String name) {
+        return AnnotatedElementUtils.isAnnotated(element, name);
+    }
+
+    public static Map<String, Object> getAnnotationValueMap(AnnotatedElement element, String name) {
+        return AnnotatedElementUtils.getMergedAnnotationAttributes(element, name);
+    }
+
+    public static Map<String, Object> getAnnotationValueMap(AnnotatedElement element, Class<? extends Annotation> type) {
+        return AnnotatedElementUtils.getMergedAnnotationAttributes(element, type);
+    }
 }

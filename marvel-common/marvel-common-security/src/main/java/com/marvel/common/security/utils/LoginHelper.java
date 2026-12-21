@@ -4,19 +4,19 @@ import cn.dev33.satoken.exception.NotLoginException;
 import cn.dev33.satoken.session.SaSession;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.dev33.satoken.stp.parameter.SaLoginParameter;
-import cn.hutool.core.convert.Convert;
-import cn.hutool.core.util.ObjectUtil;
-import cn.hutool.http.useragent.UserAgent;
-import cn.hutool.http.useragent.UserAgentUtil;
-import jakarta.servlet.http.HttpServletRequest;
-import lombok.AccessLevel;
-import lombok.NoArgsConstructor;
 import com.marvel.common.core.constant.SystemConstants;
 import com.marvel.common.core.enums.UserType;
+import com.marvel.common.core.utils.ClientInfo;
+import com.marvel.common.core.utils.Convert;
 import com.marvel.common.core.utils.ServletUtils;
 import com.marvel.common.core.utils.StringUtils;
 import com.marvel.common.core.utils.ip.AddressUtils;
 import com.marvel.common.security.model.LoginUser;
+import jakarta.servlet.http.HttpServletRequest;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+
+import java.util.Objects;
 
 
 /**
@@ -49,7 +49,7 @@ public class LoginHelper {
      * @param model     配置参数
      */
     public static void login(LoginUser loginUser, SaLoginParameter model) {
-        model = ObjectUtil.defaultIfNull(model, new SaLoginParameter());
+        model = Objects.requireNonNullElse(model, new SaLoginParameter());
         fillRequestContext(loginUser, model);
         StpUtil.login(loginUser.getLoginId(),
             model.setExtra(USER_KEY, loginUser.getUserId())
@@ -69,7 +69,7 @@ public class LoginHelper {
      */
     private static void fillRequestContext(LoginUser loginUser, SaLoginParameter model) {
         HttpServletRequest request = ServletUtils.getRequest();
-        if (ObjectUtil.isNull(request)) {
+        if (request == null) {
             return;
         }
         String ip = ServletUtils.getClientIP(request);
@@ -79,12 +79,12 @@ public class LoginHelper {
         if (StringUtils.isBlank(loginUser.getLoginLocation()) && StringUtils.isNotBlank(ip)) {
             loginUser.setLoginLocation(AddressUtils.getRealAddressByIP(ip));
         }
-        UserAgent userAgent = UserAgentUtil.parse(request.getHeader("User-Agent"));
+        ClientInfo userAgent = ClientInfo.parse(request.getHeader("User-Agent"));
         if (StringUtils.isBlank(loginUser.getBrowser())) {
-            loginUser.setBrowser(userAgent.getBrowser().getName());
+            loginUser.setBrowser(userAgent.browser());
         }
         if (StringUtils.isBlank(loginUser.getOs())) {
-            loginUser.setOs(userAgent.getOs().getName());
+            loginUser.setOs(userAgent.os());
         }
         if (StringUtils.isBlank(loginUser.getDeviceType()) && StringUtils.isNotBlank(model.getDeviceType())) {
             loginUser.setDeviceType(model.getDeviceType());
@@ -131,7 +131,7 @@ public class LoginHelper {
      */
     @SuppressWarnings("unchecked")
     private static <T extends LoginUser> T getLoginUser(SaSession session) {
-        if (ObjectUtil.isNull(session)) {
+        if (session == null) {
             return null;
         }
         return (T) session.get(LOGIN_USER_KEY);

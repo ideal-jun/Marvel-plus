@@ -1,10 +1,9 @@
 package com.marvel.system.service.impl;
 
-import cn.hutool.core.collection.ListUtil;
-import com.marvel.common.core.constant.SystemConstants;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.marvel.common.core.constant.SystemConstants;
 import com.marvel.common.core.domain.PageResult;
 import com.marvel.common.core.enums.PushSourceEnum;
 import com.marvel.common.core.enums.PushTypeEnum;
@@ -18,10 +17,10 @@ import com.marvel.common.mybatis.core.query.LambdaQueryBuilder;
 import com.marvel.common.mybatis.core.query.QueryBuilder;
 import com.marvel.resource.api.MessageApi;
 import com.marvel.resource.api.dto.PushPayloadDTO;
+import com.marvel.system.domain.NoticeScope;
 import com.marvel.system.domain.SysNotice;
 import com.marvel.system.domain.SysUser;
 import com.marvel.system.domain.SysUserRole;
-import com.marvel.system.domain.NoticeScope;
 import com.marvel.system.domain.bo.SysNoticeBo;
 import com.marvel.system.domain.vo.SysNoticeVo;
 import com.marvel.system.domain.vo.SysUserVo;
@@ -29,9 +28,10 @@ import com.marvel.system.mapper.SysNoticeMapper;
 import com.marvel.system.mapper.SysUserMapper;
 import com.marvel.system.mapper.SysUserRoleMapper;
 import com.marvel.system.service.SysDeptService;
-import com.marvel.system.service.SysRoleService;
 import com.marvel.system.service.SysNoticeService;
+import com.marvel.system.service.SysRoleService;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.collections4.ListUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -177,7 +177,7 @@ public class SysNoticeServiceImpl implements SysNoticeService {
             return;
         }
         // 每批最多 100 个正整数长 ID，含分隔符不超过消息表 2000 字符的限制。
-        for (List<Long> batch : ListUtil.partition(recipients(notice), 100)) {
+        for (List<Long> batch : ListUtils.partition(recipients(notice), 100)) {
             messageApi.publishMessage(batch, payload(notice, type, data));
         }
     }

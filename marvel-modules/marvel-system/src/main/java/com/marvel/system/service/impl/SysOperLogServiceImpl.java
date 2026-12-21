@@ -1,6 +1,5 @@
 package com.marvel.system.service.impl;
 
-import cn.hutool.core.util.ArrayUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.marvel.common.core.domain.PageResult;
@@ -16,6 +15,7 @@ import com.marvel.system.domain.vo.SysOperLogVo;
 import com.marvel.system.mapper.SysOperLogMapper;
 import com.marvel.system.service.SysOperLogService;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.ArrayUtils;
 import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
@@ -70,7 +70,7 @@ public class SysOperLogServiceImpl implements SysOperLogService {
             .eq(operLog.getBusinessType() != null && operLog.getBusinessType() > 0,
                 SysOperLog::getBusinessType, operLog.getBusinessType())
             .func(f -> {
-                if (ArrayUtil.isNotEmpty(operLog.getBusinessTypes())) {
+                if (ArrayUtils.isNotEmpty(operLog.getBusinessTypes())) {
                     f.in(SysOperLog::getBusinessType, Arrays.asList(operLog.getBusinessTypes()));
                 }
             })

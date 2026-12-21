@@ -1,6 +1,6 @@
 package com.marvel.common.security;
 
-import cn.hutool.extra.spring.SpringUtil;
+import com.marvel.common.core.utils.SpringUtils;
 import com.marvel.common.security.config.properties.SecurityProperties;
 import com.marvel.common.security.handler.AllUrlHandler;
 import org.junit.jupiter.api.DisplayName;
@@ -49,8 +49,8 @@ class SecurityConfigTest {
         when(info.getPathPatternsCondition()).thenReturn(condition);
         when(mapping.getHandlerMethods()).thenReturn(Map.of(info, mock(HandlerMethod.class)));
 
-        try (var spring = mockStatic(SpringUtil.class)) {
-            spring.when(() -> SpringUtil.getBean("requestMappingHandlerMapping", RequestMappingHandlerMapping.class))
+        try (var spring = mockStatic(SpringUtils.class)) {
+            spring.when(() -> SpringUtils.getBean("requestMappingHandlerMapping", RequestMappingHandlerMapping.class))
                 .thenReturn(mapping);
             AllUrlHandler handler = new AllUrlHandler();
 

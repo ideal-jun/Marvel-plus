@@ -1,11 +1,5 @@
 package com.marvel.system.service.impl;
 
-import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.convert.Convert;
-import cn.hutool.core.util.ArrayUtil;
-import cn.hutool.core.util.ObjectUtil;
-import cn.hutool.crypto.digest.BCrypt;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -15,6 +9,10 @@ import com.marvel.common.core.constant.SystemConstants;
 import com.marvel.common.core.domain.PageResult;
 import com.marvel.common.core.exception.ServiceException;
 import com.marvel.common.core.utils.*;
+import com.marvel.common.core.utils.BeanCopies;
+import com.marvel.common.core.utils.Convert;
+import com.marvel.common.core.utils.SpringUtils;
+import com.marvel.common.core.utils.StringUtils;
 import com.marvel.common.mybatis.core.page.PageQuery;
 import com.marvel.common.mybatis.core.query.QueryBuilder;
 import com.marvel.common.mybatis.helper.DataPermissionHelper;
@@ -40,15 +38,19 @@ import com.marvel.system.service.SysDeptService;
 import com.marvel.system.service.SysPostService;
 import com.marvel.system.service.SysRoleService;
 import com.marvel.system.service.SysUserService;
-import java.util.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.ArrayUtils;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.Caching;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.security.crypto.bcrypt.BCrypt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
+
+import java.util.*;
 
 /**
  * 用户 业务层处理
@@ -81,7 +83,7 @@ public class SysUserServiceImpl implements SysUserService {
 
     @Override
     public List<SysUserExportVo> selectUserExportList(SysUserBo user) {
-        List<Long> deptIds = ObjectUtil.isNotNull(user.getDeptId()) ? deptMapper.selectDeptAndChildById(user.getDeptId()) : null;
+        List<Long> deptIds = user.getDeptId() != null ? deptMapper.selectDeptAndChildById(user.getDeptId()) : null;
         return userMapper.selectUserExportList(user, deptIds);
     }
 
@@ -101,7 +103,7 @@ public class SysUserServiceImpl implements SysUserService {
             .eqIfText(SysUser::getStatus, user.getStatus())
             .likeIfText(SysUser::getPhoneNumber, user.getPhoneNumber())
             .betweenParams(SysUser::getCreateTime, params, "beginTime", "endTime")
-            .and(ObjectUtil.isNotNull(user.getDeptId()), w -> {
+            .and(user.getDeptId() != null, w -> {
                 List<Long> ids = deptMapper.selectDeptAndChildById(user.getDeptId());
                 w.in(SysUser::getDeptId, ids);
             })
@@ -139,7 +141,7 @@ public class SysUserServiceImpl implements SysUserService {
     @Override
     public SysUserVo selectUserById(Long userId) {
         SysUserVo user = userMapper.selectVoById(userId);
-        if (ObjectUtil.isNull(user)) {
+        if (user == null) {
             return user;
         }
         user.setRoles(roleMapper.selectRolesByUserId(user.getUserId()));
@@ -159,7 +161,7 @@ public class SysUserServiceImpl implements SysUserService {
     @Override
     public String selectUserRoleGroup(Long userId) {
         List<SysRoleVo> list = roleMapper.selectRolesByUserId(userId);
-        if (CollUtil.isEmpty(list)) {
+        if (CollectionUtils.isEmpty(list)) {
             return StringUtils.EMPTY;
         }
         return StreamUtils.join(list, SysRoleVo::getRoleName);
@@ -168,7 +170,7 @@ public class SysUserServiceImpl implements SysUserService {
     @Override
     public String selectUserPostGroup(Long userId) {
         List<SysPostVo> list = postMapper.selectPostsByUserId(userId);
-        if (CollUtil.isEmpty(list)) {
+        if (CollectionUtils.isEmpty(list)) {
             return StringUtils.EMPTY;
         }
         return StreamUtils.join(list, SysPostVo::getPostName);
@@ -199,13 +201,13 @@ public class SysUserServiceImpl implements SysUserService {
     }
 
     private void checkUserAllowed(Long userId) {
-        if (ObjectUtil.isNotNull(userId) && LoginHelper.isSuperAdmin(userId)) {
+        if (userId != null && LoginHelper.isSuperAdmin(userId)) {
             throw new ServiceException("不允许操作超级管理员用户");
         }
     }
 
     private void checkUserDataScope(Long userId) {
-        if (ObjectUtil.isNull(userId)) {
+        if (userId == null) {
             return;
         }
         if (LoginHelper.isSuperAdmin()) {
@@ -225,7 +227,7 @@ public class SysUserServiceImpl implements SysUserService {
             throw new ServiceException("密码不能为空");
         }
         SysUser sysUser = MapstructUtils.convert(user, SysUser.class);
-        sysUser.setPassword(BCrypt.hashpw(user.getPassword()));
+        sysUser.setPassword(BCrypt.hashpw(user.getPassword(), BCrypt.gensalt()));
         int rows = userMapper.insert(sysUser);
         if (rows < 1) {
             throw new ServiceException("新增用户失败");
@@ -273,7 +275,7 @@ public class SysUserServiceImpl implements SysUserService {
     @Override
     public void insertUserAuth(Long userId, Long[] roleIds) {
         checkEditable(userId);
-        if (ArrayUtil.isEmpty(roleIds)) {
+        if (ArrayUtils.isEmpty(roleIds)) {
             throw new ServiceException("用户角色不能为空");
         }
         insertUserRole(userId, roleIds, true);
@@ -444,7 +446,7 @@ public class SysUserServiceImpl implements SysUserService {
     @Transactional(rollbackFor = Exception.class)
     @Override
     public int deleteUserByIds(Long[] userIds) {
-        if (ArrayUtil.contains(userIds, LoginHelper.getUserId())) {
+        if (ArrayUtils.contains(userIds, LoginHelper.getUserId())) {
             throw new ServiceException("当前用户不能删除");
         }
         for (Long userId : userIds) {
@@ -543,7 +545,7 @@ public class SysUserServiceImpl implements SysUserService {
             .eq(SysUser::getStatus, SystemConstants.NORMAL)
             .eq(SysUser::getUserId, userId)
             .voOne();
-        return BeanUtil.copyProperties(vo, UserDTO.class);
+        return BeanCopies.copy(vo, UserDTO.class);
     }
 
     /**
@@ -554,7 +556,7 @@ public class SysUserServiceImpl implements SysUserService {
      */
     @Override
     public List<UserDTO> selectListByIds(Collection<Long> userIds) {
-        if (CollUtil.isEmpty(userIds)) {
+        if (CollectionUtils.isEmpty(userIds)) {
             return List.of();
         }
         List<SysUserVo> list = userMapper.lambda()
@@ -565,7 +567,7 @@ public class SysUserServiceImpl implements SysUserService {
             .eq(SysUser::getStatus, SystemConstants.NORMAL)
             .in(SysUser::getUserId, userIds)
             .voList();
-        return BeanUtil.copyToList(list, UserDTO.class);
+        return BeanCopies.copyList(list, UserDTO.class);
     }
 
     /**
@@ -576,7 +578,7 @@ public class SysUserServiceImpl implements SysUserService {
      */
     @Override
     public List<Long> selectUserIdsByRoleIds(Collection<Long> roleIds) {
-        if (CollUtil.isEmpty(roleIds)) {
+        if (CollectionUtils.isEmpty(roleIds)) {
             return List.of();
         }
         List<SysUserRole> userRoles = userRoleMapper.lambda()
@@ -595,7 +597,7 @@ public class SysUserServiceImpl implements SysUserService {
      */
     @Override
     public List<Long> selectUserIdsByDeptIds(Collection<Long> deptIds) {
-        if (CollUtil.isEmpty(deptIds)) {
+        if (CollectionUtils.isEmpty(deptIds)) {
             return List.of();
         }
         List<SysUser> list = userMapper.lambda()
@@ -614,7 +616,7 @@ public class SysUserServiceImpl implements SysUserService {
      */
     @Override
     public List<Long> selectUserIdsByPostIds(Collection<Long> postIds) {
-        if (CollUtil.isEmpty(postIds)) {
+        if (CollectionUtils.isEmpty(postIds)) {
             return List.of();
         }
         List<SysUserPost> userPosts = userPostMapper.lambda()
@@ -633,7 +635,7 @@ public class SysUserServiceImpl implements SysUserService {
      */
     @Override
     public Map<Long, String> selectUserNicksByIds(Collection<Long> userIds) {
-        if (CollUtil.isEmpty(userIds)) {
+        if (CollectionUtils.isEmpty(userIds)) {
             return Collections.emptyMap();
         }
         List<SysUser> list = userMapper.lambda()
@@ -649,7 +651,7 @@ public class SysUserServiceImpl implements SysUserService {
         LoginUser loginUser = LoginHelper.getLoginUser();
 
         SysUserVo user = DataPermissionHelper.ignore(() -> selectUserById(loginUser.getUserId()));
-        if (ObjectUtil.isNull(user)) {
+        if (user == null) {
             throw new ServiceException("没有权限访问用户数据!");
         }
         userInfoVo.setUser(user);
@@ -661,7 +663,7 @@ public class SysUserServiceImpl implements SysUserService {
     @Override
     public SysUserInfoVo getUserDetails(Long userId) {
         SysUserInfoVo userInfoVo = new SysUserInfoVo();
-        if (ObjectUtil.isNotNull(userId)) {
+        if (userId != null) {
             checkUserDataScope(userId);
             SysUserVo sysUser = selectUserById(userId);
             if (sysUser == null) {
@@ -670,7 +672,7 @@ public class SysUserServiceImpl implements SysUserService {
             userInfoVo.setUser(sysUser);
             userInfoVo.setRoleIds(roleService.selectRoleListByUserId(userId));
             Long deptId = sysUser.getDeptId();
-            if (ObjectUtil.isNotNull(deptId)) {
+            if (deptId != null) {
                 SysPostBo postBo = new SysPostBo();
                 postBo.setDeptId(deptId);
                 userInfoVo.setPosts(postService.selectPostList(postBo));
@@ -752,7 +754,7 @@ public class SysUserServiceImpl implements SysUserService {
             throw new ServiceException("密码不能为空");
         }
         int rows = userMapper.lambda()
-            .set(SysUser::getPassword, BCrypt.hashpw(password))
+            .set(SysUser::getPassword, BCrypt.hashpw(password, BCrypt.gensalt()))
             .eq(SysUser::getUserId, userId)
             .updateCount();
         if (rows < 1) {

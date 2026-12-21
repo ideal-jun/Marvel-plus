@@ -1,11 +1,10 @@
 package com.marvel.common.core.validate.enums;
 
-import cn.hutool.core.convert.Convert;
-import cn.hutool.core.util.BooleanUtil;
-import jakarta.validation.ConstraintValidator;
-import jakarta.validation.ConstraintValidatorContext;
+import com.marvel.common.core.utils.Convert;
 import com.marvel.common.core.utils.StringUtils;
 import com.marvel.common.core.utils.reflect.ReflectUtils;
+import jakarta.validation.ConstraintValidator;
+import jakarta.validation.ConstraintValidatorContext;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -75,10 +74,11 @@ public class EnumPatternValidator implements ConstraintValidator<EnumPattern, Ob
             return true;
         }
         if ((valueType == Boolean.class || valueType == boolean.class) && value instanceof CharSequence
-            && BooleanUtil.toBooleanObject(value.toString()) == null) {
+            && Convert.parseBoolean(value.toString()) == null) {
             return false;
         }
-        Object convertedValue = Convert.convertWithCheck(valueType, value, null, true);
+        Object convertedValue = valueType == Boolean.class || valueType == boolean.class
+            ? Convert.parseBoolean(value) : Convert.tryConvert(valueType, value);
         return convertedValue != null && values.contains(convertedValue);
     }
 

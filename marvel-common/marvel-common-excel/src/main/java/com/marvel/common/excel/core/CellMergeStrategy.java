@@ -1,6 +1,5 @@
 package com.marvel.common.excel.core;
 
-import cn.hutool.core.collection.CollUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.fesod.sheet.metadata.Head;
 import org.apache.fesod.sheet.write.handler.SheetWriteHandler;
@@ -10,6 +9,7 @@ import org.apache.fesod.sheet.write.metadata.holder.WriteWorkbookHolder;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.util.CellRangeAddress;
+import org.springframework.util.CollectionUtils;
 
 import java.util.List;
 
@@ -66,7 +66,7 @@ public class CellMergeStrategy extends AbstractMergeStrategy implements SheetWri
      */
     @Override
     protected void merge(Sheet sheet, Cell cell, Head head, Integer relativeRowIndex) {
-        if (CollUtil.isEmpty(cellList)) {
+        if (CollectionUtils.isEmpty(cellList)) {
             return;
         }
         // 单元格写入了,遍历合并区域,如果该Cell在区域内,但非首行,则清空
@@ -87,7 +87,7 @@ public class CellMergeStrategy extends AbstractMergeStrategy implements SheetWri
      */
     @Override
     public void afterSheetCreate(final WriteWorkbookHolder writeWorkbookHolder, final WriteSheetHolder writeSheetHolder) {
-        if (CollUtil.isEmpty(cellList)) {
+        if (CollectionUtils.isEmpty(cellList)) {
             return;
         }
         // 在 Sheet 创建时提前写入合并区域；后续写入只会影响首格，不会移除合并

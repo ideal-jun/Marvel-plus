@@ -2,9 +2,20 @@ package com.marvel.common.mybatis.handler;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import cn.dev33.satoken.annotation.SaCheckRole;
-import cn.hutool.core.annotation.AnnotationUtil;
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.ObjectUtil;
+import com.marvel.common.core.exception.ServiceException;
+import com.marvel.common.core.utils.ServletUtils;
+import com.marvel.common.core.utils.SpringUtils;
+import com.marvel.common.core.utils.StreamUtils;
+import com.marvel.common.core.utils.StringUtils;
+import com.marvel.common.core.utils.reflect.AnnotationUtils;
+import com.marvel.common.mybatis.annotation.DataColumn;
+import com.marvel.common.mybatis.annotation.DataPermission;
+import com.marvel.common.mybatis.core.domain.DataPermissionAccess;
+import com.marvel.common.mybatis.enums.DataScopeType;
+import com.marvel.common.mybatis.helper.DataPermissionHelper;
+import com.marvel.common.security.model.LoginUser;
+import com.marvel.common.security.model.RoleDTO;
+import com.marvel.common.security.utils.LoginHelper;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -13,24 +24,12 @@ import net.sf.jsqlparser.expression.Expression;
 import net.sf.jsqlparser.expression.operators.conditional.AndExpression;
 import net.sf.jsqlparser.expression.operators.relational.ParenthesedExpressionList;
 import net.sf.jsqlparser.parser.CCJSqlParserUtil;
-import com.marvel.common.core.exception.ServiceException;
-import com.marvel.common.core.utils.ServletUtils;
-import com.marvel.common.core.utils.SpringUtils;
-import com.marvel.common.core.utils.StreamUtils;
-import com.marvel.common.core.utils.StringUtils;
-import com.marvel.common.mybatis.annotation.DataColumn;
-import com.marvel.common.mybatis.annotation.DataPermission;
-import com.marvel.common.mybatis.core.domain.DataPermissionAccess;
-import com.marvel.common.mybatis.enums.DataScopeType;
-import com.marvel.common.mybatis.helper.DataPermissionHelper;
-import com.marvel.common.security.utils.LoginHelper;
-import com.marvel.common.security.model.RoleDTO;
-import com.marvel.common.security.model.LoginUser;
 import org.springframework.context.expression.BeanFactoryResolver;
 import org.springframework.expression.*;
 import org.springframework.expression.common.TemplateParserContext;
 import org.springframework.expression.spel.standard.SpelExpressionParser;
 import org.springframework.expression.spel.support.StandardEvaluationContext;
+import org.springframework.util.CollectionUtils;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerMapping;
 
@@ -88,7 +87,7 @@ public class PlusDataPermissionHandler {
             Expression expression = CCJSqlParserUtil.parseExpression(dataFilterSql);
             // 数据权限使用单独的括号 防止与其他条件冲突
             ParenthesedExpressionList<Expression> parenthesis = new ParenthesedExpressionList<>(expression);
-            if (ObjectUtil.isNotNull(where)) {
+            if (where != null) {
                 return new AndExpression(where, parenthesis);
             } else {
                 return parenthesis;
@@ -120,7 +119,7 @@ public class PlusDataPermissionHandler {
         Set<String> conditions = new HashSet<>();
         DataPermissionAccess access = currentAccess();
         List<RoleDTO> scopeRoles = scopeRoles(user, access);
-        if (CollUtil.isEmpty(scopeRoles)) {
+        if (CollectionUtils.isEmpty(scopeRoles)) {
             if (access.constrained()) {
                 return " 1 = 0 ";
             }
@@ -143,7 +142,7 @@ public class PlusDataPermissionHandler {
             context.setVariable("roleId", role.getRoleId());
             // 获取角色权限泛型
             DataScopeType type = DataScopeType.findCode(role.getDataScope());
-            if (ObjectUtil.isNull(type)) {
+            if (type == null) {
                 throw new ServiceException("角色数据范围异常 => " + role.getDataScope());
             }
             // 全部数据权限直接返回
@@ -174,7 +173,7 @@ public class PlusDataPermissionHandler {
             }
         }
 
-        if (CollUtil.isNotEmpty(conditions)) {
+        if (!CollectionUtils.isEmpty(conditions)) {
             String sql = StreamUtils.join(conditions, Function.identity(), "");
             return sql.substring(joinStr.length());
         }
@@ -189,7 +188,7 @@ public class PlusDataPermissionHandler {
     private LoginUser currentUser() {
         // 从数据权限助手缓存中获取当前登录用户
         LoginUser currentUser = DataPermissionHelper.getVariable("user");
-        if (ObjectUtil.isNull(currentUser)) {
+        if (currentUser == null) {
             currentUser = LoginHelper.getLoginUser();
             DataPermissionHelper.setVariable("user", currentUser);
         }
@@ -224,15 +223,15 @@ public class PlusDataPermissionHandler {
             return roles;
         }
         Map<Long, RoleDTO> allRoleMap = new LinkedHashMap<>();
-        if (CollUtil.isNotEmpty(roles)) {
+        if (!CollectionUtils.isEmpty(roles)) {
             roles.forEach(role -> allRoleMap.put(role.getRoleId(), role));
         }
         Map<Long, RoleDTO> roleMap = new LinkedHashMap<>();
         Map<String, List<Long>> dataScopeRoleMap = user.getDataScopeRoleMap();
-        if (CollUtil.isNotEmpty(dataScopeRoleMap)) {
+        if (!CollectionUtils.isEmpty(dataScopeRoleMap)) {
             access.perms().forEach(perm -> {
                 List<Long> roleIds = dataScopeRoleMap.get(perm);
-                if (CollUtil.isNotEmpty(roleIds)) {
+                if (!CollectionUtils.isEmpty(roleIds)) {
                     roleIds.forEach(roleId -> {
                         RoleDTO role = allRoleMap.get(roleId);
                         if (role != null) {
@@ -242,7 +241,7 @@ public class PlusDataPermissionHandler {
                 }
             });
         }
-        if (CollUtil.isNotEmpty(roles) && CollUtil.isNotEmpty(access.roleKeys())) {
+        if (!CollectionUtils.isEmpty(roles) && !CollectionUtils.isEmpty(access.roleKeys())) {
             roles.stream()
                 .filter(role -> StringUtils.isNotBlank(role.getRoleKey()))
                 .filter(role -> StringUtils.splitList(role.getRoleKey()).stream().anyMatch(access.roleKeys()::contains))
@@ -291,11 +290,11 @@ public class PlusDataPermissionHandler {
      * @return 注解对象，未配置时返回 null
      */
     private <A extends Annotation> A findAnnotation(HandlerMethod handlerMethod, Class<A> annotationType) {
-        A annotation = AnnotationUtil.getAnnotation(handlerMethod.getMethod(), annotationType);
+        A annotation = AnnotationUtils.getAnnotation(handlerMethod.getMethod(), annotationType);
         if (annotation != null) {
             return annotation;
         }
-        return AnnotationUtil.getAnnotation(handlerMethod.getBeanType(), annotationType);
+        return AnnotationUtils.getAnnotation(handlerMethod.getBeanType(), annotationType);
     }
 
     /**

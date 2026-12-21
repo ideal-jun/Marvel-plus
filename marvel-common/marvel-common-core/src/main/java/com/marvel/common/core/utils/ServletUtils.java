@@ -1,13 +1,20 @@
 package com.marvel.common.core.utils;
 
-import cn.hutool.core.convert.Convert;
-import cn.hutool.core.util.ArrayUtil;
-import cn.hutool.extra.servlet.JakartaServletUtil;
-import cn.hutool.http.HttpStatus;
 import jakarta.servlet.ServletRequest;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.ArrayUtils;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.util.LinkedCaseInsensitiveMap;
+import org.springframework.web.context.request.RequestAttributes;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
+
 import java.io.IOException;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
@@ -16,23 +23,13 @@ import java.util.Collections;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.Map;
-import lombok.AccessLevel;
-import lombok.NoArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.MediaType;
-import org.springframework.util.LinkedCaseInsensitiveMap;
-import org.springframework.web.context.request.RequestAttributes;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
 
 /**
  * 客户端工具类，提供获取请求参数、响应处理、头部信息等常用操作
- *
- * @author ruoyi
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 @Slf4j
-public class ServletUtils extends JakartaServletUtil {
+public class ServletUtils {
 
     /**
      * 获取指定名称的 String 类型的请求参数
@@ -219,7 +216,7 @@ public class ServletUtils extends JakartaServletUtil {
      */
     public static void renderString(HttpServletResponse response, String string) {
         try {
-            response.setStatus(HttpStatus.HTTP_OK);
+            response.setStatus(HttpStatus.OK.value());
             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
             response.setCharacterEncoding(StandardCharsets.UTF_8.toString());
             response.getWriter().print(string);
@@ -275,11 +272,19 @@ public class ServletUtils extends JakartaServletUtil {
      */
     public static String getClientIP(HttpServletRequest request, String... otherHeaderNames) {
         String[] headers = {"X-Forwarded-For", "X-Real-IP", "Proxy-Client-IP", "WL-Proxy-Client-IP", "HTTP_CLIENT_IP", "HTTP_X_FORWARDED_FOR"};
-        if (ArrayUtil.isNotEmpty(otherHeaderNames)) {
-            headers = ArrayUtil.addAll(otherHeaderNames, headers);
+        if (ArrayUtils.isNotEmpty(otherHeaderNames)) {
+            headers = ArrayUtils.addAll(otherHeaderNames, headers);
         }
 
-        String ip = getClientIPByHeader(request, headers);
+        String ip = request.getRemoteAddr();
+        for (String header : headers) {
+            String value = request.getHeader(header);
+            if (StringUtils.isBlank(value)) continue;
+            for (String candidate : value.split(",")) {
+                if (candidate.isBlank() || "unknown".equalsIgnoreCase(candidate.trim())) continue;
+                return StringUtils.strip(candidate.trim(), "[]");
+            }
+        }
         return StringUtils.strip(ip, "[]");
     }
 

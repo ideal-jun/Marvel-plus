@@ -1,15 +1,15 @@
 package com.marvel.common.core.utils;
 
-import cn.hutool.core.convert.Convert;
-import cn.hutool.core.date.BetweenFormatter;
-import cn.hutool.core.date.DateUnit;
-import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.lang.Assert;
+import com.marvel.common.core.exception.ServiceException;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import com.marvel.common.core.exception.ServiceException;
+import org.springframework.util.Assert;
 
+import java.time.*;
+import java.time.format.DateTimeFormatter;
+import java.time.format.TextStyle;
 import java.util.Date;
+import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -18,32 +18,50 @@ import java.util.concurrent.TimeUnit;
  * @author AprilWind
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public class DateUtils extends DateUtil {
+public class DateUtils {
+    private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+    private static LocalDateTime local(Date date) {
+        return LocalDateTime.ofInstant(Instant.ofEpochMilli(date.getTime()), ZoneId.systemDefault());
+    }
+
+    public static String format(Date date, String pattern) {
+        return date == null ? null : local(date).format(DateTimeFormatter.ofPattern(pattern));
+    }
+
+    public static String formatDateTime(Date date) {
+        return date == null ? null : formatLocalDateTime(local(date));
+    }
+
+    public static String formatLocalDateTime(LocalDateTime date) {
+        return date == null ? null : date.format(DATE_TIME);
+    }
+
+    public static Date parse(String source) {
+        if (source == null || source.isBlank()) return null;
+        String value = source.trim();
+        ZoneId zone = ZoneId.systemDefault();
+        if (value.matches("[0-9]{13}")) return new Date(Long.parseLong(value));
+        if (value.matches("[0-9]{8}")) {
+            return Date.from(LocalDate.parse(value, DateTimeFormatter.BASIC_ISO_DATE).atStartOfDay(zone).toInstant());
+        }
+        value = value.replace('/', '-').replace(' ', 'T');
+        if (!value.contains("T")) return Date.from(LocalDate.parse(value).atStartOfDay(zone).toInstant());
+        var parsed = DateTimeFormatter.ISO_DATE_TIME.parseBest(value, OffsetDateTime::from, LocalDateTime::from);
+        if (parsed instanceof OffsetDateTime offset) return Date.from(offset.toInstant());
+        return Date.from(LocalDateTime.from(parsed).atZone(zone).toInstant());
+    }
 
     /**
      * 计算时间差并格式化（精确到秒）
      *
-     * @param start 开始时间(支持 Date/LocalDateTime)
-     * @param end   结束时间(支持 Date/LocalDateTime)
+     * @param startDate 开始时间(支持 Date/LocalDateTime)
+     * @param endDate   结束时间(支持 Date/LocalDateTime)
      * @return 时分秒格式时间差
      */
-    public static String formatBetweenBySecond(Object start, Object end) {
-        return formatTimeBetween(start, end, BetweenFormatter.Level.SECOND);
-    }
-
-    /**
-     * 通用时间差格式化
-     *
-     * @param startDate 开始时间
-     * @param endDate   结束时间
-     * @param level     精度级别
-     * @return 格式化时长
-     */
-    public static String formatTimeBetween(Object startDate, Object endDate, BetweenFormatter.Level level) {
-        // 非空校验
+    public static String formatBetweenBySecond(Object startDate, Object endDate) {
         Assert.notNull(startDate, "开始时间不能为空");
         Assert.notNull(endDate, "结束时间不能为空");
-        Assert.notNull(level, "时间精度级别不能为空");
 
         // 统一转为Date并校验格式合法性
         Date start = Convert.toDate(startDate);
@@ -52,7 +70,13 @@ public class DateUtils extends DateUtil {
         Assert.notNull(end, "结束时间格式错误，无法解析为时间");
 
         long diffMillis = Math.abs(end.getTime() - start.getTime());
-        return formatBetween(diffMillis, level);
+        Duration diff = Duration.ofMillis(diffMillis);
+        StringBuilder result = new StringBuilder();
+        if (diff.toDaysPart() > 0) result.append(diff.toDaysPart()).append("天");
+        if (diff.toHoursPart() > 0) result.append(diff.toHoursPart()).append("小时");
+        if (diff.toMinutesPart() > 0) result.append(diff.toMinutesPart()).append("分");
+        if (diff.toSecondsPart() > 0 || result.isEmpty()) result.append(diff.toSecondsPart()).append("秒");
+        return result.toString();
     }
 
     /**
@@ -101,7 +125,7 @@ public class DateUtils extends DateUtil {
      * @return 时间段描述
      */
     public static String getTodayHour(Date date) {
-        int hour = hour(date, true);
+        int hour = local(date).getHour();
         if (hour <= 6) {
             return "凌晨";
         } else if (hour < 12) {
@@ -142,13 +166,15 @@ public class DateUtils extends DateUtil {
         }
 
         // 未来时间或非今年
-        if (date.after(now) || year(date) != year(now)) {
+        if (date.after(now) || local(date).getYear() != local(now).getYear()) {
             return formatDateTime(date);
         }
 
         // 今天
-        if (isSameDay(date, now)) {
-            long minutes = between(date, now, DateUnit.MINUTE);
+        LocalDate day = local(date).toLocalDate();
+        LocalDate today = local(now).toLocalDate();
+        if (day.equals(today)) {
+            long minutes = TimeUnit.MILLISECONDS.toMinutes(now.getTime() - date.getTime());
             if (minutes < 1) {
                 return "刚刚";
             }
@@ -159,13 +185,13 @@ public class DateUtils extends DateUtil {
         }
 
         // 昨天
-        if (isSameDay(date, offsetDay(now, -1))) {
+        if (day.equals(today.minusDays(1))) {
             return "昨天 " + format(date, "HH:mm");
         }
 
         // 本周
-        if (isSameWeek(date, now, true)) {
-            return dayOfWeekEnum(date).toChinese("周") + " " + format(date, "HH:mm");
+        if (!day.isBefore(today.with(DayOfWeek.MONDAY))) {
+            return day.getDayOfWeek().getDisplayName(TextStyle.SHORT, Locale.CHINA) + " " + format(date, "HH:mm");
         }
 
         // 今年内其它时间

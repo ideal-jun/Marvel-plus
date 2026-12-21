@@ -1,8 +1,9 @@
 package com.marvel.common.excel.convert;
 
-import cn.hutool.core.annotation.AnnotationUtil;
-import cn.hutool.core.convert.Convert;
-import cn.hutool.core.util.ObjectUtil;
+import com.marvel.common.core.utils.Convert;
+import com.marvel.common.core.utils.reflect.AnnotationUtils;
+import com.marvel.common.core.utils.reflect.ReflectUtils;
+import com.marvel.common.excel.annotation.ExcelEnumFormat;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.fesod.sheet.converters.Converter;
 import org.apache.fesod.sheet.enums.CellDataTypeEnum;
@@ -10,8 +11,6 @@ import org.apache.fesod.sheet.metadata.GlobalConfiguration;
 import org.apache.fesod.sheet.metadata.data.ReadCellData;
 import org.apache.fesod.sheet.metadata.data.WriteCellData;
 import org.apache.fesod.sheet.metadata.property.ExcelContentProperty;
-import com.marvel.common.core.utils.reflect.ReflectUtils;
-import com.marvel.common.excel.annotation.ExcelEnumFormat;
 
 import java.lang.reflect.Field;
 import java.util.HashMap;
@@ -74,7 +73,7 @@ public class ExcelEnumConvert implements Converter<Object> {
             default -> throw new IllegalArgumentException("单元格类型异常!");
         };
         // 如果是空值
-        if (ObjectUtil.isNull(textValue)) {
+        if (textValue == null) {
             return null;
         }
         Map<Object, String> enumCodeToTextMap = beforeConvert(contentProperty);
@@ -85,7 +84,7 @@ public class ExcelEnumConvert implements Converter<Object> {
                 Map<String, Object> reverseMap = new HashMap<>();
                 enumCodeToTextMap.forEach((key, value) -> {
                     Object oldValue = reverseMap.put(value, key);
-                    if (ObjectUtil.isNotNull(oldValue)) {
+                    if (oldValue != null) {
                         throw new IllegalArgumentException("枚举导入文本值重复: " + value);
                     }
                 });
@@ -94,7 +93,7 @@ public class ExcelEnumConvert implements Converter<Object> {
         );
         // 应该从text -> code中查找
         Object codeValue = enumTextToCodeMap.get(Convert.toStr(textValue));
-        if (ObjectUtil.isNull(codeValue)) {
+        if (codeValue == null) {
             throw new IllegalArgumentException("枚举值不匹配: " + textValue + "，允许值: " + enumTextToCodeMap.keySet());
         }
         return Convert.convert(contentProperty.getField().getType(), codeValue);
@@ -110,7 +109,7 @@ public class ExcelEnumConvert implements Converter<Object> {
      */
     @Override
     public WriteCellData<String> convertToExcelData(Object object, ExcelContentProperty contentProperty, GlobalConfiguration globalConfiguration) {
-        if (ObjectUtil.isNull(object)) {
+        if (object == null) {
             return new WriteCellData<>("");
         }
         Map<Object, String> enumValueMap = beforeConvert(contentProperty);
@@ -132,7 +131,7 @@ public class ExcelEnumConvert implements Converter<Object> {
             for (Enum<?> enumConstant : enumConstants) {
                 Object codeValue = ReflectUtils.invokeGetter(enumConstant, anno.codeField());
                 String textValue = ReflectUtils.invokeGetter(enumConstant, anno.textField());
-                if (ObjectUtil.isNull(codeValue) || ObjectUtil.isNull(textValue)) {
+                if (codeValue == null || textValue == null) {
                     throw new IllegalArgumentException("枚举字段 code/text 不能为空: " + enumConstant.name());
                 }
                 enumValueMap.put(codeValue, textValue);
@@ -148,6 +147,6 @@ public class ExcelEnumConvert implements Converter<Object> {
      * @return 枚举格式注解
      */
     private ExcelEnumFormat getAnnotation(Field field) {
-        return AnnotationUtil.getAnnotation(field, ExcelEnumFormat.class);
+        return AnnotationUtils.getAnnotation(field, ExcelEnumFormat.class);
     }
 }

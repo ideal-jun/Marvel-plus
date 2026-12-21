@@ -1,6 +1,5 @@
 package com.marvel.common.core.utils;
 
-import cn.hutool.core.date.DateUtil;
 import com.marvel.common.core.exception.ServiceException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -32,8 +31,8 @@ class DateNetDesensitizedUtilsTest {
     @Test
     @DisplayName("校验日期范围")
     void shouldValidateDateRangeAndUnits() {
-        Date start = DateUtil.parse("2026-01-01 00:00:00");
-        Date end = DateUtil.parse("2026-01-03 00:00:00");
+        Date start = DateUtils.parse("2026-01-01 00:00:00");
+        Date end = DateUtils.parse("2026-01-03 00:00:00");
 
         assertDoesNotThrow(() -> DateUtils.validateDateRange(start, end, 2, TimeUnit.DAYS));
         assertThrows(ServiceException.class, () -> DateUtils.validateDateRange(end, start, 2, TimeUnit.DAYS));
@@ -48,11 +47,11 @@ class DateNetDesensitizedUtilsTest {
     @Test
     @DisplayName("识别当天时间段")
     void shouldResolveTodayPeriod() {
-        assertEquals("凌晨", DateUtils.getTodayHour(DateUtil.parse("2026-01-01 06:00:00")));
-        assertEquals("上午", DateUtils.getTodayHour(DateUtil.parse("2026-01-01 09:00:00")));
-        assertEquals("中午", DateUtils.getTodayHour(DateUtil.parse("2026-01-01 12:00:00")));
-        assertEquals("下午", DateUtils.getTodayHour(DateUtil.parse("2026-01-01 15:00:00")));
-        assertEquals("晚上", DateUtils.getTodayHour(DateUtil.parse("2026-01-01 20:00:00")));
+        assertEquals("凌晨", DateUtils.getTodayHour(DateUtils.parse("2026-01-01 06:00:00")));
+        assertEquals("上午", DateUtils.getTodayHour(DateUtils.parse("2026-01-01 09:00:00")));
+        assertEquals("中午", DateUtils.getTodayHour(DateUtils.parse("2026-01-01 12:00:00")));
+        assertEquals("下午", DateUtils.getTodayHour(DateUtils.parse("2026-01-01 15:00:00")));
+        assertEquals("晚上", DateUtils.getTodayHour(DateUtils.parse("2026-01-01 20:00:00")));
     }
 
     /**
@@ -61,19 +60,19 @@ class DateNetDesensitizedUtilsTest {
     @Test
     @DisplayName("格式化友好时间")
     void shouldFormatFriendlyTimeUsingTargetDate() {
-        Date now = DateUtil.parse("2026-01-02 12:00:00");
-        Date future = DateUtil.offsetDay(now, 2);
+        Date now = DateUtils.parse("2026-01-02 12:00:00");
+        Date future = Date.from(now.toInstant().plus(2, java.time.temporal.ChronoUnit.DAYS));
 
         assertEquals("", DateUtils.formatFriendlyTime(null));
-        assertEquals("刚刚", DateUtils.formatFriendlyTime(DateUtil.offsetSecond(now, -10), now));
-        assertEquals("5分钟前", DateUtils.formatFriendlyTime(DateUtil.offsetMinute(now, -5), now));
+        assertEquals("刚刚", DateUtils.formatFriendlyTime(Date.from(now.toInstant().plus(-10, java.time.temporal.ChronoUnit.SECONDS)), now));
+        assertEquals("5分钟前", DateUtils.formatFriendlyTime(Date.from(now.toInstant().plus(-5, java.time.temporal.ChronoUnit.MINUTES)), now));
         assertEquals(DateUtils.formatDateTime(future), DateUtils.formatFriendlyTime(future, now));
     }
 
     @Test
     void shouldUseYesterdayWhenFiveMinutesCrossMidnight() {
-        Date now = DateUtil.parse("2026-01-02 00:03:00");
-        assertEquals("昨天 23:58", DateUtils.formatFriendlyTime(DateUtil.offsetMinute(now, -5), now));
+        Date now = DateUtils.parse("2026-01-02 00:03:00");
+        assertEquals("昨天 23:58", DateUtils.formatFriendlyTime(Date.from(now.toInstant().plus(-5, java.time.temporal.ChronoUnit.MINUTES)), now));
     }
 
     /**

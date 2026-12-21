@@ -1,16 +1,15 @@
 package com.marvel.common.mybatis.helper;
 
-import cn.hutool.core.convert.Convert;
 import com.baomidou.dynamic.datasource.DynamicRoutingDataSource;
 import com.baomidou.dynamic.datasource.toolkit.DynamicDataSourceContextHolder;
-import lombok.AccessLevel;
-import lombok.NoArgsConstructor;
 import com.marvel.common.core.exception.ServiceException;
+import com.marvel.common.core.utils.Convert;
 import com.marvel.common.core.utils.SpringUtils;
 import com.marvel.common.core.utils.sql.SqlUtil;
 import com.marvel.common.mybatis.enums.DataBaseType;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
-import javax.sql.DataSource;
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
 import java.sql.SQLException;
@@ -18,6 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import javax.sql.DataSource;
 
 /**
  * 数据库助手

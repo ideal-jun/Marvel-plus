@@ -1,18 +1,15 @@
 package com.marvel.resource.service;
 
 import com.marvel.auth.api.event.SessionClosedEvent;
-import com.marvel.resource.sse.MessageProperties;
-import java.util.concurrent.ScheduledExecutorService;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import cn.hutool.extra.spring.SpringUtil;
 import com.marvel.common.core.exception.ServiceException;
+import com.marvel.common.core.utils.SpringUtils;
 import com.marvel.common.json.utils.JsonUtils;
 import com.marvel.resource.api.dto.PushPayloadDTO;
 import com.marvel.resource.domain.SysMessage;
 import com.marvel.resource.mapper.SysMessageMapper;
 import com.marvel.resource.service.impl.SysMessageServiceImpl;
+import com.marvel.resource.sse.MessageProperties;
 import com.marvel.resource.sse.SseEmitterSessionManager;
-import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
@@ -22,6 +19,10 @@ import tools.jackson.databind.json.JsonMapper;
 import java.sql.Connection;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.ScheduledExecutorService;
+import javax.sql.DataSource;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
@@ -45,8 +46,8 @@ class SysMessageServiceTest {
 
     @BeforeAll
     static void initializeJsonMapper() {
-        try (var spring = mockStatic(SpringUtil.class)) {
-            spring.when(() -> SpringUtil.getBean(JsonMapper.class)).thenReturn(JsonMapper.builder().build());
+        try (var spring = mockStatic(SpringUtils.class)) {
+            spring.when(() -> SpringUtils.getBean(JsonMapper.class)).thenReturn(JsonMapper.builder().build());
             JsonUtils.getJsonMapper();
         }
     }

@@ -1,10 +1,10 @@
 package com.marvel.common.core.utils.regex;
 
-
-import cn.hutool.core.util.ReUtil;
+import com.marvel.common.core.constant.RegexConstants;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import com.marvel.common.core.constant.RegexConstants;
+
+import java.util.regex.Pattern;
 
 /**
  * 正则相关工具类
@@ -12,7 +12,7 @@ import com.marvel.common.core.constant.RegexConstants;
  * @author AprilWind
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public final class RegexUtils extends ReUtil {
+public final class RegexUtils {
 
     /**
      * 从输入字符串中提取匹配的部分，如果没有匹配则返回默认值
@@ -24,7 +24,8 @@ public final class RegexUtils extends ReUtil {
      */
     public static String extractFromString(String input, String regex, String defaultInput) {
         try {
-            String str = ReUtil.get(regex, input, 1);
+            var matcher = Pattern.compile(regex).matcher(input);
+            String str = matcher.find() ? matcher.group(1) : null;
             return str == null ? defaultInput : str;
         } catch (Exception e) {
             return defaultInput;

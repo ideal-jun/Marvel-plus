@@ -1,10 +1,10 @@
 package com.marvel.resource.infrastructure.sms.handler;
 
-import cn.hutool.http.HttpStatus;
+import com.marvel.common.core.domain.R;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
-import com.marvel.common.core.domain.R;
 import org.dromara.sms4j.comm.exception.SmsBlendException;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -24,7 +24,7 @@ public class SmsExceptionHandler {
     public R<Void> handleSmsBlendException(SmsBlendException e, HttpServletRequest request) {
         String requestURI = request.getRequestURI();
         log.error("请求地址'{}',发生sms短信异常.", requestURI, e);
-        return R.fail(HttpStatus.HTTP_INTERNAL_ERROR, "短信发送失败，请稍后再试...");
+        return R.fail(HttpStatus.INTERNAL_SERVER_ERROR.value(), "短信发送失败，请稍后再试...");
     }
 
 }

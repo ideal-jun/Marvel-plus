@@ -1,8 +1,6 @@
 package com.marvel.common.web.config;
 
-import cn.hutool.core.date.DateTime;
 import com.marvel.common.core.utils.DateUtils;
-import com.marvel.common.core.utils.ObjectUtils;
 import com.marvel.common.json.enhance.JsonValueEnhancer;
 import com.marvel.common.web.advice.ResponseEnhancementAdvice;
 import com.marvel.common.web.config.properties.CorsProperties;
@@ -50,18 +48,18 @@ public class ResourcesConfig implements WebMvcConfigurer {
     public void addFormatters(FormatterRegistry registry) {
         // 全局日期格式转换配置
         registry.addConverter(String.class, Date.class, source -> {
-            DateTime parse = DateUtils.parse(source);
-            if (ObjectUtils.isNull(parse)) {
+            var parse = DateUtils.parse(source);
+            if (parse == null) {
                 return null;
             }
-            return parse.toJdkDate();
+            return parse;
         });
         registry.addConverter(String.class, LocalDateTime.class, source -> {
-            DateTime parse = DateUtils.parse(source);
-            if (ObjectUtils.isNull(parse)) {
+            var parse = DateUtils.parse(source);
+            if (parse == null) {
                 return null;
             }
-            return parse.toLocalDateTime();
+            return LocalDateTime.ofInstant(parse.toInstant(), java.time.ZoneId.systemDefault());
         });
     }
 

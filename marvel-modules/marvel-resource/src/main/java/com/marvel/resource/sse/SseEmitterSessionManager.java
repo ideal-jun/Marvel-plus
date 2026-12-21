@@ -1,14 +1,14 @@
 package com.marvel.resource.sse;
 
 import com.marvel.auth.api.event.SessionClosedEvent;
-import org.springframework.context.event.EventListener;
-import cn.hutool.core.map.MapUtil;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import org.springframework.stereotype.Component;
 import com.marvel.common.core.utils.ThreadUtils;
 import com.marvel.common.json.utils.JsonUtils;
 import com.marvel.resource.api.dto.PushPayloadDTO;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.context.event.EventListener;
+import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.io.IOException;
@@ -166,7 +166,7 @@ public class SseEmitterSessionManager {
      */
     private void sendMessage(Long userId, String message) {
         Map<String, SseEmitter> emitters = sessions.get(userId);
-        if (MapUtil.isNotEmpty(emitters)) {
+        if (!CollectionUtils.isEmpty(emitters)) {
             for (Map.Entry<String, SseEmitter> entry : emitters.entrySet()) {
                 try {
                     entry.getValue().send(SseEmitter.event()

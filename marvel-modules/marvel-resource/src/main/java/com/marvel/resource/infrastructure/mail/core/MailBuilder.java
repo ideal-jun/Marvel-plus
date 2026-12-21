@@ -1,17 +1,21 @@
 package com.marvel.resource.infrastructure.mail.core;
 
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.io.IoUtil;
-import cn.hutool.core.map.MapUtil;
-import cn.hutool.core.util.ObjectUtil;
-import cn.hutool.core.util.StrUtil;
-import cn.hutool.extra.mail.JakartaMail;
-import cn.hutool.extra.mail.MailAccount;
 import com.marvel.common.core.utils.SpringUtils;
 import com.marvel.common.core.utils.StringUtils;
+import com.marvel.resource.infrastructure.mail.config.properties.MailProperties;
+import jakarta.mail.MessagingException;
+import org.apache.commons.io.IOUtils;
+import org.springframework.beans.BeanUtils;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.mail.MailPreparationException;
+import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.util.CollectionUtils;
 
+import java.io.ByteArrayInputStream;
 import java.io.File;
+import java.io.IOException;
 import java.io.InputStream;
+import java.net.URLConnection;
 import java.util.*;
 
 /**
@@ -22,12 +26,8 @@ public final class MailBuilder {
     /**
      * 邮件账户配置。
      */
-    private MailAccount mailAccount;
+    private MailProperties mailAccount;
 
-    /**
-     * 是否使用全局邮件会话。
-     */
-    private boolean useGlobalSession = true;
 
     /**
      * 收件人列表。
@@ -105,7 +105,7 @@ public final class MailBuilder {
      * @param mailAccount 邮件账户
      * @return 邮件构建器
      */
-    public static MailBuilder of(MailAccount mailAccount) {
+    public static MailBuilder of(MailProperties mailAccount) {
         return new MailBuilder().account(mailAccount);
     }
 
@@ -115,9 +115,8 @@ public final class MailBuilder {
      * @param mailAccount 邮件账户
      * @return 当前构建器
      */
-    public MailBuilder account(MailAccount mailAccount) {
+    public MailBuilder account(MailProperties mailAccount) {
         this.mailAccount = Objects.requireNonNull(mailAccount, "mailAccount must not be null");
-        this.useGlobalSession = false;
         return this;
     }
 
@@ -129,7 +128,6 @@ public final class MailBuilder {
      */
     public MailBuilder from(String from) {
         this.from = from;
-        this.useGlobalSession = false;
         return this;
     }
 
@@ -141,7 +139,6 @@ public final class MailBuilder {
      */
     public MailBuilder user(String user) {
         this.user = user;
-        this.useGlobalSession = false;
         return this;
     }
 
@@ -153,7 +150,6 @@ public final class MailBuilder {
      */
     public MailBuilder pass(String pass) {
         this.pass = pass;
-        this.useGlobalSession = false;
         return this;
     }
 
@@ -279,7 +275,7 @@ public final class MailBuilder {
      * @return 当前构建器
      */
     public MailBuilder image(String cid, InputStream inputStream) {
-        if (StrUtil.isNotBlank(cid) && inputStream != null) {
+        if (StringUtils.isNotBlank(cid) && inputStream != null) {
             this.images.put(cid, inputStream);
         }
         return this;
@@ -292,7 +288,7 @@ public final class MailBuilder {
      * @return 当前构建器
      */
     public MailBuilder images(Map<String, InputStream> imageMap) {
-        if (MapUtil.isNotEmpty(imageMap)) {
+        if (!CollectionUtils.isEmpty(imageMap)) {
             imageMap.forEach(this::image);
         }
         return this;
@@ -315,27 +311,30 @@ public final class MailBuilder {
      * @return message-id
      */
     public String send() {
-        validate();
-        MailAccount account = resolveMailAccount();
-        JakartaMail mail = JakartaMail.create(account).setUseGlobalSession(useGlobalSession);
-        mail.setTos(tos.toArray(new String[0]));
-        if (CollUtil.isNotEmpty(ccs)) {
-            mail.setCcs(ccs.toArray(new String[0]));
-        }
-        if (CollUtil.isNotEmpty(bccs)) {
-            mail.setBccs(bccs.toArray(new String[0]));
-        }
-        mail.setTitle(subject);
-        mail.setContent(content);
-        mail.setHtml(html);
-        mail.setFiles(files);
         try {
-            if (MapUtil.isNotEmpty(images)) {
-                images.forEach(mail::addImage);
+            validate();
+            MailProperties account = resolveMailProperties();
+            var sender = account.createSender();
+            var message = sender.createMimeMessage();
+            var helper = new MimeMessageHelper(message, files.length > 0 || !images.isEmpty(), "UTF-8");
+            helper.setFrom(account.getFrom());
+            helper.setTo(tos.toArray(String[]::new));
+            if (!ccs.isEmpty()) helper.setCc(ccs.toArray(String[]::new));
+            if (!bccs.isEmpty()) helper.setBcc(bccs.toArray(String[]::new));
+            helper.setSubject(subject);
+            helper.setText(content, html);
+            for (File file : files) helper.addAttachment(file.getName(), file);
+            for (var entry : images.entrySet()) {
+                byte[] bytes = entry.getValue().readAllBytes();
+                String mime = URLConnection.guessContentTypeFromStream(new ByteArrayInputStream(bytes));
+                helper.addInline(entry.getKey(), new ByteArrayResource(bytes), mime == null ? "image/png" : mime);
             }
-            return mail.send();
+            sender.send(message);
+            return message.getMessageID();
+        } catch (MessagingException | IOException e) {
+            throw new MailPreparationException("邮件构建失败", e);
         } finally {
-            images.values().forEach(IoUtil::close);
+            images.values().forEach(IOUtils::closeQuietly);
         }
     }
 
@@ -343,10 +342,10 @@ public final class MailBuilder {
      * 校验邮件发送必填项。
      */
     private void validate() {
-        if (CollUtil.isEmpty(tos)) {
+        if (CollectionUtils.isEmpty(tos)) {
             throw new IllegalArgumentException("邮件收件人不能为空");
         }
-        if (StrUtil.isBlank(subject)) {
+        if (StringUtils.isBlank(subject)) {
             throw new IllegalArgumentException("邮件标题不能为空");
         }
         if (content == null) {
@@ -359,15 +358,17 @@ public final class MailBuilder {
      *
      * @return 邮件账户
      */
-    private MailAccount resolveMailAccount() {
-        MailAccount account = mailAccount;
+    private MailProperties resolveMailProperties() {
+        MailProperties account = mailAccount;
         if (account == null) {
-            account = SpringUtils.getBean(MailAccount.class);
+            account = SpringUtils.getBean(MailProperties.class);
+            if (!Boolean.TRUE.equals(account.getEnabled())) throw new IllegalStateException("邮件服务未启用");
         }
         if (StringUtils.isAllBlank(from, user, pass)) {
             return account;
         }
-        MailAccount copy = ObjectUtil.clone(account);
+        MailProperties copy = new MailProperties();
+        BeanUtils.copyProperties(account, copy);
         copy.setFrom(StringUtils.blankToDefault(from, copy.getFrom()));
         copy.setUser(StringUtils.blankToDefault(user, copy.getUser()));
         copy.setPass(StringUtils.blankToDefault(pass, copy.getPass()));
@@ -381,10 +382,10 @@ public final class MailBuilder {
      * @return 邮箱地址列表
      */
     private List<String> splitAddress(String addresses) {
-        if (StrUtil.isBlank(addresses)) {
+        if (StringUtils.isBlank(addresses)) {
             return Collections.emptyList();
         }
-        return normalizeAddresses(StrUtil.splitTrim(addresses.replace(';', ','), ','));
+        return normalizeAddresses(StringUtils.str2List(addresses.replace(';', ','), ",", true, true));
     }
 
     /**
@@ -394,12 +395,12 @@ public final class MailBuilder {
      * @return 标准化后的邮箱地址列表
      */
     private List<String> normalizeAddresses(Collection<String> addresses) {
-        if (CollUtil.isEmpty(addresses)) {
+        if (CollectionUtils.isEmpty(addresses)) {
             return Collections.emptyList();
         }
         List<String> result = new ArrayList<>(addresses.size());
         for (String address : addresses) {
-            if (StrUtil.isNotBlank(address)) {
+            if (StringUtils.isNotBlank(address)) {
                 result.add(address.trim());
             }
         }

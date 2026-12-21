@@ -1,6 +1,5 @@
 package com.marvel.common.core.utils;
 
-import cn.hutool.core.lang.tree.Tree;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -15,9 +14,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @DisplayName("TreeBuildUtils 单元测试")
 class TreeBuildUtilsTest {
 
-    static {
-        // TreeBuildUtils 会将 Hutool 默认名称键调整为前端使用的 label。
-        TreeBuildUtils.DEFAULT_CONFIG.getNameKey();
+    @Test
+    void preservesWireKeys() {
+        TreeNode<Long> leaf = tree(1L, "first").putExtra("disabled", true);
+        assertEquals(Map.of("id", 1L, "label", "first", "disabled", true), leaf);
     }
 
     /**
@@ -26,16 +26,16 @@ class TreeBuildUtilsTest {
     @Test
     @DisplayName("获取树中所有叶子节点")
     void getLeafNodesShouldReturnOnlyLeaves() {
-        Tree<Long> root = tree(1L, "root");
-        Tree<Long> leaf = tree(2L, "leaf");
-        Tree<Long> branch = tree(3L, "branch");
-        Tree<Long> nestedLeaf = tree(4L, "nested");
+        TreeNode<Long> root = tree(1L, "root");
+        TreeNode<Long> leaf = tree(2L, "leaf");
+        TreeNode<Long> branch = tree(3L, "branch");
+        TreeNode<Long> nestedLeaf = tree(4L, "nested");
         branch.setChildren(List.of(nestedLeaf));
         root.setChildren(List.of(leaf, branch));
 
-        List<Tree<Long>> result = TreeBuildUtils.getLeafNodes(List.of(root));
+        List<TreeNode<Long>> result = TreeBuildUtils.getLeafNodes(List.of(root));
 
-        assertEquals(List.of(2L, 4L), result.stream().map(Tree::getId).toList());
+        assertEquals(List.of(2L, 4L), result.stream().map(TreeNode::getId).toList());
         assertTrue(TreeBuildUtils.<Long>getLeafNodes(null).isEmpty());
     }
 
@@ -45,13 +45,13 @@ class TreeBuildUtilsTest {
     @Test
     @DisplayName("按深度优先顺序构建节点路径映射")
     void buildTreeNodeMapShouldCreateFullPaths() {
-        Tree<Long> root = tree(1L, "root");
-        Tree<Long> child = tree(2L, "child");
-        Tree<Long> leaf = tree(3L, "leaf");
+        TreeNode<Long> root = tree(1L, "root");
+        TreeNode<Long> child = tree(2L, "child");
+        TreeNode<Long> leaf = tree(3L, "leaf");
         child.setChildren(List.of(leaf));
         root.setChildren(List.of(child));
 
-        Map<String, Tree<Long>> result = TreeBuildUtils.buildTreeNodeMap(List.of(root), "/", Tree::getName);
+        Map<String, TreeNode<Long>> result = TreeBuildUtils.buildTreeNodeMap(List.of(root), "/", TreeNode::getName);
 
         assertEquals(List.of("root", "root/child", "root/child/leaf"), result.keySet().stream().toList());
         assertEquals(3L, result.get("root/child/leaf").getId());
@@ -69,13 +69,13 @@ class TreeBuildUtilsTest {
             new TestNode(10L, 9L, "root-b")
         );
 
-        List<Tree<Long>> result = TreeBuildUtils.buildMultiRoot(nodes, TestNode::id, TestNode::parentId,
+        List<TreeNode<Long>> result = TreeBuildUtils.buildMultiRoot(nodes, TestNode::id, TestNode::parentId,
             (node, treeNode) -> treeNode.setId(node.id()).setParentId(node.parentId()).setName(node.name()));
 
-        Set<Long> rootIds = result.stream().map(Tree::getId).collect(Collectors.toSet());
+        Set<Long> rootIds = result.stream().map(TreeNode::getId).collect(Collectors.toSet());
         assertEquals(Set.of(1L, 10L), rootIds);
-        Tree<Long> firstRoot = result.stream().filter(tree -> tree.getId().equals(1L)).findFirst().orElseThrow();
-        assertEquals(List.of(2L), firstRoot.getChildren().stream().map(Tree::getId).toList());
+        TreeNode<Long> firstRoot = result.stream().filter(tree -> tree.getId().equals(1L)).findFirst().orElseThrow();
+        assertEquals(List.of(2L), firstRoot.getChildren().stream().map(TreeNode::getId).toList());
     }
 
     /**
@@ -85,8 +85,8 @@ class TreeBuildUtilsTest {
      * @param name 节点名称
      * @return 树节点
      */
-    private static Tree<Long> tree(Long id, String name) {
-        Tree<Long> tree = new Tree<>();
+    private static TreeNode<Long> tree(Long id, String name) {
+        TreeNode<Long> tree = new TreeNode<>();
         tree.setId(id);
         tree.setName(name);
         return tree;

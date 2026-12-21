@@ -1,8 +1,8 @@
 package com.marvel.common.doc.core.resolver;
 
-import cn.hutool.core.annotation.AnnotationUtil;
-import cn.hutool.core.util.ClassLoaderUtil;
+import com.marvel.common.core.utils.reflect.AnnotationUtils;
 import io.swagger.v3.oas.models.Operation;
+import org.springframework.util.ClassUtils;
 import org.springframework.web.method.HandlerMethod;
 
 import java.lang.annotation.Annotation;
@@ -98,7 +98,7 @@ public abstract class AbstractMetadataJavadocResolver<M> implements JavadocResol
      * @return 是否存在注解
      */
     public boolean hasClassAnnotation(HandlerMethod handlerMethod, Class<? extends Annotation> annotationClass) {
-        return AnnotationUtil.hasAnnotation(handlerMethod.getBeanType(), annotationClass);
+        return AnnotationUtils.hasAnnotation(handlerMethod.getBeanType(), annotationClass);
     }
 
     /**
@@ -109,7 +109,7 @@ public abstract class AbstractMetadataJavadocResolver<M> implements JavadocResol
      * @return 是否存在注解
      */
     public boolean hasClassAnnotation(HandlerMethod handlerMethod, String annotationTypeName) {
-        return AnnotationUtil.hasAnnotation(handlerMethod.getBeanType(), annotationTypeName);
+        return AnnotationUtils.hasAnnotation(handlerMethod.getBeanType(), annotationTypeName);
     }
 
     /**
@@ -120,7 +120,7 @@ public abstract class AbstractMetadataJavadocResolver<M> implements JavadocResol
      * @return 是否存在注解
      */
     public boolean hasMethodAnnotation(HandlerMethod handlerMethod, Class<? extends Annotation> annotationClass) {
-        return AnnotationUtil.hasAnnotation(handlerMethod.getMethod(), annotationClass);
+        return AnnotationUtils.hasAnnotation(handlerMethod.getMethod(), annotationClass);
     }
 
     /**
@@ -131,7 +131,7 @@ public abstract class AbstractMetadataJavadocResolver<M> implements JavadocResol
      * @return 是否存在注解
      */
     public boolean hasMethodAnnotation(HandlerMethod handlerMethod, String annotationTypeName) {
-        return AnnotationUtil.hasAnnotation(handlerMethod.getMethod(), annotationTypeName);
+        return AnnotationUtils.hasAnnotation(handlerMethod.getMethod(), annotationTypeName);
     }
 
     /**
@@ -164,7 +164,7 @@ public abstract class AbstractMetadataJavadocResolver<M> implements JavadocResol
      * @return 注解的值
      */
     public Map<String, Object> getClassAnnotationValueMap(HandlerMethod handlerMethod, Class<? extends Annotation> annotationClass) {
-        return AnnotationUtil.getAnnotationValueMap(handlerMethod.getBeanType(), annotationClass);
+        return AnnotationUtils.getAnnotationValueMap(handlerMethod.getBeanType(), annotationClass);
     }
 
     /**
@@ -176,8 +176,8 @@ public abstract class AbstractMetadataJavadocResolver<M> implements JavadocResol
      */
     @SuppressWarnings("unchecked")
     public Map<String, Object> getClassAnnotationValueMap(HandlerMethod handlerMethod, String annotationClassName) {
-        Class<? extends Annotation> annotationClass = (Class<? extends Annotation>) ClassLoaderUtil.loadClass(annotationClassName, false);
-        return AnnotationUtil.getAnnotationValueMap(handlerMethod.getBeanType(), annotationClass);
+        Class<? extends Annotation> annotationClass = (Class<? extends Annotation>) ClassUtils.resolveClassName(annotationClassName, null);
+        return AnnotationUtils.getAnnotationValueMap(handlerMethod.getBeanType(), annotationClass);
     }
 
     /**
@@ -188,7 +188,7 @@ public abstract class AbstractMetadataJavadocResolver<M> implements JavadocResol
      * @return 注解的值
      */
     public Map<String, Object> getMethodAnnotationValueMap(HandlerMethod handlerMethod, Class<? extends Annotation> annotationClass) {
-        return AnnotationUtil.getAnnotationValueMap(handlerMethod.getMethod(), annotationClass);
+        return AnnotationUtils.getAnnotationValueMap(handlerMethod.getMethod(), annotationClass);
     }
 
     /**
@@ -200,8 +200,8 @@ public abstract class AbstractMetadataJavadocResolver<M> implements JavadocResol
      */
     @SuppressWarnings("unchecked")
     public Map<String, Object> getMethodAnnotationValueMap(HandlerMethod handlerMethod, String annotationClassName) {
-        Class<? extends Annotation> annotationClass = (Class<? extends Annotation>) ClassLoaderUtil.loadClass(annotationClassName, false);
-        return AnnotationUtil.getAnnotationValueMap(handlerMethod.getMethod(), annotationClass);
+        Class<? extends Annotation> annotationClass = (Class<? extends Annotation>) ClassUtils.resolveClassName(annotationClassName, null);
+        return AnnotationUtils.getAnnotationValueMap(handlerMethod.getMethod(), annotationClass);
     }
 
     /**
@@ -212,6 +212,6 @@ public abstract class AbstractMetadataJavadocResolver<M> implements JavadocResol
      * @return 注解属性映射
      */
     private Map<String, Object> getAnnotationValueMap(AnnotatedElement annotatedElement, Class<? extends Annotation> annotationClass) {
-        return AnnotationUtil.getAnnotationValueMap(annotatedElement, annotationClass);
+        return AnnotationUtils.getAnnotationValueMap(annotatedElement, annotationClass);
     }
 }

@@ -1,13 +1,13 @@
 package com.marvel.common.excel.utils;
 
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.collection.ListUtil;
-import cn.hutool.core.io.resource.ClassPathResource;
-import cn.hutool.core.util.CharsetUtil;
-import cn.hutool.core.util.IdUtil;
-import cn.hutool.core.util.ZipUtil;
+import com.marvel.common.core.utils.StringUtils;
+import com.marvel.common.core.utils.file.FileUtils;
+import com.marvel.common.excel.convert.ExcelBigNumberConvert;
+import com.marvel.common.excel.core.*;
+import com.marvel.common.excel.handler.DataWriteHandler;
 import jakarta.servlet.ServletOutputStream;
 import jakarta.servlet.http.HttpServletResponse;
+import org.apache.commons.collections4.ListUtils;
 import org.apache.fesod.sheet.ExcelWriter;
 import org.apache.fesod.sheet.FesodSheet;
 import org.apache.fesod.sheet.converters.Converter;
@@ -22,11 +22,8 @@ import org.apache.fesod.sheet.write.metadata.fill.FillWrapper;
 import org.apache.fesod.sheet.write.style.column.LongestMatchColumnWidthStyleStrategy;
 import org.apache.fesod.sheet.write.style.column.SimpleColumnWidthStyleStrategy;
 import org.apache.fesod.sheet.write.style.row.SimpleRowHeightStyleStrategy;
-import com.marvel.common.core.utils.StringUtils;
-import com.marvel.common.core.utils.file.FileUtils;
-import com.marvel.common.excel.convert.ExcelBigNumberConvert;
-import com.marvel.common.excel.core.*;
-import com.marvel.common.excel.handler.DataWriteHandler;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.util.CollectionUtils;
 
 import java.io.*;
 import java.net.URLEncoder;
@@ -35,6 +32,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -496,25 +494,25 @@ public final class ExcelBuilder<T> {
         if (automaticMergeHead != null) {
             builder.automaticMergeHead(automaticMergeHead);
         }
-        if (CollUtil.isNotEmpty(includeFields)) {
+        if (!CollectionUtils.isEmpty(includeFields)) {
             builder.includeColumnFieldNames(includeFields);
         }
-        if (CollUtil.isNotEmpty(excludeFields)) {
+        if (!CollectionUtils.isEmpty(excludeFields)) {
             builder.excludeColumnFieldNames(excludeFields);
         }
-        if (CollUtil.isNotEmpty(includeIndexes)) {
+        if (!CollectionUtils.isEmpty(includeIndexes)) {
             builder.includeColumnIndexes(includeIndexes);
         }
-        if (CollUtil.isNotEmpty(excludeIndexes)) {
+        if (!CollectionUtils.isEmpty(excludeIndexes)) {
             builder.excludeColumnIndexes(excludeIndexes);
         }
         if (orderByIncludeColumn != null) {
             builder.orderByIncludeColumn(orderByIncludeColumn);
         }
-        if (CollUtil.isNotEmpty(converters)) {
+        if (!CollectionUtils.isEmpty(converters)) {
             converters.forEach(builder::registerConverter);
         }
-        if (CollUtil.isNotEmpty(writeHandlers)) {
+        if (!CollectionUtils.isEmpty(writeHandlers)) {
             writeHandlers.forEach(builder::registerWriteHandler);
         }
         return builder;
@@ -542,7 +540,7 @@ public final class ExcelBuilder<T> {
         if (pageSize <= 0) {
             throw new IllegalArgumentException("pageSize 必须大于 0");
         }
-        List<List<T>> pageList = ListUtil.partition(data, pageSize);
+        List<List<T>> pageList = ListUtils.partition(data, pageSize);
         if (pageList.size() <= 1) {
             zip = false;
             toResponse(response);
@@ -553,7 +551,7 @@ public final class ExcelBuilder<T> {
             response.setHeader("Content-Disposition",
                 "attachment;filename*=UTF-8''" + URLEncoder.encode(sheetName, StandardCharsets.UTF_8) + ".zip");
 
-            try (ZipOutputStream zipOut = ZipUtil.getZipOutputStream(response.getOutputStream(), CharsetUtil.CHARSET_UTF_8)) {
+            try (ZipOutputStream zipOut = new ZipOutputStream(response.getOutputStream(), StandardCharsets.UTF_8)) {
                 for (int i = 0; i < pageList.size(); i++) {
                     int pageNum = i + 1;
                     String exportSheetName = sheetName + "_第" + pageNum + "页";
@@ -629,7 +627,7 @@ public final class ExcelBuilder<T> {
      * @return 编码前的导出文件名
      */
     private static String encodingFilename(String filename) {
-        return IdUtil.fastSimpleUUID() + "_" + filename + ".xlsx";
+        return UUID.randomUUID().toString().replace("-", "") + "_" + filename + ".xlsx";
     }
 
     /**
@@ -895,7 +893,7 @@ public final class ExcelBuilder<T> {
             if (numRows != null) {
                 builder.numRows(numRows);
             }
-            if (CollUtil.isNotEmpty(converters)) {
+            if (!CollectionUtils.isEmpty(converters)) {
                 converters.forEach(builder::registerConverter);
             }
             return builder;
@@ -1014,7 +1012,7 @@ public final class ExcelBuilder<T> {
         public void toStream(OutputStream outputStream) {
             validateData();
             ClassPathResource templateResource = new ClassPathResource(templatePath);
-            try (InputStream templateStream = templateResource.getStream()) {
+            try (InputStream templateStream = templateResource.getInputStream()) {
                 ExcelWriter excelWriter = FesodSheet.write(outputStream)
                     .withTemplate(templateStream)
                     .autoCloseStream(false)
@@ -1079,10 +1077,10 @@ public final class ExcelBuilder<T> {
             if (mode == null || data == null) {
                 throw new IllegalArgumentException("数据为空");
             }
-            if (data instanceof Collection<?> collection && CollUtil.isEmpty(collection)) {
+            if (data instanceof Collection<?> collection && CollectionUtils.isEmpty(collection)) {
                 throw new IllegalArgumentException("数据为空");
             }
-            if (data instanceof Map<?, ?> map && CollUtil.isEmpty(map)) {
+            if (data instanceof Map<?, ?> map && CollectionUtils.isEmpty(map)) {
                 throw new IllegalArgumentException("数据为空");
             }
         }

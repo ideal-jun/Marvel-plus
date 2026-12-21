@@ -1,7 +1,5 @@
 package com.marvel.common.core.utils;
 
-import cn.hutool.core.util.DesensitizedUtil;
-import cn.hutool.core.util.StrUtil;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
@@ -11,7 +9,7 @@ import lombok.NoArgsConstructor;
  * @author AprilWind
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public class DesensitizedUtils extends DesensitizedUtil {
+public class DesensitizedUtils {
 
     /**
      * 灵活脱敏方法
@@ -23,7 +21,7 @@ public class DesensitizedUtils extends DesensitizedUtil {
      * @return 脱敏后字符串
      */
     public static String mask(String value, int prefixVisible, int suffixVisible, int maskLength) {
-        if (StrUtil.isBlank(value)) {
+        if (StringUtils.isBlank(value)) {
             return value;
         }
 
@@ -33,9 +31,9 @@ public class DesensitizedUtils extends DesensitizedUtil {
 
         // 规则 1：长度 <= 中间掩码长度 → 全掩码
         if (len <= maskLength) {
-            return StrUtil.repeat('*', len);
+            return StringUtils.repeat('*', len);
         }
-        String mask = StrUtil.repeat('*', maskLength);
+        String mask = StringUtils.repeat('*', maskLength);
 
         // 规则 2：长度 <= 前缀 + 中间掩码
         if (len <= prefixMaskLimit) {
@@ -63,25 +61,69 @@ public class DesensitizedUtils extends DesensitizedUtil {
      * @return 脱敏后字符串
      */
     public static String maskHighSecurity(String value, int prefixVisible, int suffixVisible) {
-        if (StrUtil.isBlank(value)) {
+        if (StringUtils.isBlank(value)) {
             return value;
         }
         int len = value.length();
 
         // 规则1：长度 <= 前缀可见长度 → 全部掩码
         if (len <= prefixVisible) {
-            return StrUtil.repeat('*', len);
+            return StringUtils.repeat('*', len);
         }
 
         // 规则2：长度 <= 前缀 + 后缀可见长度 → 优先掩码后面
         if (len <= prefixVisible + suffixVisible) {
-            return value.substring(0, len - prefixVisible) + StrUtil.repeat('*', prefixVisible);
+            return value.substring(0, len - prefixVisible) + StringUtils.repeat('*', prefixVisible);
         }
 
         // 规则3：标准形态 → 前后可见，中间全部掩码
         return value.substring(0, prefixVisible)
-            + StrUtil.repeat('*', len - prefixVisible - suffixVisible)
+            + StringUtils.repeat('*', len - prefixVisible - suffixVisible)
             + value.substring(len - suffixVisible);
     }
 
+
+    private static String hide(String value, int left, int right) {
+        if (value == null || value.isEmpty()) return value;
+        if (value.length() <= left + right) return "*".repeat(value.length());
+        return value.substring(0, left) + "*".repeat(value.length() - left - right)
+            + value.substring(value.length() - right);
+    }
+
+    public static String mobilePhone(String value) { return hide(value, 3, 4); }
+    public static String fixedPhone(String value) { return hide(value, 4, 2); }
+    public static String firstMask(String value) { return hide(value, 1, 0); }
+    public static String chineseName(String value) { return firstMask(value); }
+    public static String password(String value) { return hide(value, 0, 0); }
+    public static String idCardNum(String value, int left, int right) { return hide(value, left, right); }
+
+    public static String address(String value, int hidden) {
+        return value == null ? null : hide(value, Math.max(0, value.length() - hidden), 0);
+    }
+
+    public static String email(String value) {
+        if (value == null) return null;
+        int at = value.indexOf('@');
+        return at < 1 ? password(value) : firstMask(value.substring(0, at)) + value.substring(at);
+    }
+
+    public static String carLicense(String value) {
+        return hide(value, 3, 1);
+    }
+
+    public static String bankCard(String value) {
+        if (value == null) return null;
+        String card = value.replace(" ", "");
+        if (card.length() <= 8) return password(card);
+        return card.substring(0, 4) + " " + "*".repeat(card.length() - 8).replaceAll("(.{4})(?=.)", "$1 ")
+            + " " + card.substring(card.length() - 4);
+    }
+
+    public static String ipv4(String value) {
+        return StringUtils.substringBefore(value, ".") + ".*.*.*";
+    }
+
+    public static String ipv6(String value) {
+        return StringUtils.substringBefore(value, ":") + ":*:*:*:*:*:*:*";
+    }
 }

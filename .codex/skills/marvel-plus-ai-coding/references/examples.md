@@ -5,7 +5,7 @@
 ### 用户提问示例
 
 ```text
-使用 $ruoyi-plus-ai-coding 在 system 模块新增一个 地区管理的标准 CRUD。
+使用 $marvel-plus-ai-coding 在 system 模块新增一个 地区管理的标准 CRUD。
 请参考 现有 system 模块写法，补齐 entity、bo、vo、mapper、service、serviceImpl、controller。
 ```
 
@@ -20,7 +20,7 @@
 ### 用户提问示例
 
 ```text
-使用 $ruoyi-plus-ai-coding 修改 workflow/category 的查询和导出逻辑，保持现有模块风格，不要简化成模板式单表 CRUD。
+使用 $marvel-plus-ai-coding 修改 workflow/category 的查询和导出逻辑，保持现有模块风格，不要简化成模板式单表 CRUD。
 ```
 
 ### 期望执行方式
@@ -34,7 +34,7 @@
 ### 用户提问示例
 
 ```text
-使用 $ruoyi-plus-ai-coding 为 system/post 模块补充新增和修改时的唯一性校验，并补充删除前校验。
+使用 $marvel-plus-ai-coding 为 system/post 模块补充新增和修改时的唯一性校验，并补充删除前校验。
 ```
 
 ### 期望执行方式
@@ -48,7 +48,7 @@
 ### 用户提问示例
 
 ```text
-使用 $ruoyi-plus-ai-coding 为 system 模块某个列表查询增加部门数据权限和联表字段返回，参考现有 user mapper 的 MPJ 与 DataPermission 写法。
+使用 $marvel-plus-ai-coding 为 system 模块某个列表查询增加部门数据权限和联表字段返回，参考现有 user mapper 的 MPJ 与 DataPermission 写法。
 ```
 
 ### 期望执行方式

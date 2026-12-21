@@ -1,6 +1,6 @@
 package com.marvel.workflow.event;
 
-import cn.hutool.core.collection.CollUtil;
+import org.springframework.util.CollectionUtils;
 
 import java.util.List;
 
@@ -15,7 +15,7 @@ import java.util.List;
 public record WorkflowResultMessageEvent(String flowName, String status, String createBy, List<String> messageType) {
 
     public WorkflowResultMessageEvent {
-        if (CollUtil.isNotEmpty(messageType)) {
+        if (!CollectionUtils.isEmpty(messageType)) {
             messageType = List.copyOf(messageType);
         }
     }

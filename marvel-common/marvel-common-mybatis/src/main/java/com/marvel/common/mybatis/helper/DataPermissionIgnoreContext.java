@@ -1,12 +1,11 @@
 package com.marvel.common.mybatis.helper;
 
-import cn.hutool.core.collection.CollectionUtil;
-import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.plugins.IgnoreStrategy;
 import com.baomidou.mybatisplus.core.plugins.InterceptorIgnoreHelper;
+import com.marvel.common.core.utils.reflect.ReflectUtils;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import com.marvel.common.core.utils.reflect.ReflectUtils;
+import org.springframework.util.CollectionUtils;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -28,7 +27,7 @@ final class DataPermissionIgnoreContext {
     static void enable() {
         IgnoreStrategy ignoreStrategy = getIgnoreStrategy();
         DATA_PERMISSION_STACK.get().push(ignoreStrategy != null && Boolean.TRUE.equals(ignoreStrategy.getDataPermission()));
-        if (ObjectUtil.isNull(ignoreStrategy)) {
+        if (ignoreStrategy == null) {
             InterceptorIgnoreHelper.handle(IgnoreStrategy.builder().dataPermission(true).build());
         } else {
             ignoreStrategy.setDataPermission(true);
@@ -42,7 +41,7 @@ final class DataPermissionIgnoreContext {
         Deque<Boolean> stack = DATA_PERMISSION_STACK.get();
         boolean previousDataPermission = !stack.isEmpty() && stack.pop();
         IgnoreStrategy ignoreStrategy = getIgnoreStrategy();
-        if (ObjectUtil.isNotNull(ignoreStrategy)) {
+        if (ignoreStrategy != null) {
             if (previousDataPermission) {
                 ignoreStrategy.setDataPermission(true);
             } else if (isOnlyDataPermissionIgnored(ignoreStrategy) && stack.isEmpty()) {
@@ -81,7 +80,7 @@ final class DataPermissionIgnoreContext {
             && !Boolean.TRUE.equals(ignoreStrategy.getBlockAttack())
             && !Boolean.TRUE.equals(ignoreStrategy.getIllegalSql())
             && !Boolean.TRUE.equals(ignoreStrategy.getTenantLine())
-            && CollectionUtil.isEmpty(ignoreStrategy.getOthers());
+            && CollectionUtils.isEmpty(ignoreStrategy.getOthers());
     }
 
 }

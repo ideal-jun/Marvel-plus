@@ -1,10 +1,8 @@
 package com.marvel.common.core.utils.regex;
 
-import cn.hutool.core.exceptions.ValidateException;
-import cn.hutool.core.lang.Validator;
+import com.marvel.common.core.factory.RegexPatternPoolFactory;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import com.marvel.common.core.factory.RegexPatternPoolFactory;
 
 import java.util.regex.Pattern;
 
@@ -15,7 +13,7 @@ import java.util.regex.Pattern;
  * @author AprilWind
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public class RegexValidator extends Validator {
+public class RegexValidator {
 
     /**
      * 字典类型必须以字母开头，且只能为（小写字母，数字，下滑线）
@@ -60,21 +58,21 @@ public class RegexValidator extends Validator {
      * @return 如果账号符合规则，返回 true；否则，返回 false。
      */
     public static boolean isAccount(CharSequence value) {
-        return isMatchRegex(ACCOUNT, value);
+        return value != null && ACCOUNT.matcher(value).matches();
     }
 
     /**
-     * 验证输入的账号是否符合规则，如果不符合，则抛出 ValidateException 异常
+     * 验证输入的账号是否符合规则，如果不符合，则抛出 IllegalArgumentException 异常
      *
      * @param value    要验证的账号
      * @param errorMsg 验证失败时抛出的异常消息
      * @param <T>      CharSequence 的子类型
      * @return 如果验证通过，返回输入的账号
-     * @throws ValidateException 如果验证失败
+     * @throws IllegalArgumentException 如果验证失败
      */
-    public static <T extends CharSequence> T validateAccount(T value, String errorMsg) throws ValidateException {
+    public static <T extends CharSequence> T validateAccount(T value, String errorMsg) throws IllegalArgumentException {
         if (!isAccount(value)) {
-            throw new ValidateException(errorMsg);
+            throw new IllegalArgumentException(errorMsg);
         }
         return value;
     }
@@ -86,21 +84,21 @@ public class RegexValidator extends Validator {
      * @return 如果状态符合规则，返回 true；否则，返回 false。
      */
     public static boolean isStatus(CharSequence value) {
-        return isMatchRegex(STATUS, value);
+        return value != null && STATUS.matcher(value).matches();
     }
 
     /**
-     * 验证输入的状态是否符合规则，如果不符合，则抛出 ValidateException 异常
+     * 验证输入的状态是否符合规则，如果不符合，则抛出 IllegalArgumentException 异常
      *
      * @param value    要验证的状态
      * @param errorMsg 验证失败时抛出的异常消息
      * @param <T>      CharSequence 的子类型
      * @return 如果验证通过，返回输入的状态
-     * @throws ValidateException 如果验证失败
+     * @throws IllegalArgumentException 如果验证失败
      */
-    public static <T extends CharSequence> T validateStatus(T value, String errorMsg) throws ValidateException {
+    public static <T extends CharSequence> T validateStatus(T value, String errorMsg) throws IllegalArgumentException {
         if (!isStatus(value)) {
-            throw new ValidateException(errorMsg);
+            throw new IllegalArgumentException(errorMsg);
         }
         return value;
     }

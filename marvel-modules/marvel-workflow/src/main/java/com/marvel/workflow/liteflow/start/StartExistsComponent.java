@@ -1,10 +1,9 @@
 package com.marvel.workflow.liteflow.start;
 
-import cn.hutool.core.util.ObjectUtil;
-import com.yomahub.liteflow.annotation.LiteflowComponent;
-import com.yomahub.liteflow.core.NodeBooleanComponent;
 import com.marvel.workflow.common.ConditionalOnEnable;
 import com.marvel.workflow.domain.context.StartProcessContext;
+import com.yomahub.liteflow.annotation.LiteflowComponent;
+import com.yomahub.liteflow.core.NodeBooleanComponent;
 
 /**
  * 判断启动流程时是否走已有实例续提交分支。
@@ -18,7 +17,7 @@ public class StartExistsComponent extends NodeBooleanComponent {
     @Override
     public boolean processBoolean() {
         StartProcessContext context = getContextBean(StartProcessContext.class);
-        return ObjectUtil.isNotNull(context.getExistingInstance());
+        return context.getExistingInstance() != null;
     }
 
 }

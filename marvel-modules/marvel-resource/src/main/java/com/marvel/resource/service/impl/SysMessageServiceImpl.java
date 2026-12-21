@@ -1,7 +1,5 @@
 package com.marvel.resource.service.impl;
 
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.convert.Convert;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -9,6 +7,7 @@ import com.marvel.common.core.domain.PageResult;
 import com.marvel.common.core.enums.PushSourceEnum;
 import com.marvel.common.core.enums.PushTypeEnum;
 import com.marvel.common.core.exception.ServiceException;
+import com.marvel.common.core.utils.Convert;
 import com.marvel.common.core.utils.MapstructUtils;
 import com.marvel.common.core.utils.StringUtils;
 import com.marvel.common.json.utils.JsonUtils;
@@ -23,15 +22,17 @@ import com.marvel.resource.domain.vo.SysMessageVo;
 import com.marvel.resource.mapper.SysMessageMapper;
 import com.marvel.resource.service.SysMessageService;
 import com.marvel.resource.sse.SseEmitterSessionManager;
+import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
+
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import lombok.RequiredArgsConstructor;
-import org.springframework.dao.DuplicateKeyException;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 消息记录服务实现
@@ -92,7 +93,7 @@ public class SysMessageServiceImpl implements SysMessageService {
      */
     @Override
     public void publishMessage(List<Long> userIds, PushPayloadDTO payload) {
-        if (CollUtil.isEmpty(userIds)) {
+        if (CollectionUtils.isEmpty(userIds)) {
             return;
         }
         List<Long> recipients = userIds.stream().distinct().toList();
@@ -326,7 +327,7 @@ public class SysMessageServiceImpl implements SysMessageService {
         message.setDataJson(JsonUtils.toJsonString(payload.getData()));
         message.setPath(payload.getPath());
         // 设置接收人（无则为全局广播）
-        String recipients = CollUtil.isEmpty(userIds) ? GLOBAL_USER_IDS : StringUtils.joinComma(userIds);
+        String recipients = CollectionUtils.isEmpty(userIds) ? GLOBAL_USER_IDS : StringUtils.joinComma(userIds);
         if (recipients.length() > 2000) {
             throw new ServiceException("消息接收人超出存储长度限制，请减少接收人");
         }

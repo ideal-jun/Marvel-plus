@@ -1,12 +1,12 @@
 package com.marvel.common.redis.config;
 
-import cn.hutool.core.util.ObjectUtil;
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.PropertyAccessor;
-import lombok.extern.slf4j.Slf4j;
+import com.marvel.common.core.utils.SpringUtils;
 import com.marvel.common.redis.config.properties.RedissonProperties;
 import com.marvel.common.redis.handler.KeyPrefixHandler;
 import com.marvel.common.redis.handler.RedisExceptionHandler;
+import lombok.extern.slf4j.Slf4j;
 import org.redisson.client.codec.StringCodec;
 import org.redisson.codec.CompositeCodec;
 import org.redisson.codec.TypedJsonJackson3Codec;
@@ -80,7 +80,7 @@ public class RedisConfig {
             //    config.setNettyExecutor(new VirtualThreadTaskExecutor("redisson-"));
             //}
             RedissonProperties.SingleServerConfig singleServerConfig = redissonProperties.getSingleServerConfig();
-            if (ObjectUtil.isNotNull(singleServerConfig)) {
+            if (singleServerConfig != null) {
                 // 使用单机模式
                 config.useSingleServer()
                     .setTimeout(singleServerConfig.getTimeout())
@@ -92,7 +92,7 @@ public class RedisConfig {
             }
             // 集群配置方式 参考下方注释
             RedissonProperties.ClusterServersConfig clusterServersConfig = redissonProperties.getClusterServersConfig();
-            if (ObjectUtil.isNotNull(clusterServersConfig)) {
+            if (clusterServersConfig != null) {
                 config.useClusterServers()
                     .setTimeout(clusterServersConfig.getTimeout())
                     .setClientName(clusterServersConfig.getClientName())

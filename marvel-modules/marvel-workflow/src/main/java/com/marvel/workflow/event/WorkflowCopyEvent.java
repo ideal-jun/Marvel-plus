@@ -1,8 +1,8 @@
 package com.marvel.workflow.event;
 
-import cn.hutool.core.collection.CollUtil;
-import org.dromara.warm.flow.core.entity.Task;
 import com.marvel.workflow.domain.bo.FlowCopyBo;
+import org.dromara.warm.flow.core.entity.Task;
+import org.springframework.util.CollectionUtils;
 
 import java.util.List;
 
@@ -15,7 +15,7 @@ import java.util.List;
 public record WorkflowCopyEvent(Task task, List<FlowCopyBo> flowCopyList) {
 
     public WorkflowCopyEvent {
-        if (CollUtil.isNotEmpty(flowCopyList)) {
+        if (!CollectionUtils.isEmpty(flowCopyList)) {
             flowCopyList = List.copyOf(flowCopyList);
         }
     }

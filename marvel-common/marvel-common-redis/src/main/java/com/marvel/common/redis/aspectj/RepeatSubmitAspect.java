@@ -1,16 +1,6 @@
 package com.marvel.common.redis.aspectj;
 
 import cn.dev33.satoken.SaManager;
-import cn.hutool.core.util.ArrayUtil;
-import cn.hutool.core.util.ObjectUtil;
-import cn.hutool.crypto.SecureUtil;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import org.aspectj.lang.JoinPoint;
-import org.aspectj.lang.annotation.AfterReturning;
-import org.aspectj.lang.annotation.AfterThrowing;
-import org.aspectj.lang.annotation.Aspect;
-import org.aspectj.lang.annotation.Before;
 import com.marvel.common.core.constant.GlobalConstants;
 import com.marvel.common.core.constant.HttpStatus;
 import com.marvel.common.core.domain.R;
@@ -21,6 +11,14 @@ import com.marvel.common.core.utils.StringUtils;
 import com.marvel.common.json.utils.JsonUtils;
 import com.marvel.common.redis.annotation.RepeatSubmit;
 import com.marvel.common.redis.utils.RedisUtils;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.apache.commons.lang3.ArrayUtils;
+import org.aspectj.lang.JoinPoint;
+import org.aspectj.lang.annotation.AfterReturning;
+import org.aspectj.lang.annotation.AfterThrowing;
+import org.aspectj.lang.annotation.Aspect;
+import org.aspectj.lang.annotation.Before;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -63,7 +61,7 @@ public class RepeatSubmitAspect {
         // 唯一值（没有消息头则使用请求地址）
         String submitKey = StringUtils.trimToEmpty(request.getHeader(SaManager.getConfig().getTokenName()));
 
-        submitKey = SecureUtil.md5(submitKey + StringUtils.COLON + nowParams);
+        submitKey = org.springframework.util.DigestUtils.md5DigestAsHex((submitKey + StringUtils.COLON + nowParams).getBytes(java.nio.charset.StandardCharsets.UTF_8));
         // 唯一标识（指定key + url + 消息头）
         String cacheRepeatKey = GlobalConstants.REPEAT_SUBMIT_KEY + url + submitKey;
         if (RedisUtils.setObjectIfAbsent(cacheRepeatKey, "", Duration.ofMillis(interval))) {
@@ -130,11 +128,11 @@ public class RepeatSubmitAspect {
      */
     private String argsArrayToString(Object[] paramsArray) {
         StringJoiner params = new StringJoiner(" ");
-        if (ArrayUtil.isEmpty(paramsArray)) {
+        if (ArrayUtils.isEmpty(paramsArray)) {
             return params.toString();
         }
         for (Object o : paramsArray) {
-            if (ObjectUtil.isNotNull(o) && !isFilterObject(o)) {
+            if (o != null && !isFilterObject(o)) {
                 params.add(JsonUtils.toJsonString(o));
             }
         }
@@ -157,7 +155,7 @@ public class RepeatSubmitAspect {
             int length = Array.getLength(o);
             for (int i = 0; i < length; i++) {
                 Object value = Array.get(o, i);
-                if (ObjectUtil.isNotNull(value) && isFilterObject(value)) {
+                if (value != null && isFilterObject(value)) {
                     return true;
                 }
             }
@@ -165,14 +163,14 @@ public class RepeatSubmitAspect {
         } else if (Collection.class.isAssignableFrom(clazz)) {
             Collection collection = (Collection) o;
             for (Object value : collection) {
-                if (ObjectUtil.isNotNull(value) && isFilterObject(value)) {
+                if (value != null && isFilterObject(value)) {
                     return true;
                 }
             }
         } else if (Map.class.isAssignableFrom(clazz)) {
             Map map = (Map) o;
             for (Object value : map.values()) {
-                if (ObjectUtil.isNotNull(value) && isFilterObject(value)) {
+                if (value != null && isFilterObject(value)) {
                     return true;
                 }
             }

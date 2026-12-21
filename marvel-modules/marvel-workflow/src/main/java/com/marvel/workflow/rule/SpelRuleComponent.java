@@ -1,11 +1,10 @@
 package com.marvel.workflow.rule;
 
-import cn.hutool.core.util.ObjectUtil;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import com.marvel.common.core.exception.ServiceException;
 import com.marvel.system.api.DeptApi;
 import com.marvel.workflow.common.ConditionalOnEnable;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.dromara.warm.plugin.modes.sb.annotation.FlowExpressionBean;
 import org.springframework.stereotype.Component;
 
@@ -34,7 +33,7 @@ public class SpelRuleComponent {
     @FlowExpressionBean
     public Long selectDeptLeaderById(Long initiatorDeptId) {
         Long leaderId = deptApi.selectDeptLeaderById(initiatorDeptId);
-        if (ObjectUtil.isNull(leaderId)) {
+        if (leaderId == null) {
             throw new ServiceException("当前部门未设置负责人，请联系管理员操作。");
         }
         return leaderId;

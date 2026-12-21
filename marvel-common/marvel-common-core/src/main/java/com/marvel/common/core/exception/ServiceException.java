@@ -1,6 +1,6 @@
 package com.marvel.common.core.exception;
 
-import cn.hutool.core.text.StrFormatter;
+import com.marvel.common.core.utils.StringUtils;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -10,8 +10,6 @@ import java.io.Serial;
 
 /**
  * 通用业务异常，支持使用占位符拼接错误信息。
- *
- * @author ruoyi
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
@@ -75,7 +73,7 @@ public final class ServiceException extends RuntimeException {
      * @param args    参数
      */
     public ServiceException(String message, Object... args) {
-        this.message = StrFormatter.format(message, args);
+        this.message = StringUtils.format(message, args);
     }
 
     /**

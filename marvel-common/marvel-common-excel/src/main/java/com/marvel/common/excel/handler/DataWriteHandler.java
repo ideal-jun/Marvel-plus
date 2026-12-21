@@ -1,6 +1,8 @@
 package com.marvel.common.excel.handler;
 
-import cn.hutool.core.collection.CollUtil;
+import com.marvel.common.core.utils.reflect.ReflectUtils;
+import com.marvel.common.excel.annotation.ExcelNotation;
+import com.marvel.common.excel.annotation.ExcelRequired;
 import org.apache.fesod.sheet.annotation.ExcelProperty;
 import org.apache.fesod.sheet.metadata.data.DataFormatData;
 import org.apache.fesod.sheet.metadata.data.WriteCellData;
@@ -14,9 +16,7 @@ import org.apache.fesod.sheet.write.metadata.style.WriteFont;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFClientAnchor;
 import org.apache.poi.xssf.usermodel.XSSFRichTextString;
-import com.marvel.common.excel.annotation.ExcelNotation;
-import com.marvel.common.excel.annotation.ExcelRequired;
-import com.marvel.common.core.utils.reflect.ReflectUtils;
+import org.springframework.util.CollectionUtils;
 
 import java.lang.reflect.Field;
 import java.util.HashMap;
@@ -57,7 +57,7 @@ public class DataWriteHandler implements SheetWriteHandler, CellWriteHandler {
      */
     @Override
     public void afterCellDispose(CellWriteHandlerContext context) {
-        if (CollUtil.isEmpty(notationMap) && CollUtil.isEmpty(headColumnMap)) {
+        if (CollectionUtils.isEmpty(notationMap) && CollectionUtils.isEmpty(headColumnMap)) {
             return;
         }
         // 第一行
@@ -82,7 +82,7 @@ public class DataWriteHandler implements SheetWriteHandler, CellWriteHandler {
             WriteFont headWriteFont = new WriteFont();
             // 加粗
             headWriteFont.setBold(true);
-            if (CollUtil.isNotEmpty(headColumnMap) && headColumnMap.containsKey(cell.getStringCellValue())) {
+            if (!CollectionUtils.isEmpty(headColumnMap) && headColumnMap.containsKey(cell.getStringCellValue())) {
                 // 设置字体颜色
                 headWriteFont.setColor(headColumnMap.get(cell.getStringCellValue()));
             }
@@ -90,7 +90,7 @@ public class DataWriteHandler implements SheetWriteHandler, CellWriteHandler {
             CellStyle cellStyle = StyleUtil.buildCellStyle(workbook, null, writeCellStyle);
             cell.setCellStyle(cellStyle);
 
-            if (CollUtil.isNotEmpty(notationMap) && notationMap.containsKey(cell.getStringCellValue())) {
+            if (!CollectionUtils.isEmpty(notationMap) && notationMap.containsKey(cell.getStringCellValue())) {
                 // 批注内容
                 String notationContext = notationMap.get(cell.getStringCellValue());
                 // 创建绘图对象

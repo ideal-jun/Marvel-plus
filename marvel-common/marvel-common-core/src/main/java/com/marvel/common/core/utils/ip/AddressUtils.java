@@ -1,11 +1,10 @@
 package com.marvel.common.core.utils.ip;
 
-import cn.hutool.http.HtmlUtil;
+import com.marvel.common.core.utils.NetUtils;
+import com.marvel.common.core.utils.StringUtils;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import com.marvel.common.core.utils.NetUtils;
-import com.marvel.common.core.utils.StringUtils;
 
 /**
  * 获取地址类
@@ -29,7 +28,7 @@ public class AddressUtils {
      */
     public static String getRealAddressByIP(String ip) {
         // 处理空串并过滤HTML标签
-        ip = HtmlUtil.cleanHtmlTag(StringUtils.blankToDefault(ip, ""));
+        ip = StringUtils.stripTags(StringUtils.blankToDefault(ip, ""));
         // 判断是否为IPv4
         boolean isIPv4 = NetUtils.isIPv4(ip);
         // 判断是否为IPv6

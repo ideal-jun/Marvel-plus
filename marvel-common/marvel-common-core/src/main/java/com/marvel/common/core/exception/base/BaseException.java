@@ -1,18 +1,16 @@
 package com.marvel.common.core.exception.base;
 
+import com.marvel.common.core.utils.MessageUtils;
+import com.marvel.common.core.utils.StringUtils;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-import com.marvel.common.core.utils.MessageUtils;
-import com.marvel.common.core.utils.StringUtils;
 
 import java.io.Serial;
 
 /**
  * 基础国际化异常，支持按错误码解析最终提示信息。
- *
- * @author ruoyi
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

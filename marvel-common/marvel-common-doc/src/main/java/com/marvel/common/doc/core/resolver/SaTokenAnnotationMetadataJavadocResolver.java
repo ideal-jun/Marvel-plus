@@ -1,10 +1,10 @@
 package com.marvel.common.doc.core.resolver;
 
-import cn.hutool.core.convert.Convert;
-import cn.hutool.core.util.ClassLoaderUtil;
+import com.marvel.common.core.utils.Convert;
+import com.marvel.common.doc.core.model.SaTokenSecurityMetadata;
 import io.swagger.v3.oas.models.Operation;
 import lombok.extern.slf4j.Slf4j;
-import com.marvel.common.doc.core.model.SaTokenSecurityMetadata;
+import org.springframework.util.ClassUtils;
 import org.springframework.web.method.HandlerMethod;
 
 import java.lang.annotation.Annotation;
@@ -75,10 +75,10 @@ public class SaTokenAnnotationMetadataJavadocResolver extends AbstractMetadataJa
 
     static {
         // 通过类加载器去加载注解类Class实例
-        SA_CHECK_ROLE_CLASS = (Class<? extends Annotation>) ClassLoaderUtil.loadClass(SA_CHECK_ROLE_CLASS_NAME, false);
-        SA_CHECK_PERMISSION_CLASS = (Class<? extends Annotation>) ClassLoaderUtil.loadClass(SA_CHECK_PERMISSION_CLASS_NAME, false);
-        SA_IGNORE_CLASS = (Class<? extends Annotation>) ClassLoaderUtil.loadClass(SA_IGNORE_CLASS_NAME, false);
-        SA_CHECK_LOGIN_CLASS = (Class<? extends Annotation>) ClassLoaderUtil.loadClass(SA_CHECK_LOGIN_NAME, false);
+        SA_CHECK_ROLE_CLASS = (Class<? extends Annotation>) ClassUtils.resolveClassName(SA_CHECK_ROLE_CLASS_NAME, null);
+        SA_CHECK_PERMISSION_CLASS = (Class<? extends Annotation>) ClassUtils.resolveClassName(SA_CHECK_PERMISSION_CLASS_NAME, null);
+        SA_IGNORE_CLASS = (Class<? extends Annotation>) ClassUtils.resolveClassName(SA_IGNORE_CLASS_NAME, null);
+        SA_CHECK_LOGIN_CLASS = (Class<? extends Annotation>) ClassUtils.resolveClassName(SA_CHECK_LOGIN_NAME, null);
         if (log.isDebugEnabled()) {
             log.debug("SaTokenAnnotationJavadocResolver init success, load annotation class: {}", List.of(SA_CHECK_ROLE_CLASS, SA_CHECK_PERMISSION_CLASS, SA_IGNORE_CLASS, SA_CHECK_LOGIN_CLASS));
         }

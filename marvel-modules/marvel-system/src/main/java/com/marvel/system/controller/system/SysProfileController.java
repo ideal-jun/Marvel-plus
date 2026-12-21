@@ -1,7 +1,7 @@
 package com.marvel.system.controller.system;
 
-import cn.hutool.core.bean.BeanUtil;
 import com.marvel.common.core.domain.R;
+import com.marvel.common.core.utils.BeanCopies;
 import com.marvel.common.encrypt.annotation.ApiEncrypt;
 import com.marvel.common.log.annotation.Log;
 import com.marvel.common.log.enums.BusinessType;
@@ -12,8 +12,8 @@ import com.marvel.system.domain.bo.SysUserBo;
 import com.marvel.system.domain.bo.SysUserProfileBo;
 import com.marvel.system.domain.vo.ProfileUserVo;
 import com.marvel.system.domain.vo.SysUserVo;
-import com.marvel.system.service.SysUserService;
 import com.marvel.system.service.SysUserPreferenceService;
+import com.marvel.system.service.SysUserService;
 import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
@@ -64,7 +64,7 @@ public class SysProfileController extends BaseController {
         String roleGroup = userService.selectUserRoleGroup(user.getUserId());
         String postGroup = userService.selectUserPostGroup(user.getUserId());
         // 单独做一个vo专门给个人中心用 避免数据被脱敏
-        ProfileUserVo profileUser = BeanUtil.toBean(user, ProfileUserVo.class);
+        ProfileUserVo profileUser = BeanCopies.copy(user, ProfileUserVo.class);
         ProfileVo profileVo = new ProfileVo(profileUser, roleGroup, postGroup);
         return R.ok(profileVo);
     }
@@ -79,7 +79,7 @@ public class SysProfileController extends BaseController {
     @Log(title = "个人信息", businessType = BusinessType.UPDATE)
     @PutMapping
     public R<Void> updateProfile(@Validated @RequestBody SysUserProfileBo profile) {
-        userService.updateUserProfile(BeanUtil.toBean(profile, SysUserBo.class));
+        userService.updateUserProfile(BeanCopies.copy(profile, SysUserBo.class));
         return R.ok();
     }
 

@@ -1,10 +1,7 @@
 package com.marvel.workflow.service.impl;
 
-import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.convert.Convert;
-import cn.hutool.core.lang.Pair;
-import cn.hutool.core.map.MapUtil;
+import com.marvel.common.core.utils.BeanCopies;
+import com.marvel.common.core.utils.Convert;
 import com.marvel.common.core.utils.DateUtils;
 import com.marvel.common.core.utils.StreamUtils;
 import com.marvel.common.core.utils.StringUtils;
@@ -18,6 +15,7 @@ import com.marvel.workflow.common.enums.TaskAssigneeEnum;
 import com.marvel.workflow.service.FlwSpelService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.tuple.Pair;
 import org.dromara.warm.flow.core.spi.PermissionHandler;
 import org.dromara.warm.flow.ui.dto.HandlerFunDto;
 import org.dromara.warm.flow.ui.dto.HandlerQuery;
@@ -26,6 +24,7 @@ import org.dromara.warm.flow.ui.service.HandlerSelectService;
 import org.dromara.warm.flow.ui.vo.HandlerFeedBackVo;
 import org.dromara.warm.flow.ui.vo.HandlerSelectVo;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -80,7 +79,7 @@ public class FlwTaskAssigneeServiceImpl implements PermissionHandler, HandlerSel
      */
     @Override
     public List<String> convertPermissions(List<String> permissions) {
-        if (CollUtil.isEmpty(permissions)) {
+        if (CollectionUtils.isEmpty(permissions)) {
             return permissions;
         }
 
@@ -105,7 +104,7 @@ public class FlwTaskAssigneeServiceImpl implements PermissionHandler, HandlerSel
                     default -> Collections.<Long>emptyList();
                 };
             })
-            .filter(CollUtil::isNotEmpty)
+            .filter(items -> !CollectionUtils.isEmpty(items))
             .flatMap(Collection::stream)
             .filter(Objects::nonNull)
             .distinct()
@@ -134,7 +133,7 @@ public class FlwTaskAssigneeServiceImpl implements PermissionHandler, HandlerSel
         // 获取任务办理类型
         TaskAssigneeEnum type = TaskAssigneeEnum.fromDesc(query.getHandlerType());
         // 转换查询条件为 TaskAssigneeQueryDTO
-        TaskAssigneeQueryDTO taskQuery = BeanUtil.toBean(query, TaskAssigneeQueryDTO.class);
+        TaskAssigneeQueryDTO taskQuery = BeanCopies.copy(query, TaskAssigneeQueryDTO.class);
 
         // 统一查询并构建业务数据
         TaskAssigneeDTO dto = fetchTaskAssigneeData(type, taskQuery);
@@ -151,7 +150,7 @@ public class FlwTaskAssigneeServiceImpl implements PermissionHandler, HandlerSel
      */
     @Override
     public List<HandlerFeedBackVo> handlerFeedback(List<String> storageIds) {
-        if (CollUtil.isEmpty(storageIds)) {
+        if (CollectionUtils.isEmpty(storageIds)) {
             return Collections.emptyList();
         }
         // 解析并归类 ID，同时记录原始顺序和对应解析结果
@@ -287,7 +286,7 @@ public class FlwTaskAssigneeServiceImpl implements PermissionHandler, HandlerSel
             case POST -> postApi.selectPostNamesByIds(longIds);
             default -> Collections.emptyMap();
         };
-        if (MapUtil.isEmpty(rawMap)) {
+        if (CollectionUtils.isEmpty(rawMap)) {
             return Collections.emptyMap();
         }
         return rawMap.entrySet()

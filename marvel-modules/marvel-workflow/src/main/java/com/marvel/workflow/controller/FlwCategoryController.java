@@ -1,11 +1,8 @@
 package com.marvel.workflow.controller;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
-import cn.hutool.core.lang.tree.Tree;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.validation.constraints.NotNull;
-import lombok.RequiredArgsConstructor;
 import com.marvel.common.core.domain.R;
+import com.marvel.common.core.utils.TreeNode;
 import com.marvel.common.core.validate.AddGroup;
 import com.marvel.common.core.validate.EditGroup;
 import com.marvel.common.excel.utils.ExcelBuilder;
@@ -18,6 +15,9 @@ import com.marvel.workflow.common.constant.FlowConstant;
 import com.marvel.workflow.domain.bo.FlowCategoryBo;
 import com.marvel.workflow.domain.vo.FlowCategoryVo;
 import com.marvel.workflow.service.FlwCategoryService;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.constraints.NotNull;
+import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -142,7 +142,7 @@ public class FlwCategoryController extends BaseController {
      * @return 流程分类树
      */
     @GetMapping("/categoryTree")
-    public R<List<Tree<String>>> categoryTree(FlowCategoryBo categoryBo) {
+    public R<List<TreeNode<String>>> categoryTree(FlowCategoryBo categoryBo) {
         return R.ok(flwCategoryService.selectCategoryTreeList(categoryBo));
     }
 

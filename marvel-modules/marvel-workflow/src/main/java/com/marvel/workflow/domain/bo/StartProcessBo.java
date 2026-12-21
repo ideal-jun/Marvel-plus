@@ -1,11 +1,10 @@
 package com.marvel.workflow.domain.bo;
 
 
-import cn.hutool.core.util.ObjectUtil;
-import jakarta.validation.constraints.NotBlank;
-import lombok.Data;
 import com.marvel.common.core.validate.AddGroup;
 import com.marvel.workflow.domain.FlowInstanceBizExt;
+import jakarta.validation.constraints.NotBlank;
+import lombok.Data;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -61,7 +60,7 @@ public class StartProcessBo implements Serializable {
     }
 
     public FlowInstanceBizExt getBizExt() {
-        if (ObjectUtil.isNull(bizExt)) {
+        if (bizExt == null) {
             bizExt = new FlowInstanceBizExt();
         }
         return bizExt;

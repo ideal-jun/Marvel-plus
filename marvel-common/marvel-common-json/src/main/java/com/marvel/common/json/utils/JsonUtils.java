@@ -1,12 +1,10 @@
 package com.marvel.common.json.utils;
 
-import cn.hutool.core.lang.Dict;
-import cn.hutool.core.util.ArrayUtil;
-import cn.hutool.core.util.ObjectUtil;
-import lombok.AccessLevel;
-import lombok.NoArgsConstructor;
 import com.marvel.common.core.utils.SpringUtils;
 import com.marvel.common.core.utils.StringUtils;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+import org.apache.commons.lang3.ArrayUtils;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -14,6 +12,7 @@ import tools.jackson.databind.node.ObjectNode;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * JSON 工具类
@@ -45,7 +44,7 @@ public class JsonUtils {
      * @throws RuntimeException 如果转换过程中发生JSON处理异常，则抛出运行时异常
      */
     public static String toJsonString(Object object) {
-        if (ObjectUtil.isNull(object)) {
+        if (object == null) {
             return null;
         }
         return JSON_MAPPER.writeValueAsString(object);
@@ -77,7 +76,7 @@ public class JsonUtils {
      * @throws RuntimeException 如果转换过程中发生IO异常，则抛出运行时异常
      */
     public static <T> T parseObject(byte[] bytes, Class<T> clazz) {
-        if (ArrayUtil.isEmpty(bytes)) {
+        if (ArrayUtils.isEmpty(bytes)) {
             return null;
         }
         return JSON_MAPPER.readValue(bytes, clazz);
@@ -100,31 +99,31 @@ public class JsonUtils {
     }
 
     /**
-     * 将JSON格式的字符串转换为Dict对象
+     * 将JSON格式的字符串转换为Map<String, Object>对象
      *
      * @param text JSON格式的字符串
-     * @return 转换后的Dict对象，如果字符串为空或者不是JSON格式则返回null
+     * @return 转换后的Map<String, Object>对象，如果字符串为空或者不是JSON格式则返回null
      * @throws RuntimeException 如果转换过程中发生IO异常，则抛出运行时异常
      */
-    public static Dict parseMap(String text) {
+    public static Map<String, Object> parseMap(String text) {
         if (StringUtils.isBlank(text)) {
             return null;
         }
-        return JSON_MAPPER.readValue(text, JSON_MAPPER.getTypeFactory().constructType(Dict.class));
+        return JSON_MAPPER.readValue(text, new TypeReference<>() {});
     }
 
     /**
-     * 将JSON格式的字符串转换为Dict对象的列表
+     * 将JSON格式的字符串转换为Map<String, Object>对象的列表
      *
      * @param text JSON格式的字符串
-     * @return 转换后的Dict对象的列表，如果字符串为空则返回null
+     * @return 转换后的Map<String, Object>对象的列表，如果字符串为空则返回null
      * @throws RuntimeException 如果转换过程中发生IO异常，则抛出运行时异常
      */
-    public static List<Dict> parseArrayMap(String text) {
+    public static List<Map<String, Object>> parseArrayMap(String text) {
         if (StringUtils.isBlank(text)) {
             return null;
         }
-        return JSON_MAPPER.readValue(text, JSON_MAPPER.getTypeFactory().constructCollectionType(List.class, Dict.class));
+        return JSON_MAPPER.readValue(text, new TypeReference<>() {});
     }
 
     /**
@@ -151,7 +150,7 @@ public class JsonUtils {
      * @return 移除字段后的 JSON 字符串
      */
     public static String toJsonStringExcludeFields(Object object, String... fieldNames) {
-        if (ObjectUtil.isNull(object)) {
+        if (object == null) {
             return null;
         }
         JsonNode node = JSON_MAPPER.valueToTree(object);
@@ -167,7 +166,7 @@ public class JsonUtils {
      * @return 原 JSON 节点
      */
     public static JsonNode removeFields(JsonNode node, String... fieldNames) {
-        if (node == null || ArrayUtil.isEmpty(fieldNames)) {
+        if (node == null || ArrayUtils.isEmpty(fieldNames)) {
             return node;
         }
         if (node.isObject()) {

@@ -1,6 +1,6 @@
 package com.marvel.system.mapper;
 
-import cn.hutool.core.convert.Convert;
+import com.marvel.common.core.utils.Convert;
 import com.marvel.common.mybatis.core.mapper.BaseMapperPlus;
 import com.marvel.system.domain.SysUserRole;
 

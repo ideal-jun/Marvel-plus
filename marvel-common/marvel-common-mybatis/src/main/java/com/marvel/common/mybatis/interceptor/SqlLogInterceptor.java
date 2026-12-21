@@ -1,8 +1,9 @@
 package com.marvel.common.mybatis.interceptor;
 
-import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.toolkit.PluginUtils;
+import com.marvel.common.core.utils.DateUtils;
+import com.marvel.common.core.utils.StringUtils;
+import com.marvel.common.mybatis.config.properties.SqlLogProperties;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.executor.statement.StatementHandler;
 import org.apache.ibatis.mapping.BoundSql;
@@ -17,7 +18,6 @@ import org.apache.ibatis.reflection.MetaObject;
 import org.apache.ibatis.session.Configuration;
 import org.apache.ibatis.session.ResultHandler;
 import org.apache.ibatis.type.TypeHandlerRegistry;
-import com.marvel.common.mybatis.config.properties.SqlLogProperties;
 
 import java.lang.reflect.InvocationTargetException;
 import java.sql.Statement;
@@ -87,7 +87,7 @@ public class SqlLogInterceptor implements Interceptor {
     public SqlLogInterceptor(SqlLogProperties sqlLogProperties) {
         this.sqlLogProperties = sqlLogProperties;
         this.ignoredTablePatterns = sqlLogProperties.getIgnoreTables().stream()
-            .filter(StrUtil::isNotBlank)
+            .filter(StringUtils::isNotBlank)
             .map(String::trim)
             .map(table -> Pattern.compile("(?i)\\b(?:FROM|JOIN|UPDATE|INTO)\\s+"
                 + "(?:[`\"\\[]?[A-Za-z_][A-Za-z0-9_]*[`\"\\]]?\\s*\\.\\s*)?"
@@ -155,18 +155,18 @@ public class SqlLogInterceptor implements Interceptor {
      */
     private String buildLogMessage(MappedStatement mappedStatement, long elapsedTime, String fullSql, Throwable throwable) {
         if (isLogOutput()) {
-            String message = StrUtil.format("Consume Time：{} ms {} Mapper ID：{} Execute SQL：{}",
-                elapsedTime, DateUtil.now(), mappedStatement.getId(), fullSql);
+            String message = StringUtils.format("Consume Time：{} ms {} Mapper ID：{} Execute SQL：{}",
+                elapsedTime, DateUtils.formatDateTime(new java.util.Date()), mappedStatement.getId(), fullSql);
             String errorMessage = formatThrowable(throwable);
-            if (StrUtil.isNotBlank(errorMessage)) {
+            if (StringUtils.isNotBlank(errorMessage)) {
                 message = message + " Execute Error：" + errorMessage;
             }
             return message;
         }
-        String message = StrUtil.format("Consume Time：{} ms {}\nMapper ID：{}\nExecute SQL：{}",
-            elapsedTime, DateUtil.now(), mappedStatement.getId(), fullSql);
+        String message = StringUtils.format("Consume Time：{} ms {}\nMapper ID：{}\nExecute SQL：{}",
+            elapsedTime, DateUtils.formatDateTime(new java.util.Date()), mappedStatement.getId(), fullSql);
         String errorMessage = formatThrowable(throwable);
-        if (StrUtil.isNotBlank(errorMessage)) {
+        if (StringUtils.isNotBlank(errorMessage)) {
             message = message + "\nExecute Error：" + errorMessage;
         }
         return message;
@@ -180,12 +180,12 @@ public class SqlLogInterceptor implements Interceptor {
      */
     private String formatThrowable(Throwable throwable) {
         if (throwable == null) {
-            return StrUtil.EMPTY;
+            return StringUtils.EMPTY;
         }
         Throwable realThrowable = unwrapThrowable(throwable);
         String message = realThrowable.getMessage();
-        if (StrUtil.isBlank(message)) {
-            return StrUtil.EMPTY;
+        if (StringUtils.isBlank(message)) {
+            return StringUtils.EMPTY;
         }
         return realThrowable.getClass().getName() + ": " + message;
     }
@@ -297,7 +297,7 @@ public class SqlLogInterceptor implements Interceptor {
             return value.toString();
         }
         if (value instanceof Date date) {
-            return quote(DateUtil.formatDateTime(date));
+            return quote(DateUtils.formatDateTime(date));
         }
         if (value instanceof LocalDateTime localDateTime) {
             return quote(localDateTime.format(DATE_TIME_FORMATTER));
@@ -346,7 +346,7 @@ public class SqlLogInterceptor implements Interceptor {
         for (int i = 0; i < total; i++) {
             int start = i * CHUNK_SIZE;
             int end = Math.min(start + CHUNK_SIZE, message.length());
-            print(StrUtil.format("sqlLogId={} part={}/{} {}", sqlLogId, i + 1, total, message.substring(start, end)));
+            print(StringUtils.format("sqlLogId={} part={}/{} {}", sqlLogId, i + 1, total, message.substring(start, end)));
         }
     }
 
@@ -378,7 +378,7 @@ public class SqlLogInterceptor implements Interceptor {
      * @return true 使用日志系统输出，false 使用控制台输出
      */
     private boolean isLogOutput() {
-        return StrUtil.equalsIgnoreCase("log", sqlLogProperties.getOutput());
+        return StringUtils.equalsIgnoreCase("log", sqlLogProperties.getOutput());
     }
 
 }

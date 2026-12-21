@@ -1,10 +1,9 @@
 package com.marvel.system.listener;
 
-import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.util.ObjectUtil;
-import cn.hutool.http.HtmlUtil;
 import com.marvel.common.core.exception.ServiceException;
+import com.marvel.common.core.utils.BeanCopies;
 import com.marvel.common.core.utils.StreamUtils;
+import com.marvel.common.core.utils.StringUtils;
 import com.marvel.common.core.utils.ValidatorUtils;
 import com.marvel.common.excel.core.ExcelListener;
 import com.marvel.common.excel.core.ExcelResult;
@@ -69,8 +68,8 @@ public class SysUserImportListener extends AnalysisEventListener<SysUserImportVo
         try {
             SysUserVo sysUser = userService.selectUserByUserName(userVo.getUserName());
             // 验证是否存在这个用户
-            if (ObjectUtil.isNull(sysUser)) {
-                SysUserBo user = BeanUtil.toBean(userVo, SysUserBo.class);
+            if (sysUser == null) {
+                SysUserBo user = BeanCopies.copy(userVo, SysUserBo.class);
                 ValidatorUtils.validate(user);
                 user.setPassword(password);
                 user.setCreateBy(operUserId);
@@ -79,7 +78,7 @@ public class SysUserImportListener extends AnalysisEventListener<SysUserImportVo
                 successMsg.append(NL).append(successNum).append("、账号 ").append(user.getUserName()).append(" 导入成功");
             } else if (isUpdateSupport) {
                 Long userId = sysUser.getUserId();
-                SysUserBo user = BeanUtil.toBean(userVo, SysUserBo.class);
+                SysUserBo user = BeanCopies.copy(userVo, SysUserBo.class);
                 user.setUserId(userId);
                 ValidatorUtils.validate(user);
                 user.setUpdateBy(operUserId);
@@ -92,7 +91,7 @@ public class SysUserImportListener extends AnalysisEventListener<SysUserImportVo
             }
         } catch (Exception e) {
             failureNum++;
-            String msg = NL + failureNum + "、账号 " + HtmlUtil.cleanHtmlTag(userVo.getUserName()) + " 导入失败：";
+            String msg = NL + failureNum + "、账号 " + StringUtils.stripTags(userVo.getUserName()) + " 导入失败：";
             String message = e.getMessage();
             if (e instanceof ConstraintViolationException cvException) {
                 message = StreamUtils.join(cvException.getConstraintViolations(), ConstraintViolation::getMessage, ", ");

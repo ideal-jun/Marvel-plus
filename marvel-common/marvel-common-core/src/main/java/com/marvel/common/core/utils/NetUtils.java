@@ -1,11 +1,8 @@
 package com.marvel.common.core.utils;
 
-import cn.hutool.core.lang.PatternPool;
-import cn.hutool.core.net.NetUtil;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import com.marvel.common.core.utils.regex.RegexUtils;
 
 import java.math.BigInteger;
 import java.net.Inet6Address;
@@ -19,7 +16,7 @@ import java.net.UnknownHostException;
  */
 @Slf4j
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public class NetUtils extends NetUtil {
+public class NetUtils {
 
     /**
      * 判断是否为IPv6地址
@@ -80,7 +77,21 @@ public class NetUtils extends NetUtil {
      * @return 是否为IPv4地址
      */
     public static boolean isIPv4(String ip) {
-        return RegexUtils.isMatch(PatternPool.IPV4, ip);
+        if (ip == null || !ip.matches("[0-9]{1,3}(?:[.][0-9]{1,3}){3}")) return false;
+        for (String part : ip.split("[.]")) {
+            if (Integer.parseInt(part) > 255) return false;
+        }
+        return true;
+    }
+
+    public static boolean isInnerIP(String ip) {
+        if (!isIPv4(ip)) return false;
+        try {
+            InetAddress address = InetAddress.getByName(ip);
+            return address.isSiteLocalAddress() || address.isLoopbackAddress() || address.isAnyLocalAddress();
+        } catch (UnknownHostException e) {
+            return false;
+        }
     }
 
     /**

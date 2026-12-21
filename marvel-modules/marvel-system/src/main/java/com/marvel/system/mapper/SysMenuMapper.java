@@ -1,6 +1,5 @@
 package com.marvel.system.mapper;
 
-import cn.hutool.core.collection.CollUtil;
 import com.github.yulichang.base.MPJBaseMapper;
 import com.marvel.common.core.constant.SystemConstants;
 import com.marvel.common.core.utils.StreamUtils;
@@ -14,6 +13,7 @@ import com.marvel.system.domain.SysUserRole;
 import com.marvel.system.domain.bo.SysMenuBo;
 import com.marvel.system.domain.vo.SysMenuVo;
 import com.marvel.system.domain.vo.SysRoleMenuPermVo;
+import org.springframework.util.CollectionUtils;
 
 import java.util.*;
 
@@ -70,7 +70,7 @@ public interface SysMenuMapper extends BaseMapperPlus<SysMenu, SysMenuVo>, MPJBa
      * @return 角色权限映射
      */
     default Map<Long, Set<String>> selectMenuPermsByRoleIds(Collection<Long> roleIds) {
-        if (CollUtil.isEmpty(roleIds)) {
+        if (CollectionUtils.isEmpty(roleIds)) {
             return Map.of();
         }
         List<SysRoleMenuPermVo> list = this.selectJoinList(SysRoleMenuPermVo.class, QueryBuilder.lambdaJoin("m", SysMenu.class)

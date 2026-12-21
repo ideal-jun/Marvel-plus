@@ -1,9 +1,9 @@
 package com.marvel.system.service.impl;
 
 import cn.dev33.satoken.stp.StpUtil;
-import cn.hutool.core.util.ArrayUtil;
 import com.marvel.common.json.sensitive.core.SensitiveService;
 import com.marvel.common.security.utils.LoginHelper;
+import org.apache.commons.lang3.ArrayUtils;
 import org.springframework.stereotype.Service;
 
 /**
@@ -29,8 +29,8 @@ public class SysSensitiveServiceImpl implements SensitiveService {
         if (!LoginHelper.isLogin()) {
             return true;
         }
-        boolean roleExist = ArrayUtil.isNotEmpty(roleKey);
-        boolean permsExist = ArrayUtil.isNotEmpty(perms);
+        boolean roleExist = ArrayUtils.isNotEmpty(roleKey);
+        boolean permsExist = ArrayUtils.isNotEmpty(perms);
         if (roleExist && permsExist) {
             if (StpUtil.hasRoleOr(roleKey) && StpUtil.hasPermissionOr(perms)) {
                 return false;

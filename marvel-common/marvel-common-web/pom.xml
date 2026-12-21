@@ -54,11 +54,6 @@
             </exclusions>
         </dependency>
 
-        <!-- Hutool 加密工具 -->
-        <dependency>
-            <groupId>cn.hutool</groupId>
-            <artifactId>hutool-crypto</artifactId>
-        </dependency>
     </dependencies>
 
 </project>

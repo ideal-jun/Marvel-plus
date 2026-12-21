@@ -1,22 +1,23 @@
 package com.marvel.common.encrypt.utils;
 
-import cn.hutool.core.codec.Base64;
-import cn.hutool.core.util.ArrayUtil;
-import cn.hutool.core.util.StrUtil;
-import cn.hutool.crypto.SecureUtil;
-import cn.hutool.crypto.asymmetric.KeyType;
-import cn.hutool.crypto.asymmetric.RSA;
+import com.marvel.common.core.utils.StringUtils;
+import org.apache.commons.lang3.ArrayUtils;
 
+import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
+import java.security.Key;
 import java.security.KeyFactory;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.interfaces.RSAKey;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.security.spec.X509EncodedKeySpec;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.Map;
+import javax.crypto.Cipher;
+import javax.crypto.spec.SecretKeySpec;
 
 /**
  * 安全相关工具类
@@ -24,6 +25,30 @@ import java.util.Map;
  * @author 老马
  */
 public class EncryptUtils {
+
+    // 与现有前端报文的填充方式及 Base64 编码保持一致。
+    private static String transform(String data, Key key, int mode) {
+        boolean encrypt = mode == Cipher.ENCRYPT_MODE;
+        byte[] input = encrypt ? data.getBytes(StandardCharsets.UTF_8) : Base64.getDecoder().decode(data);
+        try {
+            Cipher cipher = Cipher.getInstance(key instanceof RSAKey ? "RSA/ECB/PKCS1Padding" : "AES/ECB/PKCS5Padding");
+            cipher.init(mode, key);
+            byte[] output;
+            if (key instanceof RSAKey rsa) {
+                int block = (rsa.getModulus().bitLength() + 7) / 8 - (encrypt ? 11 : 0);
+                ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+                for (int offset = 0; offset < input.length; offset += block) {
+                    buffer.writeBytes(cipher.doFinal(input, offset, Math.min(block, input.length - offset)));
+                }
+                output = buffer.toByteArray();
+            } else {
+                output = cipher.doFinal(input);
+            }
+            return encrypt ? Base64.getEncoder().encodeToString(output) : new String(output, StandardCharsets.UTF_8);
+        } catch (GeneralSecurityException e) {
+            throw new IllegalArgumentException("报文处理失败", e);
+        }
+    }
 
     /**
      * RSA密钥最小位数
@@ -47,7 +72,7 @@ public class EncryptUtils {
      * @return 加密后字符串
      */
     public static String encryptByBase64(String data) {
-        return Base64.encode(data, StandardCharsets.UTF_8);
+        return Base64.getEncoder().encodeToString(data.getBytes(StandardCharsets.UTF_8));
     }
 
     /**
@@ -57,7 +82,7 @@ public class EncryptUtils {
      * @return 解密后字符串
      */
     public static String decryptByBase64(String data) {
-        return Base64.decodeStr(data, StandardCharsets.UTF_8);
+        return new String(Base64.getDecoder().decode(data), StandardCharsets.UTF_8);
     }
 
     /**
@@ -68,15 +93,15 @@ public class EncryptUtils {
      * @return 加密后字符串, 采用Base64编码
      */
     public static String encryptByAes(String data, String password) {
-        if (StrUtil.isBlank(password)) {
+        if (StringUtils.isBlank(password)) {
             throw new IllegalArgumentException("AES需要传入秘钥信息");
         }
         // aes算法的秘钥要求是16位、24位、32位
         int[] array = {16, 24, 32};
-        if (!ArrayUtil.contains(array, password.length())) {
+        if (!ArrayUtils.contains(array, password.length())) {
             throw new IllegalArgumentException("AES秘钥长度要求为16位、24位、32位");
         }
-        return SecureUtil.aes(password.getBytes(StandardCharsets.UTF_8)).encryptBase64(data, StandardCharsets.UTF_8);
+        return transform(data, new SecretKeySpec(password.getBytes(StandardCharsets.UTF_8), "AES"), Cipher.ENCRYPT_MODE);
     }
 
     /**
@@ -87,15 +112,15 @@ public class EncryptUtils {
      * @return 解密后字符串
      */
     public static String decryptByAes(String data, String password) {
-        if (StrUtil.isBlank(password)) {
+        if (StringUtils.isBlank(password)) {
             throw new IllegalArgumentException("AES需要传入秘钥信息");
         }
         // aes算法的秘钥要求是16位、24位、32位
         int[] array = {16, 24, 32};
-        if (!ArrayUtil.contains(array, password.length())) {
+        if (!ArrayUtils.contains(array, password.length())) {
             throw new IllegalArgumentException("AES秘钥长度要求为16位、24位、32位");
         }
-        return SecureUtil.aes(password.getBytes(StandardCharsets.UTF_8)).decryptStr(data, StandardCharsets.UTF_8);
+        return transform(data, new SecretKeySpec(password.getBytes(StandardCharsets.UTF_8), "AES"), Cipher.DECRYPT_MODE);
     }
 
     /**
@@ -109,8 +134,8 @@ public class EncryptUtils {
             KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance("RSA");
             keyPairGenerator.initialize(MIN_RSA_KEY_SIZE);
             KeyPair keyPair = keyPairGenerator.generateKeyPair();
-            keyMap.put(PRIVATE_KEY, java.util.Base64.getEncoder().encodeToString(keyPair.getPrivate().getEncoded()));
-            keyMap.put(PUBLIC_KEY, java.util.Base64.getEncoder().encodeToString(keyPair.getPublic().getEncoded()));
+            keyMap.put(PRIVATE_KEY, Base64.getEncoder().encodeToString(keyPair.getPrivate().getEncoded()));
+            keyMap.put(PUBLIC_KEY, Base64.getEncoder().encodeToString(keyPair.getPublic().getEncoded()));
             return keyMap;
         } catch (GeneralSecurityException e) {
             throw new IllegalStateException("生成RSA密钥失败", e);
@@ -125,12 +150,10 @@ public class EncryptUtils {
      * @return 加密后字符串, 采用Base64编码
      */
     public static String encryptByRsa(String data, String publicKey) {
-        if (StrUtil.isBlank(publicKey)) {
+        if (StringUtils.isBlank(publicKey)) {
             throw new IllegalArgumentException("RSA需要传入公钥进行加密");
         }
-        validateRsaPublicKey(publicKey);
-        RSA rsa = SecureUtil.rsa(null, publicKey);
-        return rsa.encryptBase64(data, StandardCharsets.UTF_8, KeyType.PublicKey);
+        return transform(data, publicKey(publicKey), Cipher.ENCRYPT_MODE);
     }
 
     /**
@@ -141,12 +164,10 @@ public class EncryptUtils {
      * @return 解密后字符串
      */
     public static String decryptByRsa(String data, String privateKey) {
-        if (StrUtil.isBlank(privateKey)) {
+        if (StringUtils.isBlank(privateKey)) {
             throw new IllegalArgumentException("RSA需要传入私钥进行解密");
         }
-        validateRsaPrivateKey(privateKey);
-        RSA rsa = SecureUtil.rsa(privateKey, null);
-        return rsa.decryptStr(data, KeyType.PrivateKey, StandardCharsets.UTF_8);
+        return transform(data, privateKey(privateKey), Cipher.DECRYPT_MODE);
     }
 
     /**
@@ -155,13 +176,18 @@ public class EncryptUtils {
      * @param publicKey 公钥
      */
     public static void validateRsaPublicKey(String publicKey) {
-        if (StrUtil.isBlank(publicKey)) {
+        publicKey(publicKey);
+    }
+
+    private static Key publicKey(String publicKey) {
+        if (StringUtils.isBlank(publicKey)) {
             throw new IllegalArgumentException("RSA需要传入公钥");
         }
         try {
-            byte[] keyBytes = java.util.Base64.getDecoder().decode(publicKey);
-            RSAKey rsaKey = (RSAKey) KeyFactory.getInstance("RSA").generatePublic(new X509EncodedKeySpec(keyBytes));
-            validateRsaKeySize(rsaKey);
+            byte[] keyBytes = Base64.getDecoder().decode(publicKey);
+            Key rsaKey = KeyFactory.getInstance("RSA").generatePublic(new X509EncodedKeySpec(keyBytes));
+            validateRsaKeySize((RSAKey) rsaKey);
+            return rsaKey;
         } catch (IllegalArgumentException | GeneralSecurityException e) {
             throw new IllegalArgumentException("RSA公钥格式错误或密钥长度低于" + MIN_RSA_KEY_SIZE + "位", e);
         }
@@ -173,13 +199,18 @@ public class EncryptUtils {
      * @param privateKey 私钥
      */
     public static void validateRsaPrivateKey(String privateKey) {
-        if (StrUtil.isBlank(privateKey)) {
+        privateKey(privateKey);
+    }
+
+    private static Key privateKey(String privateKey) {
+        if (StringUtils.isBlank(privateKey)) {
             throw new IllegalArgumentException("RSA需要传入私钥");
         }
         try {
-            byte[] keyBytes = java.util.Base64.getDecoder().decode(privateKey);
-            RSAKey rsaKey = (RSAKey) KeyFactory.getInstance("RSA").generatePrivate(new PKCS8EncodedKeySpec(keyBytes));
-            validateRsaKeySize(rsaKey);
+            byte[] keyBytes = Base64.getDecoder().decode(privateKey);
+            Key rsaKey = KeyFactory.getInstance("RSA").generatePrivate(new PKCS8EncodedKeySpec(keyBytes));
+            validateRsaKeySize((RSAKey) rsaKey);
+            return rsaKey;
         } catch (IllegalArgumentException | GeneralSecurityException e) {
             throw new IllegalArgumentException("RSA私钥格式错误或密钥长度低于" + MIN_RSA_KEY_SIZE + "位", e);
         }

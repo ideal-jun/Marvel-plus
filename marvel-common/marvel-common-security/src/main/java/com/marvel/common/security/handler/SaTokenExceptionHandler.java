@@ -3,12 +3,12 @@ package com.marvel.common.security.handler;
 import cn.dev33.satoken.exception.NotLoginException;
 import cn.dev33.satoken.exception.NotPermissionException;
 import cn.dev33.satoken.exception.NotRoleException;
-import cn.hutool.http.HttpStatus;
 import com.marvel.common.core.domain.R;
 import com.marvel.common.core.utils.ServletUtils;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -37,7 +37,7 @@ public class SaTokenExceptionHandler {
         String requestURI = ServletUtils.logPath(request);
         String reason = e instanceof NotRoleException ? "角色权限校验失败" : "权限码校验失败";
         log.error("请求地址'{}',{}'{}'", requestURI, reason, e.getMessage());
-        return R.fail(HttpStatus.HTTP_FORBIDDEN, "没有访问权限，请联系管理员授权");
+        return R.fail(HttpStatus.FORBIDDEN.value(), "没有访问权限，请联系管理员授权");
     }
 
     /**
@@ -52,7 +52,7 @@ public class SaTokenExceptionHandler {
         String requestURI = ServletUtils.logPath(request);
         log.warn("请求地址'{}',认证失败,类型'{}'", requestURI, e.getType());
         if (request.getServletPath().equals(messagePath)) {
-            return ResponseEntity.status(HttpStatus.HTTP_UNAUTHORIZED).build();
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED.value()).build();
         }
         String msg = switch (e.getType()) {
             case NotLoginException.TOKEN_TIMEOUT,
@@ -61,7 +61,7 @@ public class SaTokenExceptionHandler {
             case NotLoginException.KICK_OUT -> "账号已被管理员强制下线";
             default -> "登录状态异常，请重新登录";
         };
-        return ResponseEntity.ok(R.fail(HttpStatus.HTTP_UNAUTHORIZED, msg));
+        return ResponseEntity.ok(R.fail(HttpStatus.UNAUTHORIZED.value(), msg));
     }
 
 }

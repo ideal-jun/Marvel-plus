@@ -1,19 +1,18 @@
 package com.marvel.workflow.liteflow.operation;
 
-import cn.hutool.core.util.ObjectUtil;
+import com.marvel.common.core.exception.ServiceException;
+import com.marvel.common.mybatis.core.query.QueryBuilder;
+import com.marvel.workflow.common.ConditionalOnEnable;
+import com.marvel.workflow.common.enums.TaskOperationEnum;
+import com.marvel.workflow.domain.context.TaskOperationContext;
 import com.yomahub.liteflow.annotation.LiteflowComponent;
 import com.yomahub.liteflow.core.NodeComponent;
 import lombok.RequiredArgsConstructor;
-import com.marvel.common.core.exception.ServiceException;
-import com.marvel.common.mybatis.core.query.QueryBuilder;
 import org.dromara.warm.flow.core.entity.Task;
 import org.dromara.warm.flow.core.enums.CooperateType;
 import org.dromara.warm.flow.core.service.TaskService;
 import org.dromara.warm.flow.orm.entity.FlowNode;
 import org.dromara.warm.flow.orm.mapper.FlowNodeMapper;
-import com.marvel.workflow.common.ConditionalOnEnable;
-import com.marvel.workflow.common.enums.TaskOperationEnum;
-import com.marvel.workflow.domain.context.TaskOperationContext;
 
 /**
  * 加载任务节点并校验操作约束。
@@ -32,14 +31,14 @@ public class TaskOpLoadComponent extends NodeComponent {
     public void process() {
         TaskOperationContext context = getContextBean(TaskOperationContext.class);
         Task task = taskService.getById(context.getTaskOperationBo().getTaskId());
-        if (ObjectUtil.isNull(task)) {
+        if (task == null) {
             throw new ServiceException("任务不存在！");
         }
         FlowNode flowNode = flowNodeMapper.selectOne(QueryBuilder.lambda(FlowNode.class)
             .eq(FlowNode::getNodeCode, task.getNodeCode())
             .eq(FlowNode::getDefinitionId, task.getDefinitionId())
             .build());
-        if (ObjectUtil.isNull(flowNode)) {
+        if (flowNode == null) {
             throw new ServiceException("流程节点不存在");
         }
         if ((context.getOperation() == TaskOperationEnum.ADD_SIGNATURE || context.getOperation() == TaskOperationEnum.REDUCTION_SIGNATURE)

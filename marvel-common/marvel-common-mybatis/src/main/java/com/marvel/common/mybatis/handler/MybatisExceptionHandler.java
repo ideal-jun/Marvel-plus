@@ -1,7 +1,6 @@
 package com.marvel.common.mybatis.handler;
 
 import cn.dev33.satoken.exception.NotLoginException;
-import cn.hutool.http.HttpStatus;
 import com.baomidou.dynamic.datasource.exception.CannotFindDataSourceException;
 import com.marvel.common.core.domain.R;
 import com.marvel.common.core.utils.ServletUtils;
@@ -9,6 +8,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.mybatis.spring.MyBatisSystemException;
 import org.springframework.dao.DuplicateKeyException;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -32,7 +32,7 @@ public class MybatisExceptionHandler {
     public R<Void> handleDuplicateKeyException(DuplicateKeyException e, HttpServletRequest request) {
         String requestURI = ServletUtils.logPath(request);
         log.error("请求地址'{}',数据库中已存在记录", requestURI);
-        return R.fail(HttpStatus.HTTP_CONFLICT, "数据库中已存在该记录，请联系管理员确认");
+        return R.fail(HttpStatus.CONFLICT.value(), "数据库中已存在该记录，请联系管理员确认");
     }
 
     /**
@@ -48,14 +48,14 @@ public class MybatisExceptionHandler {
         Throwable root = getRootCause(e);
         if (root instanceof NotLoginException) {
             log.error("请求地址'{}',认证失败'{}',无法访问系统资源", requestURI, root.getMessage());
-            return R.fail(HttpStatus.HTTP_UNAUTHORIZED, "认证失败，无法访问系统资源");
+            return R.fail(HttpStatus.UNAUTHORIZED.value(), "认证失败，无法访问系统资源");
         }
         if (root instanceof CannotFindDataSourceException) {
             log.error("请求地址'{}', 未找到数据源", requestURI);
-            return R.fail(HttpStatus.HTTP_INTERNAL_ERROR, "未找到数据源，请联系管理员确认");
+            return R.fail(HttpStatus.INTERNAL_SERVER_ERROR.value(), "未找到数据源，请联系管理员确认");
         }
         log.error("请求地址'{}', Mybatis系统异常，类型 {}", requestURI, root.getClass().getSimpleName());
-        return R.fail(HttpStatus.HTTP_INTERNAL_ERROR, "数据库操作失败，请联系管理员");
+        return R.fail(HttpStatus.INTERNAL_SERVER_ERROR.value(), "数据库操作失败，请联系管理员");
     }
 
     /**

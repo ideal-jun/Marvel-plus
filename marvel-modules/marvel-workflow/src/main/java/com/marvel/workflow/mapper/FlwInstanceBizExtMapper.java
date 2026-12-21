@@ -1,6 +1,5 @@
 package com.marvel.workflow.mapper;
 
-import cn.hutool.core.util.ObjectUtil;
 import com.marvel.common.mybatis.core.mapper.BaseMapperPlus;
 import com.marvel.workflow.domain.FlowInstanceBizExt;
 
@@ -26,7 +25,7 @@ public interface FlwInstanceBizExtMapper extends BaseMapperPlus<FlowInstanceBizE
             .eq(FlowInstanceBizExt::getInstanceId, entity.getInstanceId())
             .one();
 
-        if (ObjectUtil.isNotNull(exist)) {
+        if (exist != null) {
             // 存在就带上主键更新
             entity.setId(exist.getId());
             return updateById(entity);

@@ -1,6 +1,5 @@
 package com.marvel.workflow.service.impl;
 
-import cn.hutool.core.collection.CollUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -22,6 +21,7 @@ import com.marvel.workflow.service.FlwSpelService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -140,7 +140,7 @@ public class FlwSpelServiceImpl implements FlwSpelService {
 
     @Override
     public Map<String, String> selectRemarksBySpels(List<String> viewSpels) {
-        if (CollUtil.isEmpty(viewSpels)) {
+        if (CollectionUtils.isEmpty(viewSpels)) {
             return Collections.emptyMap();
         }
         List<FlowSpel> list = spelMapper.lambda()

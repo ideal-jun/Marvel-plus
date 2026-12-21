@@ -1,6 +1,6 @@
 # Marvel-Plus
 
-Marvel-Plus 是基于 [RuoYi-Vue-Plus v6.1.0](https://gitee.com/dromara/RuoYi-Vue-Plus/tree/v6.1.0) 改造的模块化单体后台，配套前端为 `marvel-admin-vuetify`。上游介绍保存在[原版说明](docs/upstream.md)，版权和授权条款见 [LICENSE](LICENSE)。
+Marvel-Plus 是模块化单体后台，配套前端为 `marvel-admin-vuetify`。版权和授权条款见 [LICENSE](LICENSE)。
 
 ## 模块
 

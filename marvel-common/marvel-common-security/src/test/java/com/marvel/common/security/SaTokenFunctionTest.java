@@ -2,17 +2,17 @@ package com.marvel.common.security;
 
 import cn.dev33.satoken.exception.NotLoginException;
 import cn.dev33.satoken.exception.NotPermissionException;
-import cn.hutool.http.HttpStatus;
 import com.marvel.common.core.domain.R;
+import com.marvel.common.core.exception.ServiceException;
+import com.marvel.common.core.service.PermissionService;
 import com.marvel.common.security.core.dao.PlusSaTokenDao;
 import com.marvel.common.security.core.service.SaPermissionImpl;
 import com.marvel.common.security.handler.SaTokenExceptionHandler;
-import com.marvel.common.security.utils.LoginHelper;
-import com.marvel.common.core.exception.ServiceException;
-import com.marvel.common.core.service.PermissionService;
 import com.marvel.common.security.model.LoginUser;
+import com.marvel.common.security.utils.LoginHelper;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -37,7 +37,7 @@ class SaTokenFunctionTest {
 
         R<Void> result = handler.handleNotAccessException(new NotPermissionException("system:user:list"), request);
 
-        assertEquals(HttpStatus.HTTP_FORBIDDEN, result.getCode());
+        assertEquals(HttpStatus.FORBIDDEN.value(), result.getCode());
         assertEquals("没有访问权限，请联系管理员授权", result.getMsg());
     }
 
@@ -67,7 +67,7 @@ class SaTokenFunctionTest {
 
         var response = handler.handleNotLoginException(expired, request);
 
-        assertEquals(HttpStatus.HTTP_UNAUTHORIZED, response.getStatusCode().value());
+        assertEquals(HttpStatus.UNAUTHORIZED.value(), response.getStatusCode().value());
         assertEquals(null, response.getBody());
     }
 

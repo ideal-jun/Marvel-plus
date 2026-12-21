@@ -1,6 +1,5 @@
 package com.marvel.integration;
 
-import cn.hutool.extra.spring.SpringUtil;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.MybatisSqlSessionFactoryBuilder;
 import com.baomidou.mybatisplus.core.config.GlobalConfig;
@@ -9,6 +8,7 @@ import com.baomidou.mybatisplus.core.toolkit.GlobalConfigUtils;
 import com.github.yulichang.injector.MPJSqlInjector;
 import com.marvel.auth.api.SessionApi;
 import com.marvel.common.core.service.DictService;
+import com.marvel.common.core.utils.SpringUtils;
 import com.marvel.resource.api.MessageApi;
 import com.marvel.resource.mapper.*;
 import com.marvel.resource.mapper.AsyncTaskMapper;
@@ -19,10 +19,6 @@ import com.marvel.system.mapper.*;
 import com.marvel.system.service.*;
 import com.marvel.system.service.impl.*;
 import io.github.linpeilie.Converter;
-import java.util.List;
-import java.util.Optional;
-import java.util.concurrent.atomic.AtomicLong;
-import javax.sql.DataSource;
 import org.apache.ibatis.mapping.Environment;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.mybatis.spring.transaction.SpringManagedTransactionFactory;
@@ -41,6 +37,12 @@ import org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseType;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 import tools.jackson.databind.json.JsonMapper;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.atomic.AtomicLong;
+import javax.sql.DataSource;
+
 import static org.mockito.Mockito.*;
 
 /** 只装配被测 Service、真实 Mapper 和内存数据库，不读取应用数据源配置。 */
@@ -76,8 +78,8 @@ class IsolatedDatabase {
     }
 
     @Bean
-    SpringUtil springUtil() {
-        return new SpringUtil();
+    SpringUtils springUtil() {
+        return new SpringUtils();
     }
 
     @Bean

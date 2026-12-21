@@ -1,12 +1,11 @@
 package com.marvel.common.json.sensitive.handler;
 
-import cn.hutool.core.util.ObjectUtil;
-import lombok.extern.slf4j.Slf4j;
 import com.marvel.common.json.enhance.JsonEnhancementContext;
 import com.marvel.common.json.enhance.JsonFieldContext;
 import com.marvel.common.json.enhance.JsonFieldProcessor;
 import com.marvel.common.json.sensitive.annotation.Sensitive;
 import com.marvel.common.json.sensitive.core.SensitiveService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.annotation.Order;
 
@@ -45,7 +44,7 @@ public class SensitiveJsonFieldProcessor implements JsonFieldProcessor {
         if (sensitive == null || !(value instanceof String text)) {
             return value;
         }
-        if (ObjectUtil.isNotNull(sensitiveService) && sensitiveService.isSensitive(sensitive.roleKey(), sensitive.perms())) {
+        if (sensitiveService != null && sensitiveService.isSensitive(sensitive.roleKey(), sensitive.perms())) {
             return sensitive.strategy().desensitizer().apply(text);
         }
         return text;

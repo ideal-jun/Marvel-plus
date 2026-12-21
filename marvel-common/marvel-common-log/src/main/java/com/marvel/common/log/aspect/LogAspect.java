@@ -1,8 +1,5 @@
 package com.marvel.common.log.aspect;
 
-import cn.hutool.core.map.MapUtil;
-import cn.hutool.core.util.ArrayUtil;
-import cn.hutool.core.util.ObjectUtil;
 import com.marvel.common.core.constant.SystemConstants;
 import com.marvel.common.core.utils.ServletUtils;
 import com.marvel.common.core.utils.SpringUtils;
@@ -15,9 +12,8 @@ import com.marvel.common.security.model.LoginUser;
 import com.marvel.common.security.utils.LoginHelper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import java.lang.reflect.Array;
-import java.util.*;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.time.StopWatch;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -25,8 +21,12 @@ import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.http.HttpMethod;
+import org.springframework.util.CollectionUtils;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.lang.reflect.Array;
+import java.util.*;
 
 /**
  * 操作日志记录处理
@@ -95,7 +95,7 @@ public class LogAspect {
             operLog.setOperIp(ip);
             operLog.setOperUrl(limit(ServletUtils.logPath(request), MAX_URL_LENGTH));
             LoginUser loginUser = LoginHelper.getLoginUser();
-            if (ObjectUtil.isNotNull(loginUser)) {
+            if (loginUser != null) {
                 operLog.setOperName(loginUser.getUsername());
                 operLog.setUserId(loginUser.getUserId());
                 operLog.setDeptId(loginUser.getDeptId());
@@ -150,7 +150,7 @@ public class LogAspect {
             setRequestValue(joinPoint, operLog, log.excludeParamNames());
         }
         // 是否需要保存response，参数和值
-        if (log.isSaveResponseData() && ObjectUtil.isNotNull(jsonResult)) {
+        if (log.isSaveResponseData() && jsonResult != null) {
             operLog.setJsonResult(limit(JsonUtils.toJsonString(jsonResult), MAX_CONTENT_LENGTH));
         }
     }
@@ -166,12 +166,12 @@ public class LogAspect {
     private void setRequestValue(JoinPoint joinPoint, OperLogEvent operLog, String[] excludeParamNames) throws Exception {
         Map<String, String> paramsMap = ServletUtils.getParamMap(ServletUtils.getRequest());
         String requestMethod = operLog.getRequestMethod();
-        if (MapUtil.isEmpty(paramsMap) && StringUtils.equalsAny(requestMethod, HttpMethod.PUT.name(), HttpMethod.POST.name(), HttpMethod.DELETE.name())) {
+        if (CollectionUtils.isEmpty(paramsMap) && StringUtils.equalsAny(requestMethod, HttpMethod.PUT.name(), HttpMethod.POST.name(), HttpMethod.DELETE.name())) {
             String params = argsArrayToString(joinPoint.getArgs(), excludeParamNames);
             operLog.setOperParam(limit(params, MAX_CONTENT_LENGTH));
         } else {
-            MapUtil.removeAny(paramsMap, SystemConstants.EXCLUDE_PROPERTIES);
-            MapUtil.removeAny(paramsMap, excludeParamNames);
+            for (String key : SystemConstants.EXCLUDE_PROPERTIES) paramsMap.remove(key);
+            for (String key : excludeParamNames) paramsMap.remove(key);
             operLog.setOperParam(limit(JsonUtils.toJsonString(paramsMap), MAX_CONTENT_LENGTH));
         }
     }
@@ -185,12 +185,12 @@ public class LogAspect {
      */
     private String argsArrayToString(Object[] paramsArray, String[] excludeParamNames) {
         StringJoiner params = new StringJoiner(" ");
-        if (ArrayUtil.isEmpty(paramsArray)) {
+        if (ArrayUtils.isEmpty(paramsArray)) {
             return params.toString();
         }
-        String[] exclude = ArrayUtil.addAll(excludeParamNames, SystemConstants.EXCLUDE_PROPERTIES);
+        String[] exclude = ArrayUtils.addAll(excludeParamNames, SystemConstants.EXCLUDE_PROPERTIES);
         for (Object o : paramsArray) {
-            if (ObjectUtil.isNotNull(o) && !isFilterObject(o)) {
+            if (o != null && !isFilterObject(o)) {
                 params.add(serializeArg(o, exclude));
             }
         }

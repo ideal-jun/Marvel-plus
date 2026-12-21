@@ -1,15 +1,14 @@
 package com.marvel.common.encrypt.filter;
 
-import cn.hutool.core.util.ObjectUtil;
-import jakarta.servlet.*;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 import com.marvel.common.core.constant.HttpStatus;
 import com.marvel.common.core.exception.ServiceException;
 import com.marvel.common.core.utils.StringUtils;
 import com.marvel.common.encrypt.annotation.ApiEncrypt;
 import com.marvel.common.encrypt.properties.ApiDecryptProperties;
 import com.marvel.common.encrypt.utils.EncryptUtils;
+import jakarta.servlet.*;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpMethod;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerExceptionResolver;
@@ -17,6 +16,7 @@ import org.springframework.web.servlet.HandlerExecutionChain;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
 import java.io.IOException;
+import java.util.Objects;
 
 
 /**
@@ -75,7 +75,7 @@ public class CryptoFilter implements Filter {
                 requestWrapper = new DecryptRequestBodyWrapper(servletRequest, properties.getPrivateKey(), properties.getHeaderFlag());
             } else {
                 // 是否有注解，有就报错，没有放行
-                if (ObjectUtil.isNotNull(apiEncrypt)) {
+                if (apiEncrypt != null) {
                     handlerExceptionResolver.resolveException(
                         servletRequest, servletResponse, null,
                         new ServiceException("没有访问权限，请联系管理员授权", HttpStatus.FORBIDDEN));
@@ -91,8 +91,8 @@ public class CryptoFilter implements Filter {
         }
 
         chain.doFilter(
-            ObjectUtil.defaultIfNull(requestWrapper, request),
-            ObjectUtil.defaultIfNull(responseWrapper, response));
+            Objects.requireNonNullElse(requestWrapper, request),
+            Objects.requireNonNullElse(responseWrapper, response));
 
         if (responseFlag) {
             // 对原始内容加密
@@ -113,9 +113,9 @@ public class CryptoFilter implements Filter {
         // 获取注解
         try {
             HandlerExecutionChain mappingHandler = requestMappingHandlerMapping.getHandler(servletRequest);
-            if (ObjectUtil.isNotNull(mappingHandler)) {
+            if (mappingHandler != null) {
                 Object handler = mappingHandler.getHandler();
-                if (ObjectUtil.isNotNull(handler)) {
+                if (handler != null) {
                     // 从handler获取注解
                     if (handler instanceof HandlerMethod handlerMethod) {
                         return handlerMethod.getMethodAnnotation(ApiEncrypt.class);

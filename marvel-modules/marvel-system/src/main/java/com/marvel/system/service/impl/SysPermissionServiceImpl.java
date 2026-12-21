@@ -1,6 +1,5 @@
 package com.marvel.system.service.impl;
 
-import cn.hutool.core.collection.CollUtil;
 import com.marvel.common.core.constant.SystemConstants;
 import com.marvel.common.core.utils.StreamUtils;
 import com.marvel.common.security.model.RoleDTO;
@@ -10,13 +9,12 @@ import com.marvel.system.service.SysPermissionService;
 import com.marvel.system.service.SysRoleService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 
 import java.util.*;
 
 /**
  * 用户权限处理
- *
- * @author ruoyi
  */
 @RequiredArgsConstructor
 @Service
@@ -63,7 +61,7 @@ public class SysPermissionServiceImpl implements SysPermissionService {
 
     @Override
     public Map<String, List<Long>> getDataScopeRoleMap(List<RoleDTO> roles) {
-        if (CollUtil.isEmpty(roles)) {
+        if (CollectionUtils.isEmpty(roles)) {
             return Map.of();
         }
         List<Long> roleIds = StreamUtils.toList(roles, RoleDTO::getRoleId);

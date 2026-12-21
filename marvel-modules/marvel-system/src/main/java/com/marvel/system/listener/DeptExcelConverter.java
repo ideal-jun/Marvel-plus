@@ -1,8 +1,14 @@
 package com.marvel.system.listener;
 
-import cn.hutool.core.lang.tree.Tree;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
+import com.marvel.common.core.exception.ServiceException;
+import com.marvel.common.core.utils.SpringUtils;
+import com.marvel.common.core.utils.StringUtils;
+import com.marvel.common.core.utils.TreeBuildUtils;
+import com.marvel.common.core.utils.TreeNode;
+import com.marvel.system.domain.bo.SysDeptBo;
+import com.marvel.system.service.SysDeptService;
 import lombok.RequiredArgsConstructor;
 import org.apache.fesod.sheet.converters.Converter;
 import org.apache.fesod.sheet.enums.CellDataTypeEnum;
@@ -10,12 +16,6 @@ import org.apache.fesod.sheet.metadata.GlobalConfiguration;
 import org.apache.fesod.sheet.metadata.data.ReadCellData;
 import org.apache.fesod.sheet.metadata.data.WriteCellData;
 import org.apache.fesod.sheet.metadata.property.ExcelContentProperty;
-import com.marvel.common.core.exception.ServiceException;
-import com.marvel.common.core.utils.SpringUtils;
-import com.marvel.common.core.utils.StringUtils;
-import com.marvel.common.core.utils.TreeBuildUtils;
-import com.marvel.system.domain.bo.SysDeptBo;
-import com.marvel.system.service.SysDeptService;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -46,7 +46,7 @@ public class DeptExcelConverter implements Converter<Long> {
     private DeptMaps getDeptMaps() {
         SysDeptService deptService = SpringUtils.getBean(SysDeptService.class);
         return DEPT_CACHE.get(CACHE_KEY, k -> {
-            Map<String, Tree<Long>> deptPathToTreeMap = buildDeptPathMap(deptService);
+            Map<String, TreeNode<Long>> deptPathToTreeMap = buildDeptPathMap(deptService);
             Map<Long, String> idToName = new HashMap<>();
             Map<String, Long> nameToId = new HashMap<>();
             deptPathToTreeMap.forEach((name, treeNode) -> {
@@ -61,11 +61,11 @@ public class DeptExcelConverter implements Converter<Long> {
     /**
      * 构建部门路径 → 树节点映射，供 Converter 和 Options 共用
      */
-    private Map<String, Tree<Long>> buildDeptPathMap(SysDeptService deptService) {
+    private Map<String, TreeNode<Long>> buildDeptPathMap(SysDeptService deptService) {
         return TreeBuildUtils.buildTreeNodeMap(
             deptService.selectDeptTreeList(new SysDeptBo()),
             "/",
-            Tree::getName
+            TreeNode::getName
         );
     }
 

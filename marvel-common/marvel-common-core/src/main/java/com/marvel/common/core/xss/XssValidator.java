@@ -1,10 +1,8 @@
 package com.marvel.common.core.xss;
 
-import cn.hutool.core.util.ReUtil;
-import cn.hutool.http.HtmlUtil;
+import com.marvel.common.core.utils.StringUtils;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
-import com.marvel.common.core.utils.StringUtils;
 
 /**
  * 自定义xss校验注解实现
@@ -25,7 +23,7 @@ public class XssValidator implements ConstraintValidator<Xss, String> {
         if (StringUtils.isBlank(value)) {
             return true;
         }
-        return !ReUtil.contains(HtmlUtil.RE_HTML_MARK, value);
+        return value.equals(StringUtils.stripTags(value));
     }
 
 }

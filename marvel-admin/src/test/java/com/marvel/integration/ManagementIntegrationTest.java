@@ -1,6 +1,5 @@
 package com.marvel.integration;
 
-import cn.hutool.crypto.digest.BCrypt;
 import com.marvel.common.core.constant.SystemConstants;
 import com.marvel.common.core.exception.ServiceException;
 import com.marvel.common.security.utils.LoginHelper;
@@ -16,10 +15,12 @@ import com.marvel.system.service.SysUserService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.bcrypt.BCrypt;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 
 import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mockStatic;
 

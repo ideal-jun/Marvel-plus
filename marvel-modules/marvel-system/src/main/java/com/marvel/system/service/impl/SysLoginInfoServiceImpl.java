@@ -1,10 +1,9 @@
 package com.marvel.system.service.impl;
 
-import cn.hutool.http.useragent.UserAgent;
-import cn.hutool.http.useragent.UserAgentUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.marvel.common.core.constant.Constants;
 import com.marvel.common.core.domain.PageResult;
+import com.marvel.common.core.utils.ClientInfo;
 import com.marvel.common.core.utils.MapstructUtils;
 import com.marvel.common.core.utils.StringUtils;
 import com.marvel.common.core.utils.ip.AddressUtils;
@@ -43,7 +42,7 @@ public class SysLoginInfoServiceImpl implements SysLoginInfoService {
     @EventListener
     @Override
     public void recordLoginInfo(LoginInfoEvent loginInfoEvent) {
-        UserAgent userAgent = UserAgentUtil.parse(loginInfoEvent.getUserAgent());
+        ClientInfo userAgent = ClientInfo.parse(loginInfoEvent.getUserAgent());
         String ip = loginInfoEvent.getIp();
         String address = AddressUtils.getRealAddressByIP(ip);
         String s = getBlock(ip) +
@@ -54,9 +53,9 @@ public class SysLoginInfoServiceImpl implements SysLoginInfoService {
         // 打印信息到日志
         log.info(s, loginInfoEvent.getArgs());
         // 获取客户端操作系统
-        String os = userAgent.getOs().getName();
+        String os = userAgent.os();
         // 获取客户端浏览器
-        String browser = userAgent.getBrowser().getName();
+        String browser = userAgent.browser();
         // 封装对象
         SysLoginInfoBo loginInfo = new SysLoginInfoBo();
         loginInfo.setUserName(loginInfoEvent.getUsername());
