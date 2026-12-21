@@ -132,6 +132,24 @@ class MybatisPlusH2IntegrationTest {
     }
 
     @Test
+    @DisplayName("联表 Mapper 的默认分页方法保留权限过滤和总数")
+    void shouldPageEntitiesAndMapsWithDataPermissions() {
+        try (SqlSession session = sqlSessionFactory.openSession()) {
+            AuditMapper mapper = session.getMapper(AuditMapper.class);
+            var query = new LambdaQueryWrapper<AuditRecord>().orderByAsc(AuditRecord::getId);
+
+            var entities = mapper.selectPage(new Page<>(2, 1), query);
+            assertEquals(2, entities.getTotal());
+            assertEquals(List.of(3L), entities.getRecords().stream().map(AuditRecord::getId).toList());
+
+            var maps = mapper.selectMapsPage(new Page<>(2, 1), query.select(AuditRecord::getId));
+            assertEquals(2, maps.getTotal());
+            assertEquals(1, maps.getRecords().size());
+            assertTrue(maps.getRecords().getFirst().containsValue(3L));
+        }
+    }
+
+    @Test
     @DisplayName("BaseMapperPlus 链式查询使用真实 Mapper SQL")
     void shouldExecuteMapperChain() {
         try (SqlSession session = sqlSessionFactory.openSession()) {

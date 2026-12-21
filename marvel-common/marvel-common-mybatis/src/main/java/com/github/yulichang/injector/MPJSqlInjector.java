@@ -91,13 +91,10 @@ public class MPJSqlInjector extends DefaultSqlInjector {
         List<String> methodList = Arrays.asList(
             "Update",
             "Delete",
-            "SelectOne",
             "SelectCount",
             "SelectMaps",
-            "SelectMapsPage",
             "SelectObjs",
-            "SelectList",
-            "SelectPage");
+            "SelectList");
         list.removeIf(i -> methodList.contains(i.getClass().getSimpleName()) &&
             Objects.equals(packageStr, i.getClass().getPackage().getName()));
         addAll(list, getWrapperMethod());
@@ -130,13 +127,11 @@ public class MPJSqlInjector extends DefaultSqlInjector {
     private List<AbstractMethod> getWrapperMethod() {
         List<AbstractMethod> list = new ArrayList<>();
         list.add(new com.github.yulichang.method.mp.Delete());
-        list.add(new com.github.yulichang.method.mp.SelectOne());
         list.add(new com.github.yulichang.method.mp.SelectCount());
         list.add(new com.github.yulichang.method.mp.SelectMaps());
-        list.add(new com.github.yulichang.method.mp.SelectMapsPage());
         list.add(new com.github.yulichang.method.mp.SelectObjs());
+        // MyBatis-Plus 3.5.19 的单条和分页查询由 BaseMapper 默认方法委托给 SelectList / SelectMaps。
         list.add(new com.github.yulichang.method.mp.SelectList());
-        list.add(new com.github.yulichang.method.mp.SelectPage());
         list.add(new com.github.yulichang.method.mp.Update());
         return list;
     }
