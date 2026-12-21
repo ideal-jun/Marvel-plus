@@ -38,8 +38,13 @@ public class SysNotice extends BaseEntity {
      */
     private String noticeContent;
 
+    private NoticeScope noticeScope;
+
+    /** 英文逗号分隔的部门或角色 ID。 */
+    private String targetIds;
+
     /**
-     * 公告状态（0正常 1关闭）
+     * 发布状态（0已发布 1未发布）
      */
     private String status;
 

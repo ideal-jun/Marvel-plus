@@ -10,9 +10,11 @@ import com.marvel.resource.service.AsyncTaskService;
 import com.marvel.resource.service.SysOssConfigService;
 import com.marvel.resource.service.impl.AsyncTaskServiceImpl;
 import com.marvel.system.api.event.OnlineUserCleanEvent;
+import com.marvel.system.domain.NoticeScope;
 import com.marvel.system.domain.bo.SysNoticeBo;
 import com.marvel.system.domain.bo.SysRoleBo;
 import com.marvel.system.service.*;
+import java.util.Arrays;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -92,18 +94,83 @@ class TransactionIntegrationTest {
     }
 
     @Test
+    void scopedNoticeTargetsActiveMembersOnly() {
+        jdbc.update("update sys_dept set status='0'");
+        jdbc.update("update sys_role set status='0'");
+        jdbc.update("insert into sys_user(user_id,dept_id,status) values (11,42,'0'),(12,43,'0'),(13,42,'1')");
+        jdbc.update("insert into sys_user_role values (12,7),(13,7)");
+        SysNoticeBo draft = new SysNoticeBo();
+        draft.setNoticeTitle("targeted");
+        draft.setNoticeType("1");
+        draft.setNoticeContent("正文");
+        draft.setNoticeScope(NoticeScope.DEPT);
+        assertThrows(ServiceException.class, () -> notices.insertNotice(draft));
+        draft.setTargetIds("13");
+        assertThrows(ServiceException.class, () -> notices.insertNotice(draft));
+        draft.setTargetIds("42");
+        notices.insertNotice(draft);
+        Long id = draft.getNoticeId();
+        String active = "select send_user_ids from sys_message where send_user_ids <> '-1'";
+        assertEquals("42", notices.selectNoticeById(id).getTargetIds());
+        notices.publish(id);
+        assertEquals(List.of("11", "12"), Arrays.stream(jdbc.queryForObject(active, String.class).split(",")).sorted().toList());
+        notices.unpublish(id);
+        draft.setTargetIds("42,43");
+        notices.updateNotice(draft);
+        jdbc.update("insert into sys_dept(dept_id,parent_id,ancestors,status) values (44,43,'0,42,43','0'),(45,0,'0','0')");
+        jdbc.update("insert into sys_user(user_id,dept_id,status) values (14,44,'0'),(15,45,'0')");
+        notices.publish(id);
+        assertEquals(List.of("11", "12", "14"), Arrays.stream(jdbc.queryForObject(active, String.class).split(",")).sorted().toList());
+        notices.unpublish(id);
+        draft.setTargetIds("43,45");
+        notices.updateNotice(draft);
+        notices.publish(id);
+        assertEquals(List.of("12", "14", "15"), Arrays.stream(jdbc.queryForObject(active, String.class).split(",")).sorted().toList());
+        notices.unpublish(id);
+        draft.setNoticeScope(NoticeScope.ROLE);
+        draft.setTargetIds("7");
+        notices.updateNotice(draft);
+        assertEquals(NoticeScope.ROLE, notices.selectNoticeById(id).getNoticeScope());
+        notices.publish(id);
+        assertEquals("12", jdbc.queryForObject(active, String.class));
+        notices.unpublish(id);
+        assertTrue(jdbc.queryForList(active).isEmpty());
+        draft.setNoticeScope(NoticeScope.ALL);
+        draft.setTargetIds("");
+        notices.updateNotice(draft);
+        assertEquals("", notices.selectNoticeById(id).getTargetIds());
+    }
+
+    @Test
     void noticeAndInboxCommitOrRollBackTogether() {
         SysNoticeBo notice = new SysNoticeBo();
         notice.setNoticeType("1");
+        notice.setNoticeScope(NoticeScope.ALL);
         notice.setNoticeTitle("rollback");
-        assertThrows(DataIntegrityViolationException.class, () -> notices.insertNotice(notice));
-        assertEquals(0, jdbc.queryForObject("select count(*) from sys_notice", Integer.class));
+        notice.setStatus("0");
+        notice.setNoticeContent("正文");
+        notices.insertNotice(notice);
+        Long id = notice.getNoticeId();
+        assertThrows(DataIntegrityViolationException.class, () -> notices.publish(id));
+        assertEquals("1", jdbc.queryForObject("select status from sys_notice", String.class));
         assertEquals(0, jdbc.queryForObject("select count(*) from sys_message", Integer.class));
         notice.setNoticeTitle("success");
-        notices.insertNotice(notice);
+        notice.setStatus("0");
+        notices.updateNotice(notice);
+        assertEquals(0, jdbc.queryForObject("select count(*) from sys_message", Integer.class));
+        notices.publish(id);
+        assertThrows(ServiceException.class, () -> notices.publish(id));
+        assertThrows(ServiceException.class, () -> notices.updateNotice(notice));
+        assertThrows(ServiceException.class, () -> notices.deleteNoticeById(id));
         assertEquals("success", jdbc.queryForObject("select notice_title from sys_notice", String.class));
         assertEquals("/system/notice?noticeId=" + notice.getNoticeId(),
             jdbc.queryForObject("select path from sys_message", String.class));
+        notices.unpublish(id);
+        assertThrows(ServiceException.class, () -> notices.unpublish(id));
+        String broadcasts = "select count(*) from sys_message where send_user_ids='0'";
+        assertEquals(0, jdbc.queryForObject(broadcasts, Integer.class));
+        notices.publish(id);
+        assertEquals(1, jdbc.queryForObject(broadcasts, Integer.class));
     }
 
     @Test

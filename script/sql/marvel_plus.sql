@@ -564,6 +564,7 @@ create table sys_notice (
     notice_title      varchar(50)     not null                   comment '公告标题',
     notice_type       char(1)         not null                   comment '公告类型（1通知 2公告）',
     notice_content    longblob        default null               comment '公告内容',
+    notice_scope varchar(8) not null default 'ALL', target_ids longtext,
     status            char(1)         default '0'                comment '公告状态（0正常 1关闭）',
     create_dept       bigint(20)      default null               comment '创建部门',
     create_by         bigint(20)      default null               comment '创建者',
@@ -577,8 +578,8 @@ create table sys_notice (
 -- ----------------------------
 -- 初始化-公告信息表数据
 -- ----------------------------
-insert into sys_notice values(1761800000000000001, '温馨提醒：2018-07-01 新版本发布啦', '2', '新版本内容', '0', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '管理员');
-insert into sys_notice values(1761800000000000002, '维护通知：2018-07-01 系统凌晨维护', '1', '维护内容', '0', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '管理员');
+insert into sys_notice (notice_id,notice_title,notice_type,notice_content,status,create_dept,create_by,create_time,update_by,update_time,remark) values(1761800000000000001, '温馨提醒：2018-07-01 新版本发布啦', '2', '新版本内容', '0', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '管理员');
+insert into sys_notice (notice_id,notice_title,notice_type,notice_content,status,create_dept,create_by,create_time,update_by,update_time,remark) values(1761800000000000002, '维护通知：2018-07-01 系统凌晨维护', '1', '维护内容', '0', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '管理员');
 
 
 -- ----------------------------

@@ -1,6 +1,7 @@
 package com.marvel.system.controller.system;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
+import cn.dev33.satoken.stp.StpUtil;
 import com.marvel.common.core.domain.PageResult;
 import com.marvel.common.core.domain.R;
 import com.marvel.common.log.annotation.Log;
@@ -27,6 +28,30 @@ import org.springframework.web.bind.annotation.*;
 public class SysNoticeController extends BaseController {
 
     private final SysNoticeService noticeService;
+
+    @SaCheckPermission("system:notice:edit")
+    @Log(title = "发布通知公告", businessType = BusinessType.UPDATE)
+    @PutMapping("/{noticeId}/publish")
+    public R<Void> publish(@PathVariable Long noticeId) {
+        noticeService.publish(noticeId);
+        return R.ok();
+    }
+
+    private void checkAudience(SysNoticeBo notice) {
+        switch (notice.getNoticeScope()) {
+            case DEPT -> StpUtil.checkPermission("system:dept:query");
+            case ROLE -> StpUtil.checkPermission("system:role:query");
+            case ALL -> { }
+        }
+    }
+
+    @SaCheckPermission("system:notice:edit")
+    @Log(title = "取消发布通知公告", businessType = BusinessType.UPDATE)
+    @PutMapping("/{noticeId}/unpublish")
+    public R<Void> unpublish(@PathVariable Long noticeId) {
+        noticeService.unpublish(noticeId);
+        return R.ok();
+    }
 
     /**
      * 分页查询通知公告列表。
@@ -64,6 +89,7 @@ public class SysNoticeController extends BaseController {
     @RepeatSubmit()
     @PostMapping
     public R<Void> add(@Validated @RequestBody SysNoticeBo notice) {
+        checkAudience(notice);
         noticeService.insertNotice(notice);
         return R.ok();
     }
@@ -79,6 +105,7 @@ public class SysNoticeController extends BaseController {
     @RepeatSubmit()
     @PutMapping
     public R<Void> edit(@Validated @RequestBody SysNoticeBo notice) {
+        checkAudience(notice);
         return toAjax(noticeService.updateNotice(notice));
     }
 

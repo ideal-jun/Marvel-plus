@@ -5,6 +5,7 @@ import lombok.Data;
 import com.marvel.common.translation.annotation.Translation;
 import com.marvel.common.translation.constant.TransConstant;
 import com.marvel.system.domain.SysNotice;
+import com.marvel.system.domain.NoticeScope;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -43,8 +44,13 @@ public class SysNoticeVo implements Serializable {
      */
     private String noticeContent;
 
+    private NoticeScope noticeScope;
+
+    /** 英文逗号分隔的部门或角色 ID。 */
+    private String targetIds;
+
     /**
-     * 公告状态（0正常 1关闭）
+     * 发布状态（0已发布 1未发布）
      */
     private String status;
 

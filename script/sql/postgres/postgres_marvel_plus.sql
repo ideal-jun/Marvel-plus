@@ -768,6 +768,7 @@ create table if not exists sys_notice
     notice_title   varchar(50)  not null,
     notice_type    char         not null,
     notice_content text,
+    notice_scope varchar(8) not null default 'ALL', target_ids text,
     status         char         default '0'::bpchar,
     create_dept    int8,
     create_by      int8,
@@ -794,8 +795,8 @@ comment on column sys_notice.remark         is '备注';
 -- ----------------------------
 -- 初始化-公告信息表数据
 -- ----------------------------
-insert into sys_notice values(1761800000000000001, '温馨提醒：2018-07-01 新版本发布啦', '2', '新版本内容', '0', 1761000000000000103, 1761100000000000001, now(), null, null, '管理员');
-insert into sys_notice values(1761800000000000002, '维护通知：2018-07-01 系统凌晨维护', '1', '维护内容', '0', 1761000000000000103, 1761100000000000001, now(), null, null, '管理员');
+insert into sys_notice (notice_id,notice_title,notice_type,notice_content,status,create_dept,create_by,create_time,update_by,update_time,remark) values(1761800000000000001, '温馨提醒：2018-07-01 新版本发布啦', '2', '新版本内容', '0', 1761000000000000103, 1761100000000000001, now(), null, null, '管理员');
+insert into sys_notice (notice_id,notice_title,notice_type,notice_content,status,create_dept,create_by,create_time,update_by,update_time,remark) values(1761800000000000002, '维护通知：2018-07-01 系统凌晨维护', '1', '维护内容', '0', 1761000000000000103, 1761100000000000001, now(), null, null, '管理员');
 
 
 -- ----------------------------

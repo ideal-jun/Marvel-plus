@@ -4,8 +4,10 @@ import io.github.linpeilie.annotations.AutoMapper;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
+import jakarta.validation.constraints.NotNull;
 import com.marvel.common.core.xss.Xss;
 import com.marvel.system.domain.SysNotice;
+import com.marvel.system.domain.NoticeScope;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -46,8 +48,14 @@ public class SysNoticeBo implements Serializable {
      */
     private String noticeContent;
 
+    @NotNull(message = "请选择发布范围")
+    private NoticeScope noticeScope;
+
+    /** 英文逗号分隔的部门或角色 ID。 */
+    private String targetIds;
+
     /**
-     * 公告状态（0正常 1关闭）
+     * 发布状态（0已发布 1未发布）
      */
     private String status;
 

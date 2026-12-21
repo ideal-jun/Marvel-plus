@@ -113,10 +113,11 @@ class IsolatedDatabase {
     }
 
     @Bean
-    SysNoticeService notices(SqlSessionTemplate sql, MessageApi messages) {
+    SysNoticeService notices(SqlSessionTemplate sql, MessageApi messages, SysDeptService departments, SysRoleService roles) {
         DictService dict = mock(DictService.class);
         when(dict.getDictLabel("sys_notice_type", "1")).thenReturn("通知");
-        return new SysNoticeServiceImpl(dict, messages, sql.getMapper(SysNoticeMapper.class), sql.getMapper(SysUserMapper.class));
+        return new SysNoticeServiceImpl(dict, messages, sql.getMapper(SysNoticeMapper.class),
+            sql.getMapper(SysUserMapper.class), sql.getMapper(SysUserRoleMapper.class), departments, roles);
     }
 
     @Bean

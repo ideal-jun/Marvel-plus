@@ -26,4 +26,7 @@ public interface MessageApi {
      */
     void publishAll(PushPayloadDTO payload);
 
+    /** 撤下公告广播，保留历史消息及阅读记录。 */
+    void withdrawNotice(Long noticeId);
+
 }

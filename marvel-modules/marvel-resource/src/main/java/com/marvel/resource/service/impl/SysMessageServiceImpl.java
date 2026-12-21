@@ -112,6 +112,21 @@ public class SysMessageServiceImpl implements SysMessageService {
         sse.ifPresent(manager -> TransactionUtils.afterCommit(() -> manager.sendMessage(payload)));
     }
 
+    @Override
+    public void withdrawNotice(Long noticeId) {
+        int withdrawn = messageMapper.update(null, Wrappers.<SysMessage>lambdaUpdate()
+            .eq(SysMessage::getCategory, CATEGORY_NOTICE)
+            .eq(SysMessage::getSource, PushSourceEnum.NOTICE.getSource())
+            .eq(SysMessage::getPath, "/system/notice?noticeId=" + noticeId)
+            .ne(SysMessage::getSendUserIds, "-1")
+            .set(SysMessage::getSendUserIds, "-1"));
+        // 无有效收件人，历史消息不再命中收件箱查询。只通知在线客户端刷新，不新增消息。
+        if (withdrawn > 0) {
+            sse.ifPresent(manager -> TransactionUtils.afterCommit(() -> manager.sendMessage(
+                PushPayloadDTO.of(PushTypeEnum.NOTICE, PushSourceEnum.NOTICE, null, null))));
+        }
+    }
+
     /**
      * 统一消息存储逻辑
      * 判断是否需要存入消息盒子，需要则插入数据库

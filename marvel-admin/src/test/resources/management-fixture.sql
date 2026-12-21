@@ -22,7 +22,7 @@ INSERT INTO sys_role_dept VALUES (7,42);
 CREATE TABLE sys_menu (menu_id BIGINT PRIMARY KEY, parent_id BIGINT);
 INSERT INTO sys_menu VALUES (10,0),(11,10),(12,0),(13,12);
 CREATE TABLE sys_notice (
-    notice_id BIGINT PRIMARY KEY, notice_title VARCHAR, notice_content VARCHAR, notice_type VARCHAR,
+    notice_id BIGINT PRIMARY KEY, notice_title VARCHAR, notice_content VARCHAR, notice_scope VARCHAR, target_ids VARCHAR, notice_type VARCHAR, remark VARCHAR,
     status CHAR(1), create_dept BIGINT, create_by BIGINT, create_time TIMESTAMP, update_by BIGINT, update_time TIMESTAMP
 );
 CREATE TABLE sys_message (

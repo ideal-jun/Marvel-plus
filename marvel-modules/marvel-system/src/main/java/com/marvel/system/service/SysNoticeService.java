@@ -10,6 +10,10 @@ import java.util.List;
 /** 通知公告服务。 */
 public interface SysNoticeService {
 
+    void publish(Long noticeId);
+
+    void unpublish(Long noticeId);
+
     /**
      * 分页查询通知公告列表
      *
