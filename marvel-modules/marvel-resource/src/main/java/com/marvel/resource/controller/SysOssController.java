@@ -14,6 +14,7 @@ import com.marvel.common.mybatis.core.page.PageQuery;
 import com.marvel.common.web.core.BaseController;
 import com.marvel.resource.domain.SysOssExt;
 import com.marvel.resource.domain.bo.SysOssBo;
+import com.marvel.resource.domain.vo.SysOssListVo;
 import com.marvel.resource.domain.vo.SysOssVo;
 import com.marvel.resource.service.SysOssService;
 import org.springframework.http.MediaType;
@@ -48,7 +49,7 @@ public class SysOssController extends BaseController {
      */
     @SaCheckPermission("system:oss:list")
     @GetMapping("/list")
-    public R<PageResult<SysOssVo>> list(@Validated(QueryGroup.class) SysOssBo bo, PageQuery pageQuery) {
+    public R<PageResult<SysOssListVo>> list(@Validated(QueryGroup.class) SysOssBo bo, PageQuery pageQuery) {
         return R.ok(ossService.queryPageList(bo, pageQuery));
     }
 

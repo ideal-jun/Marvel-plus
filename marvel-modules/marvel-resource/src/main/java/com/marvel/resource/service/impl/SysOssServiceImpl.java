@@ -18,6 +18,7 @@ import com.marvel.common.redis.utils.CacheUtils;
 import com.marvel.resource.domain.SysOss;
 import com.marvel.resource.domain.SysOssExt;
 import com.marvel.resource.domain.bo.SysOssBo;
+import com.marvel.resource.domain.vo.SysOssListVo;
 import com.marvel.resource.domain.vo.SysOssVo;
 import com.marvel.resource.infrastructure.oss.client.OssClient;
 import com.marvel.resource.infrastructure.oss.enums.AccessPolicy;
@@ -62,11 +63,11 @@ public class SysOssServiceImpl implements SysOssService {
     private final AsyncTaskService tasks;
 
     @Override
-    public PageResult<SysOssVo> queryPageList(SysOssBo bo, PageQuery pageQuery) {
+    public PageResult<SysOssListVo> queryPageList(SysOssBo bo, PageQuery pageQuery) {
         LambdaQueryWrapper<SysOss> lqw = buildQueryWrapper(bo);
-        Page<SysOssVo> result = ossMapper.selectVoPage(pageQuery.build(), lqw);
-        List<SysOssVo> filterResult = StreamUtils.toList(result.getRecords(), this::matchingUrl);
-        result.setRecords(filterResult);
+        lqw.select(SysOss::getOssId, SysOss::getOriginalName, SysOss::getFileSuffix,
+            SysOss::getService, SysOss::getCreateTime, SysOss::getCreateBy);
+        Page<SysOssListVo> result = ossMapper.selectVoPage(pageQuery.build(), lqw, SysOssListVo.class);
         return PageResult.build(result.getRecords(), result.getTotal());
     }
 
@@ -99,10 +100,8 @@ public class SysOssServiceImpl implements SysOssService {
     private LambdaQueryWrapper<SysOss> buildQueryWrapper(SysOssBo bo) {
         Map<String, Object> params = bo.getParams();
         return QueryBuilder.lambda(SysOss.class)
-            .likeIfText(SysOss::getFileName, bo.getFileName())
             .likeIfText(SysOss::getOriginalName, bo.getOriginalName())
             .eqIfText(SysOss::getFileSuffix, bo.getFileSuffix())
-            .eqIfText(SysOss::getUrl, bo.getUrl())
             .betweenParams(SysOss::getCreateTime, params, "beginCreateTime", "endCreateTime")
             .eqIfPresent(SysOss::getCreateBy, bo.getCreateBy())
             .eqIfText(SysOss::getService, bo.getService())

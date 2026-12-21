@@ -5,6 +5,7 @@ import com.marvel.common.core.exception.ServiceException;
 import com.marvel.common.mybatis.core.page.PageQuery;
 import com.marvel.resource.domain.SysOssExt;
 import com.marvel.resource.domain.bo.SysOssBo;
+import com.marvel.resource.domain.vo.SysOssListVo;
 import com.marvel.resource.domain.vo.SysOssVo;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
@@ -23,7 +24,7 @@ public interface SysOssService {
      * @param pageQuery 分页查询实体类
      * @return 结果
      */
-    PageResult<SysOssVo> queryPageList(SysOssBo bo, PageQuery pageQuery);
+    PageResult<SysOssListVo> queryPageList(SysOssBo bo, PageQuery pageQuery);
 
     /**
      * 根据一组 ossIds 获取对应的 SysOssVo 列表
