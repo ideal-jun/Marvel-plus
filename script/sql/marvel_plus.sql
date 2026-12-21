@@ -564,7 +564,6 @@ create table sys_notice (
     notice_title      varchar(50)     not null                   comment '公告标题',
     notice_type       char(1)         not null                   comment '公告类型（1通知 2公告）',
     notice_content    longblob        default null               comment '公告内容',
-    notice_scope varchar(8) not null default 'ALL', target_ids longtext,
     status            char(1)         default '0'                comment '公告状态（0正常 1关闭）',
     create_dept       bigint(20)      default null               comment '创建部门',
     create_by         bigint(20)      default null               comment '创建者',
@@ -572,6 +571,7 @@ create table sys_notice (
     update_by         bigint(20)      default null               comment '更新者',
     update_time       datetime                                   comment '更新时间',
     remark            varchar(255)    default null               comment '备注',
+    notice_scope varchar(8) not null default 'ALL', target_ids longtext,
     primary key (notice_id)
 ) engine=innodb comment = '通知公告表';
 
