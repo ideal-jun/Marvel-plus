@@ -6,6 +6,7 @@ import lombok.extern.slf4j.Slf4j;
 import com.marvel.common.core.exception.ServiceException;
 import com.marvel.system.api.DeptApi;
 import com.marvel.workflow.common.ConditionalOnEnable;
+import org.dromara.warm.plugin.modes.sb.annotation.FlowExpressionBean;
 import org.springframework.stereotype.Component;
 
 /**
@@ -30,6 +31,7 @@ public class SpelRuleComponent {
      * @param initiatorDeptId 发起人部门 ID
      * @return 部门负责人用户 ID
      */
+    @FlowExpressionBean
     public Long selectDeptLeaderById(Long initiatorDeptId) {
         Long leaderId = deptApi.selectDeptLeaderById(initiatorDeptId);
         if (ObjectUtil.isNull(leaderId)) {

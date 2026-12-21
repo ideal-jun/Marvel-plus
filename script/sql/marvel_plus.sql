@@ -696,3 +696,5 @@ INSERT INTO sys_schema_history(version_id,checksum_sha) VALUES ('V1.1.0','521475
 INSERT INTO sys_schema_history(version_id,checksum_sha) VALUES ('V1.2.0','30061ac66b018f09ee2c771b9e5200b5191fe579f96f5ee0a35e492366d3ca0f');
 INSERT INTO sys_schema_history(version_id,checksum_sha) VALUES ('V1.3.0','60666a17ab067807a2350af886b11a8fe46e8ec4b4621160753361ff46fbd337');
 INSERT INTO sys_schema_history(version_id,checksum_sha) VALUES ('V1.4.0','56fc8cc86a7fe5f27bcdac2dd4640f7afc3781416f9f3e6bfa521c99459acc50');
+INSERT INTO sys_schema_history(version_id,checksum_sha) VALUES ('V1.5.0','8d64d4cecda2f96eedd182bb9a1cc223ae7daa24214abd4c6a66d19ec14b2159');
+INSERT INTO sys_schema_history(version_id,checksum_sha) VALUES ('V1.6.0','762565682d6cef8821047d1ab461f88341eede689f15ba38d5dca2f259bc575a');
