@@ -1023,6 +1023,25 @@ public abstract class AbstractOssClientImpl implements OssClient {
         return bucketDownload(defaultBucket(), key, downloadSubscriber);
     }
 
+    @Override
+    public long contentLength(String key) {
+        try {
+            return s3AsyncClient.headObject(b -> b.bucket(defaultBucket()).key(key)).join().contentLength();
+        } catch (Exception e) {
+            throw toStorageException(e);
+        }
+    }
+
+    @Override
+    public InputStream openStream(String key, String range) {
+        try {
+            return s3AsyncClient.getObject(b -> b.bucket(defaultBucket()).key(key).range(range),
+                AsyncResponseTransformer.toBlockingInputStream()).join();
+        } catch (Exception e) {
+            throw toStorageException(e);
+        }
+    }
+
     /**
      * 将默认存储桶对象下载到转换器。
      *

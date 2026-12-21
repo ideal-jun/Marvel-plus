@@ -498,6 +498,12 @@ public interface OssClient extends AutoCloseable {
      */
     GetObjectResult download(String key, OutputStreamDownloadSubscriber downloadSubscriber);
 
+    /** 只读取默认桶中的对象大小，不下载内容。 */
+    long contentLength(String key);
+
+    /** 读取指定字节范围，range 为空时读取完整对象。调用方负责关闭流。 */
+    InputStream openStream(String key, String range);
+
     /**
      * 将指定存储桶中的对象下载到转换器中，由使用者决定返回值。
      *
