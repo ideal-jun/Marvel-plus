@@ -24,6 +24,7 @@ import org.dromara.warm.flow.core.FlowEngine;
 import org.dromara.warm.flow.core.entity.Definition;
 import org.dromara.warm.flow.core.entity.Instance;
 import org.dromara.warm.flow.core.entity.Task;
+import org.dromara.warm.flow.core.enums.EventType;
 import org.dromara.warm.flow.core.enums.TaskStatus;
 import org.dromara.warm.flow.core.spi.GlobalListener;
 import org.dromara.warm.flow.core.spi.ListenerVariable;
@@ -161,6 +162,13 @@ public class WorkflowGlobalListener implements GlobalListener {
      */
     @Override
     public void finish(ListenerVariable listenerVariable) {
+        // 引擎登记等待事件时也会回调 finish，此时启动实例可能尚未入库。
+        // 该回调没有办理任务，不能在此判定流程结束或加锁清理实例变量。
+        var node = listenerVariable.getNode();
+        if (node != null && EventType.isCatch(node.getEventType())
+            && listenerVariable.getTask() == null && CollUtil.isEmpty(listenerVariable.getNextTasks())) {
+            return;
+        }
         Instance instance = listenerVariable.getInstance();
         Definition definition = listenerVariable.getDefinition();
         Task task = listenerVariable.getTask();
