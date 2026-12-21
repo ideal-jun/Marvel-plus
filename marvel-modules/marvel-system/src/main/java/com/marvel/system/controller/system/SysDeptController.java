@@ -20,7 +20,7 @@ import java.util.List;
 /**
  * 部门信息
  *
- * @author Lion Li
+ * @author junge
  */
 @Validated
 @RequiredArgsConstructor

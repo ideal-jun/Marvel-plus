@@ -10,7 +10,7 @@ import lombok.Data;
 /**
  * 消息记录视图对象 sys_message
  *
- * @author Lion Li
+ * @author junge
  */
 @Data
 @AutoMapper(target = SysMessage.class)

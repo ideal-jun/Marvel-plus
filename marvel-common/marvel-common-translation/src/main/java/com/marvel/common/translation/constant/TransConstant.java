@@ -3,7 +3,7 @@ package com.marvel.common.translation.constant;
 /**
  * 翻译常量
  *
- * @author Lion Li
+ * @author junge
  */
 public interface TransConstant {
 

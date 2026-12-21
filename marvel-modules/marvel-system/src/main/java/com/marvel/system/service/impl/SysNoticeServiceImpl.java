@@ -44,7 +44,7 @@ import java.util.Map;
 /**
  * 公告 服务层实现
  *
- * @author Lion Li
+ * @author junge
  */
 @RequiredArgsConstructor
 @Service

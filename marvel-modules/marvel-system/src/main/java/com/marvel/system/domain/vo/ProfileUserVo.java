@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 /**
  * 用户信息视图对象 sys_user
  *
- * @author Lion Li
+ * @author junge
  */
 @Data
 public class ProfileUserVo implements Serializable {

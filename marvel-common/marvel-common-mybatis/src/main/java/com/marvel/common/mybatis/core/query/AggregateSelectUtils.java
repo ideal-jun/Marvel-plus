@@ -14,7 +14,7 @@ import java.util.regex.Pattern;
 /**
  * 聚合查询字段 SQL 构造工具。
  *
- * @author Lion Li
+ * @author junge
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class AggregateSelectUtils {

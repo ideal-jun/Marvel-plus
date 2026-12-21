@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 /**
  * 初始化资源模块的 OSS 配置缓存
  *
- * @author Lion Li
+ * @author junge
  */
 @Slf4j
 @RequiredArgsConstructor

@@ -14,7 +14,7 @@ import static com.marvel.common.core.constant.HttpStatus.SUCCESS;
  * 响应信息主体
  *
  * @param <T> 响应数据的泛型类型
- * @author Lion Li
+ * @author junge
  */
 @Data
 @NoArgsConstructor

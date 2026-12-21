@@ -24,7 +24,7 @@ import java.util.List;
 /**
  * 个人信息 业务处理
  *
- * @author Lion Li
+ * @author junge
  */
 @Validated
 @RequiredArgsConstructor

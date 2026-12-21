@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 验证码操作处理
  *
- * @author Lion Li
+ * @author junge
  */
 @SaIgnore
 @Validated

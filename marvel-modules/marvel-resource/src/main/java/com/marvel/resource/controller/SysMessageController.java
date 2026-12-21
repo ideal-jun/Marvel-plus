@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 消息记录控制器
  *
- * @author Lion Li
+ * @author junge
  */
 @RequiredArgsConstructor
 @RestController

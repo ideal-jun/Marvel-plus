@@ -10,7 +10,7 @@ import java.io.Serial;
 /**
  * SSE 场景专用异常。
  *
- * @author LionLi
+ * @author junge
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

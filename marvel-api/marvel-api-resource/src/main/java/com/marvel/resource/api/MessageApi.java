@@ -7,7 +7,7 @@ import java.util.List;
 /**
  * 通用 消息服务
  *
- * @author Lion Li
+ * @author junge
  */
 public interface MessageApi {
 

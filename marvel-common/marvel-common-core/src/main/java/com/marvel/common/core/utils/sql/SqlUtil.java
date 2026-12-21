@@ -9,7 +9,7 @@ import java.util.Locale;
 /**
  * sql操作工具类
  *
- * @author Lion Li
+ * @author junge
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class SqlUtil {

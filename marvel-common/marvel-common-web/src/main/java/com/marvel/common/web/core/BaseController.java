@@ -6,7 +6,7 @@ import com.marvel.common.core.utils.StringUtils;
 /**
  * web层通用数据处理
  *
- * @author Lion Li
+ * @author junge
  */
 public class BaseController {
 

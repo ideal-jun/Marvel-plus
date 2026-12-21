@@ -5,7 +5,7 @@ import com.github.yulichang.toolkit.JoinWrappers;
 /**
  * MyBatis-Plus 查询构造器入口。
  *
- * @author Lion Li
+ * @author junge
  */
 public final class QueryBuilder {
 

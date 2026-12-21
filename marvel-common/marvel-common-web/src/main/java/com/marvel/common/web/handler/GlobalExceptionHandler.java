@@ -41,7 +41,7 @@ import java.util.Objects;
 /**
  * 全局异常处理器
  *
- * @author Lion Li
+ * @author junge
  */
 @Slf4j
 @RestControllerAdvice

@@ -23,7 +23,7 @@ import java.util.concurrent.atomic.AtomicReference;
 /**
  * 管理 Server-Sent Events (SSE) 连接
  *
- * @author Lion Li
+ * @author junge
  */
 @Component
 @EnableConfigurationProperties(MessageProperties.class)

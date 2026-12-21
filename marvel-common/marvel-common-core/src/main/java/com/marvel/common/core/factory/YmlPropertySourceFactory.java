@@ -14,7 +14,7 @@ import java.util.Objects;
 /**
  * yml 配置源工厂
  *
- * @author Lion Li
+ * @author junge
  */
 public class YmlPropertySourceFactory extends DefaultPropertySourceFactory {
 

@@ -8,7 +8,7 @@ import com.marvel.resource.domain.vo.SysOssConfigVo;
 /**
  * 对象存储配置Mapper接口
  *
- * @author Lion Li
+ * @author junge
  * @author 孤舟烟雨
  * @date 2021-08-13
  */

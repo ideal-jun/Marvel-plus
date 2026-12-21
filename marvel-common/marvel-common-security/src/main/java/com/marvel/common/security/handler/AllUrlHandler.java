@@ -13,7 +13,7 @@ import java.util.regex.Pattern;
 /**
  * 获取所有Url配置
  *
- * @author Lion Li
+ * @author junge
  */
 @Data
 public class AllUrlHandler implements InitializingBean {

@@ -7,7 +7,7 @@ import com.marvel.common.core.utils.StringUtils;
 /**
  * 数据库类型
  *
- * @author Lion Li
+ * @author junge
  */
 @Getter
 @AllArgsConstructor

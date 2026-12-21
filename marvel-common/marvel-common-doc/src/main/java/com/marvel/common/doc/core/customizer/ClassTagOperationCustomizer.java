@@ -24,7 +24,7 @@ import java.util.stream.Stream;
 /**
  * Controller 类级标签增强。
  *
- * @author Lion Li
+ * @author junge
  */
 @RequiredArgsConstructor
 public class ClassTagOperationCustomizer implements GlobalOperationCustomizer, GlobalOpenApiCustomizer {

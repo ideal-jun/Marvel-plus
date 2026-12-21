@@ -23,7 +23,7 @@ import java.util.Map;
  * 专用集合方法返回可修改的空集合。格式错误或类型不匹配时保留 Jackson 异常，
  * 仅 isJson 系列方法将解析失败视为 false。</p>
  *
- * @author Lion Li
+ * @author junge
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class JsonUtils {

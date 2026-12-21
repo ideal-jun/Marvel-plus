@@ -19,7 +19,7 @@ import java.util.Objects;
 /**
  * 分页查询实体类
  *
- * @author Lion Li
+ * @author junge
  */
 @Data
 @NoArgsConstructor

@@ -9,7 +9,7 @@ import com.marvel.common.mybatis.core.domain.BaseEntity;
 /**
  * 字典数据表 sys_dict_data
  *
- * @author Lion Li
+ * @author junge
  */
 
 @Data

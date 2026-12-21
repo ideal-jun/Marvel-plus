@@ -9,7 +9,7 @@ import com.marvel.workflow.liteflow.core.FailMessageProvider;
 /**
  * LiteFlow 失败节点，用于显式表达链路分支不可继续执行。
  *
- * @author Lion Li
+ * @author junge
  */
 @LiteflowComponent("fail")
 public class FailComponent extends NodeComponent {

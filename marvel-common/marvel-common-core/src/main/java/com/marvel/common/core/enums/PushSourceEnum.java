@@ -6,7 +6,7 @@ import lombok.Getter;
 /**
  * 推送消息来源枚举
  *
- * @author Lion Li
+ * @author junge
  */
 @Getter
 @AllArgsConstructor

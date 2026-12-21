@@ -7,7 +7,7 @@ import com.marvel.system.domain.vo.SysConfigVo;
 /**
  * 参数配置 数据层
  *
- * @author Lion Li
+ * @author junge
  */
 public interface SysConfigMapper extends BaseMapperPlus<SysConfig, SysConfigVo> {
 

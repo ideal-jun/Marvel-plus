@@ -15,7 +15,7 @@ import java.util.function.BiFunction;
 /**
  * sa-token 权限管理实现类
  *
- * @author Lion Li
+ * @author junge
  */
 @RequiredArgsConstructor
 public class SaPermissionImpl implements StpInterface {

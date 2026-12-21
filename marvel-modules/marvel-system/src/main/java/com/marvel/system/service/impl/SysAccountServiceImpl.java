@@ -22,7 +22,7 @@ import java.util.Optional;
 /**
  * 提供认证所需的账户和权限信息
  *
- * @author Lion Li
+ * @author junge
  */
 @RequiredArgsConstructor
 @Service

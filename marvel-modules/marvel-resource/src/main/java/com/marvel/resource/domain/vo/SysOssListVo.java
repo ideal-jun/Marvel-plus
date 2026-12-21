@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 /**
  * 文件列表仅返回展示信息，不包含存储路径和访问地址。
  *
- * @author Lion Li
+ * @author junge
  */
 @Data
 @AutoMapper(target = SysOss.class)

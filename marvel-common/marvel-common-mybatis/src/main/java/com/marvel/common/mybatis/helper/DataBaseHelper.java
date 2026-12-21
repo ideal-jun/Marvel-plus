@@ -22,7 +22,7 @@ import javax.sql.DataSource;
 /**
  * 数据库助手
  *
- * @author Lion Li
+ * @author junge
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class DataBaseHelper {

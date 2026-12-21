@@ -41,7 +41,7 @@ import java.util.List;
 /**
  * 对象存储配置Service业务层处理
  *
- * @author Lion Li
+ * @author junge
  * @author 孤舟烟雨
  * @date 2021-08-13
  */

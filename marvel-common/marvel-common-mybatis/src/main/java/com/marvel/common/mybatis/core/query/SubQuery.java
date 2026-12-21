@@ -38,7 +38,7 @@ import java.util.stream.Collectors;
  * }</pre>
  *
  * @param <T> 子查询实体类型
- * @author Lion Li
+ * @author junge
  */
 public final class SubQuery<T> {
 

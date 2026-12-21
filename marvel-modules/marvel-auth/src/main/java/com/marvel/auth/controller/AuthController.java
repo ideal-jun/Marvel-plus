@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 /**
  * 认证控制器，提供登录和退出能力。
  *
- * @author Lion Li
+ * @author junge
  */
 @SaIgnore
 @RequiredArgsConstructor

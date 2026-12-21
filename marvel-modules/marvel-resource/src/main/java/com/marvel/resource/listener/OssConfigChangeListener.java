@@ -14,7 +14,7 @@ import org.springframework.transaction.event.TransactionalEventListener;
 /**
  * OSS 配置变更监听器。
  *
- * @author Lion Li
+ * @author junge
  */
 @Component
 public class OssConfigChangeListener {

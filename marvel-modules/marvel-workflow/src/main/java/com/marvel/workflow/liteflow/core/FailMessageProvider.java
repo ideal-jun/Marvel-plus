@@ -3,7 +3,7 @@ package com.marvel.workflow.liteflow.core;
 /**
  * LiteFlow 失败提示提供者。
  *
- * @author Lion Li
+ * @author junge
  */
 public interface FailMessageProvider {
 

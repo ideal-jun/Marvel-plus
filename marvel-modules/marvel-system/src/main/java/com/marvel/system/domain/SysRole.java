@@ -11,7 +11,7 @@ import com.marvel.common.mybatis.core.domain.BaseEntity;
 /**
  * 角色表 sys_role
  *
- * @author Lion Li
+ * @author junge
  */
 
 @Data

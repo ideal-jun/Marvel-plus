@@ -13,7 +13,7 @@ import java.util.concurrent.*;
 /**
  * 线程池配置
  *
- * @author Lion Li
+ * @author junge
  */
 @Slf4j
 @AutoConfiguration

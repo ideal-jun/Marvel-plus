@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * SQL 日志配置。
  *
- * @author Lion Li
+ * @author junge
  */
 @Data
 @ConfigurationProperties(prefix = "mybatis-plus.sql-log")

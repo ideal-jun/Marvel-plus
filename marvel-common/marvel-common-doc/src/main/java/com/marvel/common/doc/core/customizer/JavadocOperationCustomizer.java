@@ -15,7 +15,7 @@ import java.util.Optional;
 /**
  * 方法 JavaDoc 与扩展描述增强。
  *
- * @author Lion Li
+ * @author junge
  */
 @RequiredArgsConstructor
 public class JavadocOperationCustomizer implements GlobalOperationCustomizer {

@@ -3,7 +3,7 @@ package com.marvel.common.mybatis.core.query;
 /**
  * SQL 参数格式化器。
  *
- * @author Lion Li
+ * @author junge
  */
 @FunctionalInterface
 public interface SqlParamFormatter {

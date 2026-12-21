@@ -30,7 +30,7 @@ import static com.marvel.workflow.common.constant.FlowConstant.PATH_MY_DOCUMENT;
 /**
  * 工作流工具
  *
- * @author LionLi
+ * @author junge
  */
 @ConditionalOnEnable
 @RequiredArgsConstructor

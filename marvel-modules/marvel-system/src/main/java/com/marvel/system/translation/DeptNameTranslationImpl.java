@@ -15,7 +15,7 @@ import java.util.Set;
 /**
  * 部门翻译实现
  *
- * @author Lion Li
+ * @author junge
  */
 @AllArgsConstructor
 @Component

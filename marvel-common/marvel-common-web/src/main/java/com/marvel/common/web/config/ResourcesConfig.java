@@ -22,7 +22,7 @@ import java.util.Date;
 /**
  * 通用配置
  *
- * @author Lion Li
+ * @author junge
  */
 @AutoConfiguration
 @EnableConfigurationProperties(CorsProperties.class)

@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 /**
  * Entity基类
  *
- * @author Lion Li
+ * @author junge
  */
 @Data
 public class BaseEntity implements Serializable {

@@ -29,7 +29,7 @@ import java.util.TimeZone;
 /**
  * redis配置
  *
- * @author Lion Li
+ * @author junge
  */
 @Slf4j
 @AutoConfiguration

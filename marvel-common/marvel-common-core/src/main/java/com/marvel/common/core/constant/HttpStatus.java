@@ -3,7 +3,7 @@ package com.marvel.common.core.constant;
 /**
  * 返回状态码
  *
- * @author Lion Li
+ * @author junge
  */
 public interface HttpStatus {
     /**

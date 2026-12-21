@@ -3,7 +3,7 @@ package com.marvel.common.mybatis.core.query;
 /**
  * SQL 标准聚合函数。
  *
- * @author Lion Li
+ * @author junge
  */
 public enum SqlAggregateFunction {
 

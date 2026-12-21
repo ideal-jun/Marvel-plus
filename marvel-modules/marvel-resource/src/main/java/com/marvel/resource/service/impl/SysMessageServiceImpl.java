@@ -37,7 +37,7 @@ import java.util.Optional;
 /**
  * 消息记录服务实现
  *
- * @author Lion Li
+ * @author junge
  */
 @RequiredArgsConstructor
 @Service

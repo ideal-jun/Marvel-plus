@@ -29,7 +29,7 @@ import java.util.Objects;
  * 多用户体系 针对 多种用户类型 但权限控制不一致
  * 可以组成 多用户类型表与多设备类型 分别控制权限
  *
- * @author Lion Li
+ * @author junge
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class LoginHelper {

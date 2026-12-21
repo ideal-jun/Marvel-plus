@@ -10,7 +10,7 @@ import java.math.BigInteger;
 /**
  * 将超出 JavaScript 安全整数范围的整数序列化为十进制字符串。
  *
- * @author Lion Li
+ * @author junge
  */
 @JacksonStdImpl
 public class BigNumberSerializer extends NumberSerializer {

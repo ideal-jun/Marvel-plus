@@ -16,7 +16,7 @@ import java.util.List;
 /**
  * 列值重复合并策略
  *
- * @author Lion Li
+ * @author junge
  */
 @Slf4j
 public class CellMergeStrategy extends AbstractMergeStrategy implements SheetWriteHandler {

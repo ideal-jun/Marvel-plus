@@ -16,7 +16,7 @@ import org.apache.ibatis.annotations.Update;
 /**
  * 消息记录Mapper接口
  *
- * @author Lion Li
+ * @author junge
  */
 public interface SysMessageMapper extends BaseMapperPlus<SysMessage, SysMessageVo> {
 

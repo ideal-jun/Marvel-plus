@@ -23,7 +23,7 @@ import static com.marvel.common.core.constant.SystemConstants.NORMAL;
 /**
  * 部门管理 数据层
  *
- * @author Lion Li
+ * @author junge
  */
 public interface SysDeptMapper extends BaseMapperPlus<SysDept, SysDeptVo>, MPJBaseMapper<SysDept> {
 

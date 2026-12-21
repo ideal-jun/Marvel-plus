@@ -9,7 +9,7 @@ import com.marvel.common.mybatis.core.domain.BaseEntity;
 /**
  * 消息记录表 sys_message
  *
- * @author Lion Li
+ * @author junge
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

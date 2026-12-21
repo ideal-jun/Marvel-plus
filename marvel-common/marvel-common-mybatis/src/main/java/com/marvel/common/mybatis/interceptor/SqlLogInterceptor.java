@@ -35,7 +35,7 @@ import java.util.regex.Pattern;
 /**
  * 完整 SQL 日志拦截器。
  *
- * @author Lion Li
+ * @author junge
  */
 @Slf4j(topic = "SQL_FULL")
 @Intercepts({

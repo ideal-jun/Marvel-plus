@@ -17,7 +17,7 @@ import java.util.Set;
 /**
  * 用户名翻译实现
  *
- * @author Lion Li
+ * @author junge
  */
 @AllArgsConstructor
 @Component
