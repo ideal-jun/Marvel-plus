@@ -7,10 +7,12 @@ import com.marvel.common.core.domain.R;
 import com.marvel.common.core.exception.ServiceException;
 import com.marvel.common.core.exception.SseException;
 import com.marvel.common.core.exception.base.BaseException;
+import com.marvel.common.core.utils.MessageUtils;
 import com.marvel.common.core.utils.ServletUtils;
 import com.marvel.common.core.utils.SpringUtils;
 import com.marvel.common.core.utils.StreamUtils;
 import com.marvel.common.json.utils.JsonUtils;
+import jakarta.servlet.MultipartConfigElement;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolation;
@@ -34,6 +36,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.async.AsyncRequestTimeoutException;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.NoHandlerFoundException;
 
 /**
@@ -44,6 +47,15 @@ import org.springframework.web.servlet.NoHandlerFoundException;
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    /** 文件或整个 multipart 请求超限，解析失败发生在进入控制器之前。 */
+    @ResponseStatus(org.springframework.http.HttpStatus.CONTENT_TOO_LARGE)
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public R<Void> handleMaxUploadSizeExceeded() {
+        MultipartConfigElement config = SpringUtils.getBean(MultipartConfigElement.class);
+        return R.fail(413, MessageUtils.message("upload.exceed.limits",
+            config.getMaxFileSize() / (1024 * 1024), config.getMaxRequestSize() / (1024 * 1024)));
+    }
 
     /**
      * 请求方式不支持
