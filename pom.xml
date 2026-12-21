@@ -20,7 +20,7 @@
 
         <!-- Spring 生态依赖版本 -->
         <spring-boot.version>4.2.1</spring-boot.version>
-        <springdoc.version>3.1.1</springdoc.version>
+        <springdoc.version>3.3.0</springdoc.version>
 
         <!-- 数据访问与持久化相关依赖版本 -->
         <mybatis.version>3.5.19</mybatis.version>
@@ -36,21 +36,21 @@
         <lock4j.version>2.2.7</lock4j.version>
 
         <!-- 通用工具、编译增强与代码生成相关依赖版本 -->
-        <hutool.version>5.8.47</hutool.version>
-        <mapstruct-plus.version>1.5.3</mapstruct-plus.version>
+        <hutool.version>5.8.48</hutool.version>
+        <mapstruct-plus.version>1.5.4</mapstruct-plus.version>
         <mapstruct-plus.lombok.version>0.2.0</mapstruct-plus.lombok.version>
         <lombok.version>1.18.48</lombok.version>
-        <therapi-javadoc.version>0.15.0</therapi-javadoc.version>
+        <therapi-javadoc.version>0.16.0</therapi-javadoc.version>
         <fesod.version>2.1.0-incubating</fesod.version>
-        <fory.version>1.7.7</fory.version>
+        <fory.version>1.7.8</fory.version>
 
         <!-- 三方集成与业务扩展相关依赖版本 -->
         <!-- 离线IP地址定位库 -->
-        <ip2region.version>3.3.7</ip2region.version>
+        <ip2region.version>3.3.8</ip2region.version>
         <!-- OSS 配置 -->
         <aws.sdk.version>2.61.4</aws.sdk.version>
         <!-- SMS 配置 -->
-        <sms4j.version>3.3.5</sms4j.version>
+        <sms4j.version>3.3.7</sms4j.version>
         <!-- 工作流配置 -->
         <warm-flow.version>2.1.1</warm-flow.version>
         <liteflow.version>2.16.3.1</liteflow.version>
@@ -59,9 +59,9 @@
         <!-- Maven 构建插件版本 -->
         <maven-jar-plugin.version>3.5.0</maven-jar-plugin.version>
         <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
-        <maven-surefire-plugin.version>3.6.0</maven-surefire-plugin.version>
+        <maven-surefire-plugin.version>3.7.0</maven-surefire-plugin.version>
         <!-- 统一版本号管理：Maven3.X需要，Maven4.0之后已原生支持 -->
-        <flatten-maven-plugin.version>1.8.0</flatten-maven-plugin.version>
+        <flatten-maven-plugin.version>1.10.1</flatten-maven-plugin.version>
         <!-- 打包默认跳过测试 -->
         <maven.test.skip>false</maven.test.skip>
     </properties>
