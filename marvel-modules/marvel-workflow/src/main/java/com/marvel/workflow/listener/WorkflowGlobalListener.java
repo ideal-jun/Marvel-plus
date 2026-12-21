@@ -227,12 +227,12 @@ public class WorkflowGlobalListener implements GlobalListener {
         }
 
         if (variable.containsKey(FlowConstant.FLOW_COPY_LIST)) {
-            List<FlowCopyBo> flowCopyList = JsonUtils.getJsonMapper().convertValue(variable.get(FlowConstant.FLOW_COPY_LIST), new TypeReference<>() {});
+            List<FlowCopyBo> flowCopyList = JsonUtils.convertValue(variable.get(FlowConstant.FLOW_COPY_LIST), new TypeReference<>() {});
             // 添加抄送人
             events.publishEvent(new WorkflowCopyEvent(task, flowCopyList));
         }
         if (variable.containsKey(FlowConstant.MESSAGE_TYPE)) {
-            List<String> messageType = JsonUtils.getJsonMapper().convertValue(variable.get(FlowConstant.MESSAGE_TYPE), new TypeReference<>() {});
+            List<String> messageType = JsonUtils.convertValue(variable.get(FlowConstant.MESSAGE_TYPE), new TypeReference<>() {});
             String notice = Convert.toStr(variable.get(FlowConstant.MESSAGE_NOTICE));
             // 退回到申请人时只保留“已退回”结果消息，避免再追加一条“新的待办”形成重复提醒。
             if (shouldSendTaskMessage(workflowContext, definition, nextTasks)) {
@@ -285,7 +285,7 @@ public class WorkflowGlobalListener implements GlobalListener {
         // 已完成、已退回这类结果消息只发给发起人，不再混入处理人待办消息。
         List<String> messageType = null;
         if (!CollectionUtils.isEmpty(variable) && variable.containsKey(FlowConstant.MESSAGE_TYPE)) {
-            messageType = JsonUtils.getJsonMapper().convertValue(variable.get(FlowConstant.MESSAGE_TYPE), new TypeReference<>() {});
+            messageType = JsonUtils.convertValue(variable.get(FlowConstant.MESSAGE_TYPE), new TypeReference<>() {});
         }
         events.publishEvent(new WorkflowResultMessageEvent(definition.getFlowName(), status, instance.getCreateBy(), messageType));
     }

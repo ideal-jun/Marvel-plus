@@ -4,8 +4,14 @@ import com.marvel.common.json.JsonTestContext;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.JsonNode;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 
@@ -67,7 +73,7 @@ class JsonUtilsTest {
         );
 
         String json = JsonUtils.toJsonStringExcludeFields(value, "password");
-        JsonNode node = JsonUtils.getJsonMapper().readTree(json);
+        JsonNode node = JsonUtils.readTree(json);
 
         assertFalse(node.has("password"));
         assertFalse(node.get("profile").has("password"));
@@ -99,6 +105,68 @@ class JsonUtilsTest {
         assertFalse(JsonUtils.isJsonObject("[]"));
         assertTrue(JsonUtils.isJsonArray("[]"));
         assertFalse(JsonUtils.isJsonArray("{}"));
+    }
+
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = {"", "  ", "\t\r\n"})
+    @DisplayName("空输入按返回类型处理，集合可修改且相互独立")
+    void shouldHandleBlankInput(String text) {
+        assertNull(JsonUtils.parseObject(text, TestUser.class));
+        assertNull(JsonUtils.parseObject(text, new TypeReference<List<TestUser>>() {}));
+        assertNull(JsonUtils.parseObject(text == null ? null : text.getBytes(StandardCharsets.UTF_8), TestUser.class));
+        assertNull(JsonUtils.readTree(text));
+        assertFalse(JsonUtils.isJson(text));
+        assertFalse(JsonUtils.isJsonObject(text));
+        assertFalse(JsonUtils.isJsonArray(text));
+
+        JsonUtils.parseMap(text).put("id", 1);
+        JsonUtils.parseArrayMap(text).add(Map.of("id", 1));
+        JsonUtils.parseArray(text, String.class).add("id");
+        assertTrue(JsonUtils.parseMap(text).isEmpty());
+        assertTrue(JsonUtils.parseArrayMap(text).isEmpty());
+        assertTrue(JsonUtils.parseArray(text, String.class).isEmpty());
+    }
+
+    @Test
+    @DisplayName("区分 JSON null、标量和空集合")
+    void shouldHandleJsonNullAndScalars() {
+        assertTrue(JsonUtils.readTree("null").isNull());
+        assertEquals(42, JsonUtils.readTree("42").asInt());
+        assertEquals(" ", JsonUtils.readTree("\" \"").asString());
+        assertTrue(JsonUtils.parseMap("null").isEmpty());
+        assertTrue(JsonUtils.parseArrayMap("null").isEmpty());
+        assertTrue(JsonUtils.parseArray("null", String.class).isEmpty());
+        assertEquals(List.of("a"), JsonUtils.parseObject(" [\"a\"]", new TypeReference<List<String>>() {}));
+        byte[] bytes = " \n{\"id\":1,\"name\":\"测试\"}".getBytes(StandardCharsets.UTF_8);
+        assertEquals(new TestUser(1L, "测试"), JsonUtils.parseObject(bytes, TestUser.class));
+    }
+
+    @Test
+    @DisplayName("对象转换保留嵌套泛型，字符串值不按 JSON 文本解析")
+    void shouldConvertValues() {
+        var user = new TestUser(1L, "admin");
+        var data = Map.of("id", 1, "name", "admin");
+        var type = new TypeReference<Map<String, List<TestUser>>>() {};
+        assertEquals(user, JsonUtils.convertValue(data, TestUser.class));
+        assertEquals(Map.of("users", List.of(user)), JsonUtils.convertValue(Map.of("users", List.of(data)), type));
+        assertEquals("{}", JsonUtils.convertValue("{}", String.class));
+        assertNull(JsonUtils.convertValue(null, TestUser.class));
+        assertNull(JsonUtils.convertValue(null, type));
+        assertThrows(JacksonException.class, () -> JsonUtils.convertValue("invalid", Integer.class));
+    }
+
+    @Test
+    @DisplayName("解析错误向调用方抛出，类型判断返回 false")
+    void shouldKeepParsingErrorsVisible() {
+        assertThrows(JacksonException.class, () -> JsonUtils.readTree("{"));
+        assertThrows(JacksonException.class, () -> JsonUtils.parseObject("{", TestUser.class));
+        assertThrows(JacksonException.class, () -> JsonUtils.parseMap("[]"));
+        assertThrows(JacksonException.class, () -> JsonUtils.parseArrayMap("{}"));
+        assertThrows(JacksonException.class, () -> JsonUtils.parseArray("[", String.class));
+        assertFalse(JsonUtils.isJson("{"));
+        assertFalse(JsonUtils.isJsonArray("["));
+        assertFalse(JsonUtils.isJsonObject("{"));
     }
 
     private record TestUser(Long id, String name) {

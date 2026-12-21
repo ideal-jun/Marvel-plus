@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.time.LocalDateTime;
 import java.util.Date;
 
@@ -26,6 +27,25 @@ class JacksonConfigTest {
         assertEquals("\"9007199254740992\"", mapper.writeValueAsString(9_007_199_254_740_992L));
         assertEquals("\"1234567890.123456789\"",
             mapper.writeValueAsString(new BigDecimal("1234567890.123456789")));
+    }
+
+    @Test
+    @DisplayName("正负安全整数边界保持数字，超出 long 范围的大整数保留完整十进制文本")
+    void shouldCompareBigIntegersWithoutNarrowing() {
+        JsonMapper mapper = configuredMapper();
+        BigInteger limit = BigInteger.valueOf(9_007_199_254_740_991L);
+        BigInteger overflow = BigInteger.ONE.shiftLeft(64);
+        for (BigInteger sign : new BigInteger[]{BigInteger.ONE, BigInteger.ONE.negate()}) {
+            BigInteger edge = limit.multiply(sign);
+            assertEquals(edge.toString(), mapper.writeValueAsString(edge));
+            assertEquals(edge.toString(), mapper.writeValueAsString(edge.longValueExact()));
+            BigInteger outside = edge.add(sign);
+            assertEquals("\"" + outside + "\"", mapper.writeValueAsString(outside));
+            assertEquals("\"" + outside + "\"", mapper.writeValueAsString(outside.longValueExact()));
+            BigInteger huge = overflow.multiply(sign);
+            assertEquals("\"" + huge + "\"", mapper.writeValueAsString(huge));
+        }
+        assertEquals("\"-9223372036854775808\"", mapper.writeValueAsString(Long.MIN_VALUE));
     }
 
     /**
