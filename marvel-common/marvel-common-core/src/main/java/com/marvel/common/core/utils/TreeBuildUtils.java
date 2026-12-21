@@ -1,6 +1,5 @@
 package com.marvel.common.core.utils;
 
-import com.marvel.common.core.utils.reflect.ReflectUtils;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.springframework.util.CollectionUtils;
@@ -11,7 +10,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -25,28 +23,26 @@ import java.util.stream.Stream;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class TreeBuildUtils {
 
-
     /**
-     * 使用动态规划构建树形结构
+     * 按父 ID 分组后由调用方关联子节点，未匹配时返回空列表
      *
      * @param items      节点列表项
      * @param parentId   父节点ID
-     * @param classifier 动态规划表分类函数
-     * @param action     回溯动作
+     * @param classifier 父 ID 提取函数
+     * @param action     子节点关联操作
      * @param <K>        节点ID的类型
      * @param <T>        输入节点的类型
      * @return 构建好的树形结构列表
      */
     public static <K, T> List<T> build(List<T> items, K parentId, Function<T, K> classifier, BiConsumer<T, Map<K, List<T>>> action) {
-        // 构建动态规划表 (依据父ID分组)
-        Map<K, List<T>> nodeTreeMaps = items.stream().collect(Collectors.groupingBy(classifier));
-        // 回溯构建各级节点关系
-        items.forEach(item -> action.accept(item, nodeTreeMaps));
-        return nodeTreeMaps.get(parentId);
+        if (CollectionUtils.isEmpty(items)) return new ArrayList<>();
+        Map<K, List<T>> groups = StreamUtils.groupByKey(items, classifier);
+        items.stream().filter(Objects::nonNull).forEach(item -> action.accept(item, groups));
+        return groups.getOrDefault(parentId, new ArrayList<>());
     }
 
     /**
-     * 构建树形结构
+     * 自动识别父节点为空或不在列表中的根节点，不依赖输入顺序。
      *
      * @param <T>        输入节点的类型
      * @param <K>        节点ID的类型
@@ -55,15 +51,11 @@ public class TreeBuildUtils {
      * @return 构建好的树形结构列表
      */
     public static <T, K> List<TreeNode<K>> build(List<T> list, BiConsumer<T, TreeNode<K>> nodeParser) {
-        if (CollectionUtils.isEmpty(list)) {
-            return new ArrayList<>();
-        }
-        K k = ReflectUtils.invokeGetter(list.getFirst(), "parentId");
-        return build(list, k, nodeParser);
+        return assemble(list, null, true, nodeParser);
     }
 
     /**
-     * 构建树形结构
+     * 仅以父 ID 匹配指定值的节点为根，忽略其他独立分支。
      *
      * @param <T>        输入节点的类型
      * @param <K>        节点ID的类型
@@ -73,29 +65,37 @@ public class TreeBuildUtils {
      * @return 构建好的树形结构列表
      */
     public static <T, K> List<TreeNode<K>> build(List<T> list, K parentId, BiConsumer<T, TreeNode<K>> nodeParser) {
-        if (CollectionUtils.isEmpty(list)) {
-            return new ArrayList<>();
-        }
+        return assemble(list, parentId, false, nodeParser);
+    }
+
+    /** 每项只解析一次，先索引全部节点，再按权重稳定排序并挂接子节点。 */
+    private static <T, K> List<TreeNode<K>> assemble(List<T> list, K parentId, boolean autoRoots,
+                                                      BiConsumer<T, TreeNode<K>> nodeParser) {
+        if (CollectionUtils.isEmpty(list)) return new ArrayList<>();
         Map<K, TreeNode<K>> nodes = new LinkedHashMap<>();
         for (T item : list) {
+            if (item == null) continue;
             TreeNode<K> node = new TreeNode<>();
             nodeParser.accept(item, node);
-            nodes.put(node.getId(), node);
+            if (node.getId() == null) throw new IllegalArgumentException("树节点 ID 不能为空");
+            if (nodes.putIfAbsent(node.getId(), node) != null) {
+                throw new IllegalArgumentException("树节点 ID 重复：" + node.getId());
+            }
         }
         List<TreeNode<K>> roots = new ArrayList<>();
         nodes.values().stream().sorted(Comparator.comparingInt(TreeNode::getWeight)).forEach(node -> {
-            if (Objects.equals(parentId, node.getParentId())) {
+            TreeNode<K> parent = nodes.get(node.getParentId());
+            if (autoRoots ? parent == null : Objects.equals(parentId, node.getParentId())) {
                 roots.add(node);
-            } else {
-                TreeNode<K> parent = nodes.get(node.getParentId());
-                if (parent != null) parent.addChild(node);
+            } else if (parent != null) {
+                parent.addChild(node);
             }
         });
         return roots;
     }
 
     /**
-     * 构建多根节点的树结构（支持多个顶级节点）
+     * 先填入节点 ID 和父 ID，再调用解析器补充属性。每个节点只解析一次。
      *
      * @param list        原始数据列表
      * @param getId       获取节点 ID 的方法引用，例如：node -> node.getId()
@@ -106,17 +106,10 @@ public class TreeBuildUtils {
      * @return 构建完成的树形结构（可能包含多个顶级根节点）
      */
     public static <T, K> List<TreeNode<K>> buildMultiRoot(List<T> list, Function<T, K> getId, Function<T, K> getParentId, BiConsumer<T, TreeNode<K>> parser) {
-        if (CollectionUtils.isEmpty(list)) {
-            return new ArrayList<>();
-        }
-
-        Set<K> rootParentIds = StreamUtils.toSet(list, getParentId);
-        rootParentIds.removeAll(StreamUtils.toSet(list, getId));
-
-        // 构建每一个根 parentId 下的树，并合并成最终结果列表
-        return rootParentIds.stream()
-            .flatMap(rootParentId -> build(list, rootParentId, parser).stream())
-            .collect(Collectors.toList());
+        return build(list, (item, node) -> {
+            node.setId(getId.apply(item)).setParentId(getParentId.apply(item));
+            parser.accept(item, node);
+        });
     }
 
     /**

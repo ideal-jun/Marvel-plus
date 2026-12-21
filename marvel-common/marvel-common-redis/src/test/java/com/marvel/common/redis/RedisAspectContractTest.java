@@ -28,12 +28,14 @@ import org.redisson.api.RList;
 import org.redisson.api.RMap;
 import org.redisson.api.RMapAsync;
 import org.redisson.api.RRateLimiter;
+import org.redisson.api.RScript;
 import org.redisson.api.RSet;
 import org.redisson.api.RTopic;
 import org.redisson.api.RateType;
 import org.redisson.api.RedissonClient;
 import org.redisson.api.listener.MessageListener;
 import org.redisson.api.options.KeysScanOptions;
+import org.redisson.client.RedisException;
 import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
 import org.springframework.context.support.StaticApplicationContext;
@@ -132,20 +134,36 @@ class RedisAspectContractTest {
         when(redissonClient.<String>getBucket("ttl:native")).thenReturn(nativeBucket);
         when(redissonClient.<String>getBucket("ttl:timed")).thenReturn(timedFallback);
         when(redissonClient.<String>getBucket("ttl:plain")).thenReturn(plainFallback);
-        doThrow(new UnsupportedOperationException("keep ttl unsupported"))
-            .when(timedFallback).setAndKeepTTL("value");
-        doThrow(new UnsupportedOperationException("keep ttl unsupported"))
-            .when(plainFallback).setAndKeepTTL("value");
-        when(timedFallback.remainTimeToLive()).thenReturn(1_500L);
-        when(plainFallback.remainTimeToLive()).thenReturn(-1L);
+        RScript script = mock(RScript.class);
+        when(redissonClient.getScript()).thenReturn(script);
+        doThrow(new UnsupportedOperationException()).when(timedFallback).setAndKeepTTL("value");
+        doThrow(new RedisException("ERR syntax error. channel: test")).when(plainFallback).setAndKeepTTL("value");
 
         RedisUtils.setCacheObject("ttl:native", "value", true);
         RedisUtils.setCacheObject("ttl:timed", "value", true);
         RedisUtils.setCacheObject("ttl:plain", "value", true);
 
         verify(nativeBucket).setAndKeepTTL("value");
-        verify(timedFallback).set("value", Duration.ofMillis(1_500L));
-        verify(plainFallback).set("value");
+        verify(script).eval(eq(RScript.Mode.READ_WRITE), contains("pttl"),
+            eq(RScript.ReturnType.STRING), eq(List.of("ttl:timed")), eq("value"));
+        verify(script).eval(eq(RScript.Mode.READ_WRITE), contains("pttl"),
+            eq(RScript.ReturnType.STRING), eq(List.of("ttl:plain")), eq("value"));
+        verifyNoMoreInteractions(script);
+        verify(timedFallback, never()).remainTimeToLive();
+        verify(plainFallback, never()).set(anyString());
+    }
+
+    @Test
+    @DisplayName("Redis 超时应原样抛出，避免重复写入")
+    void shouldNotRetryOnTimeout() {
+        @SuppressWarnings("unchecked")
+        RBucket<String> bucket = mock(RBucket.class);
+        when(redissonClient.<String>getBucket("timeout")).thenReturn(bucket);
+        RedisException failure = new RedisException("command timeout");
+        doThrow(failure).when(bucket).setAndKeepTTL("value");
+        assertSame(failure, assertThrows(RedisException.class,
+            () -> RedisUtils.setCacheObject("timeout", "value", true)));
+        verify(redissonClient, never()).getScript();
     }
 
     /**
@@ -245,7 +263,8 @@ class RedisAspectContractTest {
         when(atomic.get()).thenReturn(10L);
         when(atomic.incrementAndGet()).thenReturn(11L);
         when(atomic.decrementAndGet()).thenReturn(9L);
-        when(keys.getKeysStream(any(KeysScanOptions.class))).thenReturn(Stream.of("user:1", "user:2"));
+        Runnable closed = mock(Runnable.class);
+        when(keys.getKeysStream(any(KeysScanOptions.class))).thenReturn(Stream.of("user:1", "user:2").onClose(closed));
         when(keys.countExists("user:1")).thenReturn(1L);
 
         RedisUtils.setAtomicValue("counter", 10L);
@@ -254,6 +273,7 @@ class RedisAspectContractTest {
         assertEquals(11L, RedisUtils.incrAtomicValue("counter"));
         assertEquals(9L, RedisUtils.decrAtomicValue("counter"));
         assertEquals(List.of("user:1", "user:2"), RedisUtils.keys("user:*"));
+        verify(closed).run();
         assertTrue(RedisUtils.hasKey("user:1"));
         RedisUtils.deleteKeys("user:*");
 

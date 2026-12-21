@@ -82,7 +82,7 @@ public class StringUtils extends org.apache.commons.lang3.StringUtils {
      * @return 结果
      */
     public static String substring(final String str, int start) {
-        return substring(str, start, str.length());
+        return org.apache.commons.lang3.StringUtils.substring(str, start);
     }
 
     /**
@@ -142,7 +142,7 @@ public class StringUtils extends org.apache.commons.lang3.StringUtils {
     }
 
     /**
-     * 字符串转list
+     * 按字面分隔符拆分字符串，未过滤空白时保留尾部空项
      *
      * @param str         字符串
      * @param sep         分隔符
@@ -160,7 +160,8 @@ public class StringUtils extends org.apache.commons.lang3.StringUtils {
         if (filterBlank && isBlank(str)) {
             return list;
         }
-        String[] split = str.split(sep);
+        // 分隔符按字面量处理，未启用过滤时保留尾部空项。
+        String[] split = str.split(Pattern.quote(sep), -1);
         for (String string : split) {
             if (filterBlank && isBlank(string)) {
                 continue;

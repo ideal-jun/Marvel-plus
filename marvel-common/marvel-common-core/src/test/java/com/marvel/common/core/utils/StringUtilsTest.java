@@ -97,4 +97,14 @@ class StringUtilsTest {
         assertEquals("a,b", StringUtils.joinComma(List.of("a", "b")));
         assertEquals("1,2", StringUtils.joinComma(new Integer[]{1, 2}));
     }
+
+    @Test
+    @DisplayName("截取兼容空值，按字面量拆分并按需保留尾部空项")
+    void shouldSplitLiteralSeparators() {
+        assertNull(StringUtils.substring(null, 1));
+        assertEquals("bc", StringUtils.substring("abc", -2));
+        assertEquals(List.of("a", "", "b", ""), StringUtils.str2List("a..b.", ".", false, false));
+        assertEquals(List.of("a", "b"), StringUtils.str2List(" a|| ||b||", "||", true, true));
+        assertEquals(List.of("a", "b", ""), StringUtils.splitTo("a$b$", "$", Object::toString));
+    }
 }

@@ -158,7 +158,10 @@ public class SysOssServiceImpl implements SysOssService {
             throw new ServiceException("上传文件不能为空");
         }
         String originalfileName = file.getOriginalFilename();
-        String suffix = StringUtils.substring(originalfileName, originalfileName.lastIndexOf("."), originalfileName.length());
+        if (StringUtils.isBlank(originalfileName)) {
+            throw new ServiceException("上传文件名不能为空");
+        }
+        String suffix = FileUtils.getSuffix(originalfileName);
         OssClient instance = OssFactory.instance();
         String pathKey = instance.buildPathKey(originalfileName);
         try (InputStream inputStream = file.getInputStream()) {
@@ -179,7 +182,7 @@ public class SysOssServiceImpl implements SysOssService {
             throw new ServiceException("上传文件不能为空");
         }
         String originalfileName = file.getName();
-        String suffix = StringUtils.substring(originalfileName, originalfileName.lastIndexOf("."), originalfileName.length());
+        String suffix = FileUtils.getSuffix(originalfileName);
         OssClient instance = OssFactory.instance();
         String pathKey = instance.buildPathKey(originalfileName);
         PutObjectResult result = instance.upload(pathKey, file, Options.builder().setContentType(MediaTypeFactory.getMediaType(file.getName())

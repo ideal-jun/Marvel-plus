@@ -111,8 +111,6 @@ public class SysDeptServiceImpl implements SysDeptService {
             SysDeptVo::getDeptId,
             SysDeptVo::getParentId,
             (node, treeNode) -> treeNode
-                .setId(node.getDeptId())
-                .setParentId(node.getParentId())
                 .setName(node.getDeptName())
                 .setWeight(node.getOrderNum())
                 .putExtra("disabled", SystemConstants.DISABLE.equals(node.getStatus()))
@@ -332,6 +330,10 @@ public class SysDeptServiceImpl implements SysDeptService {
     private void updateParentDeptStatusNormal(SysDept dept) {
         String ancestors = dept.getAncestors();
         Long[] deptIds = Convert.toLongArray(ancestors);
+        // 无有效祖级 ID 时不构造空 IN 条件，避免误更新其他部门。
+        if (deptIds == null || deptIds.length == 0) {
+            return;
+        }
         deptMapper.lambda()
             .set(SysDept::getStatus, SystemConstants.NORMAL)
             .in(SysDept::getDeptId, Arrays.asList(deptIds))

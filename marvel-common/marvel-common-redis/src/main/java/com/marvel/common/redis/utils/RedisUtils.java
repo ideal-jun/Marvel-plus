@@ -5,6 +5,7 @@ import lombok.NoArgsConstructor;
 import com.marvel.common.core.utils.SpringUtils;
 import org.redisson.api.*;
 import org.redisson.api.options.KeysScanOptions;
+import org.redisson.client.RedisException;
 
 import java.time.Duration;
 import java.util.Collection;
@@ -24,6 +25,19 @@ import java.util.stream.Stream;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 @SuppressWarnings(value = {"rawtypes"})
 public class RedisUtils {
+
+    // 旧版本 Redis 在同一脚本内读取和恢复 TTL，避免两次网络请求之间键过期或被替换。
+    // -1 为永久键，-2 为新键，均与 SET KEEPTTL 一样写入永久值；剩余 0 毫秒的键不可续成永久键。
+    private static final String SET_KEEP_TTL = """
+        local ttl = redis.call('pttl', KEYS[1])
+        if ttl > 0 then
+            return redis.call('set', KEYS[1], ARGV[1], 'PX', ttl)
+        elseif ttl == 0 then
+            redis.call('del', KEYS[1])
+            return 'OK'
+        end
+        return redis.call('set', KEYS[1], ARGV[1])
+        """;
 
     private static final RedissonClient CLIENT = SpringUtils.getBean(RedissonClient.class);
 
@@ -137,20 +151,20 @@ public class RedisUtils {
      */
     public static <T> void setCacheObject(final String key, final T value, final boolean isSaveTtl) {
         RBucket<T> bucket = CLIENT.getBucket(key);
-        if (isSaveTtl) {
-            try {
-                bucket.setAndKeepTTL(value);
-            } catch (Exception e) {
-                long timeToLive = bucket.remainTimeToLive();
-                if (timeToLive <= 0) {
-                    bucket.set(value);
-                } else {
-                    bucket.set(value, Duration.ofMillis(timeToLive));
-                }
-            }
-        } else {
+        if (!isSaveTtl) {
             bucket.set(value);
+            return;
         }
+        try {
+            bucket.setAndKeepTTL(value);
+            return;
+        } catch (UnsupportedOperationException ignored) {
+            // 客户端未实现该命令，使用下方兼容逻辑。
+        } catch (RedisException e) {
+            // 仅旧版 SET 不识别 KEEPTTL 时降级，连接、超时和权限异常直接抛出。
+            if (e.getMessage() == null || !e.getMessage().startsWith("ERR syntax error")) throw e;
+        }
+        CLIENT.getScript().eval(RScript.Mode.READ_WRITE, SET_KEEP_TTL, RScript.ReturnType.STRING, List.of(key), value);
     }
 
     /**
@@ -283,7 +297,7 @@ public class RedisUtils {
     }
 
     /**
-     * 缓存List数据
+     * 向列表尾部追加元素，保留已有内容和重复项。
      *
      * @param key      缓存的键值
      * @param dataList 待缓存的List数据
@@ -344,7 +358,7 @@ public class RedisUtils {
     }
 
     /**
-     * 缓存Set
+     * 向集合添加元素，自动去重并保留已有内容。
      *
      * @param key     缓存键值
      * @param dataSet 缓存的数据
@@ -392,7 +406,7 @@ public class RedisUtils {
     }
 
     /**
-     * 缓存Map
+     * 批量写入映射，仅覆盖同名字段，保留其他字段。
      *
      * @param key     缓存的键值
      * @param dataMap 缓存的数据
@@ -577,8 +591,9 @@ public class RedisUtils {
      * @see KeysScanOptions
      */
     public static Collection<String> keys(final KeysScanOptions keysScanOptions) {
-        Stream<String> keysStream = CLIENT.getKeys().getKeysStream(keysScanOptions);
-        return keysStream.collect(Collectors.toList());
+        try (Stream<String> keysStream = CLIENT.getKeys().getKeysStream(keysScanOptions)) {
+            return keysStream.collect(Collectors.toList());
+        }
     }
 
     /**

@@ -2,6 +2,7 @@ package com.marvel.resource.infrastructure.oss.client;
 
 import com.marvel.common.core.utils.DateUtils;
 import com.marvel.common.core.utils.StringUtils;
+import com.marvel.common.core.utils.file.FileUtils;
 import com.marvel.resource.infrastructure.oss.config.OssClientConfig;
 import com.marvel.resource.infrastructure.oss.exception.S3StorageException;
 import com.marvel.resource.infrastructure.oss.io.OutputStreamDownloadSubscriber;
@@ -209,7 +210,7 @@ public abstract class AbstractOssClientImpl implements OssClient {
         String defaultPrefix = config.prefix()
             .orElse("");
         String mergedPrefix = mergePrefix(defaultPrefix, businessPrefix);
-        String suffix = suffix(fileName);
+        String suffix = FileUtils.getSuffix(fileName);
         String datePath = DateUtils.format(new Date(), "yyyy/MM/dd");
         String uuid = UUID.randomUUID().toString().replace("-", "");
         String path = mergedPrefix.isEmpty() ? datePath + StringUtils.SLASH + uuid : mergedPrefix + StringUtils.SLASH + datePath + StringUtils.SLASH + uuid;
@@ -1197,23 +1198,6 @@ public abstract class AbstractOssClientImpl implements OssClient {
             normalized = normalized.substring(0, normalized.length() - 1);
         }
         return normalized;
-    }
-
-    /**
-     * 提取文件扩展名。
-     *
-     * @param fileName 文件名
-     * @return 文件扩展名
-     */
-    private String suffix(String fileName) {
-        if (fileName == null) {
-            return "";
-        }
-        int index = fileName.lastIndexOf('.');
-        if (index < 0) {
-            return "";
-        }
-        return fileName.substring(index);
     }
 
     /**

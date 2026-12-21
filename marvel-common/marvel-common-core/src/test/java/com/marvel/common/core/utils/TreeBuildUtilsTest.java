@@ -6,9 +6,11 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @DisplayName("TreeBuildUtils 单元测试")
@@ -95,4 +97,29 @@ class TreeBuildUtilsTest {
     private record TestNode(Long id, Long parentId, String name) {
     }
 
+    @Test
+    @DisplayName("乱序多根树只解析一次，空父节点和缺失父节点均可作为根")
+    void shouldParseEachNodeOnce() {
+        List<TestNode> items = List.of(new TestNode(3L, 2L, "子"), new TestNode(1L, null, "甲"),
+            new TestNode(2L, 99L, "乙"), new TestNode(4L, 100L, "丙"));
+        AtomicInteger calls = new AtomicInteger();
+        var roots = TreeBuildUtils.buildMultiRoot(items, TestNode::id, TestNode::parentId, (item, node) -> {
+            calls.incrementAndGet();
+            node.setName(item.name()).setWeight(item.id() == 1L ? 1 : 0);
+        });
+        assertEquals(items.size(), calls.get());
+        assertEquals(List.of(2L, 4L, 1L), roots.stream().map(TreeNode::getId).toList());
+        assertEquals("子", roots.getFirst().getChildren().getFirst().getName());
+        var explicit = TreeBuildUtils.build(items, 99L, (item, node) -> node.setId(item.id()).setParentId(item.parentId()));
+        assertEquals(List.of(2L), explicit.stream().map(TreeNode::getId).toList());
+        assertTrue(TreeBuildUtils.build(items, 7L, TestNode::parentId, (item, groups) -> {}).isEmpty());
+    }
+
+    @Test
+    @DisplayName("拒绝缺失或重复的 ID，避免静默覆盖节点")
+    void shouldRejectInvalidIds() {
+        assertThrows(IllegalArgumentException.class, () -> TreeBuildUtils.build(List.of(1), (item, node) -> {}));
+        assertThrows(IllegalArgumentException.class,
+            () -> TreeBuildUtils.build(List.of(1, 1), (item, node) -> node.setId(item)));
+    }
 }

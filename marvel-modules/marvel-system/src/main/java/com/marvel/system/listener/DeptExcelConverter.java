@@ -9,7 +9,6 @@ import com.marvel.common.core.utils.TreeBuildUtils;
 import com.marvel.common.core.utils.TreeNode;
 import com.marvel.system.domain.bo.SysDeptBo;
 import com.marvel.system.service.SysDeptService;
-import lombok.RequiredArgsConstructor;
 import org.apache.fesod.sheet.converters.Converter;
 import org.apache.fesod.sheet.enums.CellDataTypeEnum;
 import org.apache.fesod.sheet.metadata.GlobalConfiguration;
@@ -19,43 +18,39 @@ import org.apache.fesod.sheet.metadata.property.ExcelContentProperty;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.TimeUnit;
 
 /**
  * Excel 部门转换处理
  *
  * @author AprilWind
  */
-@RequiredArgsConstructor
 public class DeptExcelConverter implements Converter<Long> {
 
-    private static final String CACHE_KEY = "dept:excel";
-
     /**
-     * Caffeine 缓存：key=CACHE_KEY，value=[idToName, nameToId]，5分钟过期
+     * Fesod 在同一个工作簿内共享配置。弱键按实例身份匹配，即使配置内容相同，
+     * 不同工作簿也会按当前数据权限重新加载部门，工作簿释放后缓存可回收。
      */
-    private static final Cache<String, DeptMaps> DEPT_CACHE = Caffeine.newBuilder()
-        .expireAfterWrite(30, TimeUnit.SECONDS)
+    private static final Cache<GlobalConfiguration, DeptMaps> DEPT_CACHE = Caffeine.newBuilder()
+        .weakKeys()
         .build();
 
-    /**
-     * 获取部门导入导出映射缓存。
-     *
-     * @return 部门 ID 与部门路径名称互转映射
-     */
-    private DeptMaps getDeptMaps() {
+    private DeptMaps getDeptMaps(GlobalConfiguration configuration) {
+        if (configuration == null) return loadDeptMaps();
+        return DEPT_CACHE.get(configuration, ignored -> loadDeptMaps());
+    }
+
+    /** 仅查询一次可见部门，同时构建导入和导出所需的双向索引。 */
+    private DeptMaps loadDeptMaps() {
         SysDeptService deptService = SpringUtils.getBean(SysDeptService.class);
-        return DEPT_CACHE.get(CACHE_KEY, k -> {
-            Map<String, TreeNode<Long>> deptPathToTreeMap = buildDeptPathMap(deptService);
-            Map<Long, String> idToName = new HashMap<>();
-            Map<String, Long> nameToId = new HashMap<>();
-            deptPathToTreeMap.forEach((name, treeNode) -> {
-                Long deptId = treeNode.getId();
-                idToName.put(deptId, name);
-                nameToId.put(name, deptId);
-            });
-            return new DeptMaps(idToName, nameToId);
+        Map<String, TreeNode<Long>> deptPathToTreeMap = buildDeptPathMap(deptService);
+        Map<Long, String> idToName = new HashMap<>();
+        Map<String, Long> nameToId = new HashMap<>();
+        deptPathToTreeMap.forEach((name, treeNode) -> {
+            Long deptId = treeNode.getId();
+            idToName.put(deptId, name);
+            nameToId.put(name, deptId);
         });
+        return new DeptMaps(idToName, nameToId);
     }
 
     /**
@@ -94,7 +89,7 @@ public class DeptExcelConverter implements Converter<Long> {
         if (StringUtils.isBlank(deptName)) {
             return null;
         }
-        Long deptId = getDeptMaps().nameToId().get(deptName);
+        Long deptId = getDeptMaps(globalConfiguration).nameToId().get(deptName);
         if (deptId == null) {
             throw new ServiceException("部门不存在：" + deptName);
         }
@@ -109,7 +104,7 @@ public class DeptExcelConverter implements Converter<Long> {
         if (value == null) {
             return new WriteCellData<>("");
         }
-        String deptName = getDeptMaps().idToName().getOrDefault(value, "");
+        String deptName = getDeptMaps(globalConfiguration).idToName().getOrDefault(value, "");
         return new WriteCellData<>(deptName);
     }
 

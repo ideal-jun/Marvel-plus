@@ -85,8 +85,6 @@ public class FlwCategoryServiceImpl implements FlwCategoryService {
             node -> Convert.toStr(node.getCategoryId()),
             node -> Convert.toStr(node.getParentId()),
             (node, treeNode) -> treeNode
-                .setId(Convert.toStr(node.getCategoryId()))
-                .setParentId(Convert.toStr(node.getParentId()))
                 .setName(node.getCategoryName())
                 .setWeight(node.getOrderNum())
         );

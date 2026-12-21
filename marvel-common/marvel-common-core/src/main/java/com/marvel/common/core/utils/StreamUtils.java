@@ -11,7 +11,8 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 /**
- * stream 流工具类
+ * 集合转换保留遍历顺序，跳过 null 元素，返回可修改的集合。
+ * 映射结果为 null 时忽略该值，重复键保留首个有效值，允许 null 键。
  *
  * @author junge
  */
@@ -30,6 +31,7 @@ public class StreamUtils {
             return new ArrayList<>();
         }
         return collection.stream()
+            .filter(Objects::nonNull)
             .filter(function)
             // 注意此处不要使用 .toList() 新语法 因为返回的是不可变List 会导致序列化问题
             .collect(Collectors.toList());
@@ -59,6 +61,7 @@ public class StreamUtils {
             return StringUtils.EMPTY;
         }
         return collection.stream()
+            .filter(Objects::nonNull)
             .map(function)
             .filter(Objects::nonNull)
             .collect(Collectors.joining(delimiter));
@@ -75,12 +78,7 @@ public class StreamUtils {
      * @return 转化后的map
      */
     public static <V, K> Map<K, V> toIdentityMap(Collection<V> collection, Function<V, K> key) {
-        if (CollectionUtils.isEmpty(collection)) {
-            return new HashMap<>();
-        }
-        return collection.stream()
-            .filter(Objects::nonNull)
-            .collect(Collectors.toMap(key, Function.identity(), (l, r) -> l));
+        return toMap(collection, key, Function.identity());
     }
 
     /**
@@ -96,12 +94,14 @@ public class StreamUtils {
      * @return 转化后的map
      */
     public static <E, K, V> Map<K, V> toMap(Collection<E> collection, Function<E, K> key, Function<E, V> value) {
-        if (CollectionUtils.isEmpty(collection)) {
-            return new HashMap<>();
+        Map<K, V> result = new LinkedHashMap<>();
+        if (collection == null) return result;
+        for (E item : collection) {
+            if (item == null) continue;
+            V mapped = value.apply(item);
+            if (mapped != null) result.putIfAbsent(key.apply(item), mapped);
         }
-        return collection.stream()
-            .filter(Objects::nonNull)
-            .collect(Collectors.toMap(key, value, (l, r) -> l));
+        return result;
     }
 
     /**
@@ -116,7 +116,7 @@ public class StreamUtils {
      */
     public static <K, E, V> Map<K, V> toMap(Map<K, E> map, BiFunction<K, E, V> take) {
         if (CollectionUtils.isEmpty(map)) {
-            return new HashMap<>();
+            return new LinkedHashMap<>();
         }
         return toMap(map.entrySet(), Map.Entry::getKey, entry -> take.apply(entry.getKey(), entry.getValue()));
     }
@@ -132,12 +132,13 @@ public class StreamUtils {
      * @return 分类后的map
      */
     public static <E, K> Map<K, List<E>> groupByKey(Collection<E> collection, Function<E, K> key) {
-        if (CollectionUtils.isEmpty(collection)) {
-            return new HashMap<>();
+        Map<K, List<E>> groups = new LinkedHashMap<>();
+        if (collection == null) return groups;
+        // 根节点的父 ID 可能为空，分组时保留这个键。
+        for (E item : collection) {
+            if (item != null) groups.computeIfAbsent(key.apply(item), ignored -> new ArrayList<>()).add(item);
         }
-        return collection.stream()
-            .filter(Objects::nonNull)
-            .collect(Collectors.groupingBy(key, LinkedHashMap::new, Collectors.toList()));
+        return groups;
     }
 
     /**
@@ -155,6 +156,7 @@ public class StreamUtils {
             return new ArrayList<>();
         }
         return collection.stream()
+            .filter(Objects::nonNull)
             .map(function)
             .filter(Objects::nonNull)
             // 注意此处不要使用 .toList() 新语法 因为返回的是不可变List 会导致序列化问题
@@ -173,12 +175,13 @@ public class StreamUtils {
      */
     public static <E, T> Set<T> toSet(Collection<E> collection, Function<E, T> function) {
         if (CollectionUtils.isEmpty(collection)) {
-            return new HashSet<>();
+            return new LinkedHashSet<>();
         }
         return collection.stream()
+            .filter(Objects::nonNull)
             .map(function)
             .filter(Objects::nonNull)
-            .collect(Collectors.toSet());
+            .collect(Collectors.toCollection(LinkedHashSet::new));
     }
 
 
@@ -195,20 +198,16 @@ public class StreamUtils {
      * @return 合并后的map
      */
     public static <K, X, Y, V> Map<K, V> merge(Map<K, X> map1, Map<K, Y> map2, BiFunction<X, Y, V> merge) {
-        if (CollectionUtils.isEmpty(map1) && CollectionUtils.isEmpty(map2)) {
-            // 如果两个 map 都为空，则直接返回空的 map
-            return new HashMap<>();
-        } else if (CollectionUtils.isEmpty(map1)) {
-            // 如果 map1 为空，则直接处理返回 map2
-            return toMap(map2.entrySet(), Map.Entry::getKey, entry -> merge.apply(null, entry.getValue()));
-        } else if (CollectionUtils.isEmpty(map2)) {
-            // 如果 map2 为空，则直接处理返回 map1
-            return toMap(map1.entrySet(), Map.Entry::getKey, entry -> merge.apply(entry.getValue(), null));
+        Map<K, X> left = map1 == null ? Collections.emptyMap() : map1;
+        Map<K, Y> right = map2 == null ? Collections.emptyMap() : map2;
+        Set<K> keys = new LinkedHashSet<>(left.keySet());
+        keys.addAll(right.keySet());
+        Map<K, V> result = new LinkedHashMap<>();
+        for (K key : keys) {
+            V value = merge.apply(left.get(key), right.get(key));
+            if (value != null) result.put(key, value);
         }
-        Set<K> keySet = new HashSet<>();
-        keySet.addAll(map1.keySet());
-        keySet.addAll(map2.keySet());
-        return toMap(keySet, key -> key, key -> merge.apply(map1.get(key), map2.get(key)));
+        return result;
     }
 
 }

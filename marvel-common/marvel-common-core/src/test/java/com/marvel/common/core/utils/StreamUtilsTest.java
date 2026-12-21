@@ -99,4 +99,20 @@ class StreamUtilsTest {
     private record TestItem(Long id, String value) {
     }
 
+    @Test
+    @DisplayName("跳过空元素和空映射值，保留顺序与首个有效值")
+    void shouldKeepOrderedNonNullResults() {
+        List<String> input = Arrays.asList("b", null, "a", "b");
+        assertEquals("b,a,b", StreamUtils.join(input, String::trim));
+        assertEquals(List.of("b", "a"), List.copyOf(StreamUtils.toSet(input, String::trim)));
+        assertEquals(List.of("a"), StreamUtils.filter(input, s -> s.equals("a")));
+        assertEquals(List.of("b", "a", "b"), StreamUtils.toList(input, String::trim));
+        List<TestItem> items = Arrays.asList(null, new TestItem(1L, null), new TestItem(1L, "first"),
+            new TestItem(1L, "second"), new TestItem(null, "root"));
+        Map<Long, String> map = StreamUtils.toMap(items, TestItem::id, TestItem::value);
+        assertEquals(Arrays.asList(1L, null), map.keySet().stream().toList());
+        assertEquals("first", map.get(1L));
+        assertEquals("root", StreamUtils.groupByKey(items, TestItem::id).get(null).getFirst().value());
+        assertEquals(Map.of(1L, "first"), StreamUtils.merge(map, null, (a, b) -> a.equals("root") ? null : a));
+    }
 }

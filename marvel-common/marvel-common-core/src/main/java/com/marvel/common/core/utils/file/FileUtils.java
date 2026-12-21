@@ -37,6 +37,17 @@ public class FileUtils {
      */
     public static String percentEncode(String s) {
         String encode = URLEncoder.encode(s, StandardCharsets.UTF_8);
-        return encode.replaceAll("\\+", "%20");
+        return encode.replace("+", "%20");
+    }
+
+    /**
+     * 提取带点的文件后缀，保留原大小写并忽略目录中的点。
+     * 空文件名、无扩展名、末尾为点或仅含前导点的隐藏文件均返回空串。
+     */
+    public static String getSuffix(String fileName) {
+        if (fileName == null || fileName.isBlank()) return "";
+        int start = Math.max(fileName.lastIndexOf('/'), fileName.lastIndexOf('\\')) + 1;
+        int dot = fileName.lastIndexOf('.');
+        return dot <= start || dot == fileName.length() - 1 ? "" : fileName.substring(dot);
     }
 }

@@ -33,7 +33,7 @@ public class CompleteExecuteComponent extends NodeComponent {
         Map<String, Object> variables = completeTaskBo.getVariables();
         CompleteCommand command = new CompleteCommand();
         OperatorContext operator = new OperatorContext(completeTaskBo.getHandler());
-        operator.setIgnore(Convert.toBool(variables.getOrDefault(VAR_IGNORE, false)));
+        operator.setIgnore(Convert.toBool(variables.get(VAR_IGNORE), false));
         command.setOperator(operator);
         command.setTaskId(context.getFlowTask().getId());
         command.setVariables(variables);

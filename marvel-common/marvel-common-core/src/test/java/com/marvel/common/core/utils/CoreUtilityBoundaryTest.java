@@ -137,4 +137,15 @@ class CoreUtilityBoundaryTest {
             this.name = name;
         }
     }
+
+    @Test
+    @DisplayName("后缀只取文件名最后一段，忽略目录、隐藏文件前导点和空后缀")
+    void shouldExtractFileSuffix() {
+        assertEquals("", FileUtils.getSuffix(null));
+        assertEquals("", FileUtils.getSuffix("a.b/README"));
+        assertEquals("", FileUtils.getSuffix("C:\\a.b\\.env"));
+        assertEquals("", FileUtils.getSuffix("name."));
+        assertEquals(".GZ", FileUtils.getSuffix("archive.tar.GZ"));
+        assertEquals(".json", FileUtils.getSuffix(".config.json"));
+    }
 }

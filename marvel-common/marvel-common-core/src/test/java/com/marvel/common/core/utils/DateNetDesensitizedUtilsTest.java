@@ -116,4 +116,18 @@ class DateNetDesensitizedUtilsTest {
         assertEquals("ab***", DesensitizedUtils.maskHighSecurity("abcde", 3, 2));
         assertEquals("ab******ij", DesensitizedUtils.maskHighSecurity("abcdefghij", 2, 2));
     }
+
+    @Test
+    @DisplayName("跨度恰好达到上限可通过，超出一毫秒必须拒绝")
+    void shouldCompareExactDuration() {
+        for (TimeUnit unit : new TimeUnit[]{TimeUnit.DAYS, TimeUnit.HOURS, TimeUnit.MINUTES}) {
+            long limit = unit.toMillis(1);
+            DateUtils.validateDateRange(0L, limit, 1, unit);
+            assertThrows(ServiceException.class, () -> DateUtils.validateDateRange(0L, limit + 1, 1, unit));
+        }
+        assertThrows(ServiceException.class,
+            () -> DateUtils.validateDateRange(Long.MIN_VALUE, Long.MAX_VALUE, 1, TimeUnit.DAYS));
+        assertThrows(IllegalArgumentException.class, () -> DateUtils.validateDateRange(0, 0, -1, TimeUnit.DAYS));
+        assertThrows(IllegalArgumentException.class, () -> DateUtils.validateDateRange("bad", 0, 1, TimeUnit.DAYS));
+    }
 }

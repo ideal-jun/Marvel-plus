@@ -37,6 +37,10 @@ public class DateUtils {
         return date == null ? null : date.format(DATE_TIME);
     }
 
+    /**
+     * 解析毫秒时间戳、紧凑日期和 ISO 日期时间，未指定偏移量时使用系统时区。
+     * 空白返回 null，格式错误抛出日期解析异常；需要容错时使用 {@link Convert#toDate(Object)}。
+     */
     public static Date parse(String source) {
         if (source == null || source.isBlank()) return null;
         String value = source.trim();
@@ -69,8 +73,7 @@ public class DateUtils {
         Assert.notNull(start, "开始时间格式错误，无法解析为时间");
         Assert.notNull(end, "结束时间格式错误，无法解析为时间");
 
-        long diffMillis = Math.abs(end.getTime() - start.getTime());
-        Duration diff = Duration.ofMillis(diffMillis);
+        Duration diff = between(start, end).abs();
         StringBuilder result = new StringBuilder();
         if (diff.toDaysPart() > 0) result.append(diff.toDaysPart()).append("天");
         if (diff.toHoursPart() > 0) result.append(diff.toHoursPart()).append("小时");
@@ -104,16 +107,17 @@ public class DateUtils {
             throw new ServiceException("结束日期不能早于开始日期");
         }
 
-        long diffMillis = end.getTime() - start.getTime();
-        long diff = switch (unit) {
-            case DAYS -> TimeUnit.MILLISECONDS.toDays(diffMillis);
-            case HOURS -> TimeUnit.MILLISECONDS.toHours(diffMillis);
-            case MINUTES -> TimeUnit.MILLISECONDS.toMinutes(diffMillis);
+        // 直接比较完整时长，避免先换算成整天、整小时或整分钟后丢失余量。
+        Assert.isTrue(maxValue >= 0, "最大时间跨度不能为负数");
+        Duration limit = switch (unit) {
+            case DAYS -> Duration.ofDays(maxValue);
+            case HOURS -> Duration.ofHours(maxValue);
+            case MINUTES -> Duration.ofMinutes(maxValue);
             default -> throw new IllegalArgumentException("不支持的时间单位：" + unit.name());
         };
 
-        if (diff > maxValue) {
-            String msg = String.format("最大时间跨度为 %d %s", maxValue, unit.name().toLowerCase());
+        if (between(start, end).compareTo(limit) > 0) {
+            String msg = String.format("最大时间跨度为 %d %s", maxValue, unit.name().toLowerCase(Locale.ROOT));
             throw new ServiceException(msg);
         }
     }
@@ -198,4 +202,8 @@ public class DateUtils {
         return format(date, "MM-dd HH:mm");
     }
 
+    /** 分别转换起止时间，避免直接相减导致毫秒数溢出，同时兼容 java.sql.Date。 */
+    private static Duration between(Date start, Date end) {
+        return Duration.between(Instant.ofEpochMilli(start.getTime()), Instant.ofEpochMilli(end.getTime()));
+    }
 }
